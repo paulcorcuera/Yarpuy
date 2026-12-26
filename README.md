@@ -6,7 +6,7 @@
 
 **Yarpuy es el Observatorio del Mercado Laboral Peruano.** Permite comparar el empleo, la informalidad y los ingresos entre departamentos, seguir a las mismas personas de un año a otro y estudiar los puestos de la planilla privada. Es una iniciativa académica independiente. Las estimaciones son propias.
 
-[Explorar el visor](https://yarpuy.pe/#inicio?lang=es) · [Leer los seis hechos](https://yarpuy.pe/#hechos?lang=es) · [Consultar fuentes y métodos](https://yarpuy.pe/#methods?lang=es)
+[Explorar el visor](https://yarpuy.pe/#inicio?lang=es) · [Leer los nueve hechos](https://yarpuy.pe/#hechos?lang=es) · [Consultar fuentes y métodos](https://yarpuy.pe/#methods?lang=es)
 
 Para **consultar o descargar cifras**, abre el visor. Selecciona una serie y sus filtros. Usa **Tabla** para ver los valores, **Descargar CSV** para analizarlos o **Descargar PNG** para guardar un gráfico cuando esté disponible. **Copiar enlace** conserva la vista y el idioma. El icono de GitHub en la cabecera abre este repositorio.
 
@@ -72,7 +72,7 @@ Ambas filas cuentan en el numerador a los ocupados informales de hogares pobres.
 
 - En la **EPEN** puedes empezar sin los anexos con `python code/python/master.py 2022 2026 --no-imr` o `do code/stata/master.do 2022 2026 descargar base` desde EPEN-Peru. Los campos de subempleo quedan vacíos. Consulta los [métodos de la encuesta](replication/EPEN.md).
 - En la **planilla** empieza con [un mes](https://github.com/paulcorcuera/PLAME-Peru-public#español). Los 72 originales ocupan 116,29 GB, más espacio para las bases y los temporales. El [sexto hecho](https://yarpuy.pe/#hechos/contratos?lang=es) cuenta un nuevo contrato si el vínculo trabajador–empresa no figuraba el mes anterior. Enero de 2020 sirve como base. Una renovación sin interrupción conserva el vínculo. Consulta el [cálculo de los contratos temporales](replication/PLAME.md#nuevos-contratos-y-total-de-puestos).
-- La [matriz de cobertura](replication/spec/coverage.csv) identifica fuente, período, población y ponderación. El [informe de la edición](releases/comparison.json) registra el cotejo entre lenguajes. La edición incorporó [los contratos](public/payrollContracts.json) y conservó las demás series anteriores. Las [diferencias en brechas salariales por sexo y descomposición de varianza](replication/PLAME.md#diferencias-con-la-edición-publicada) siguen en revisión.
+- La [matriz de cobertura](replication/spec/coverage.csv) identifica fuente, período, población y ponderación. El [informe de la edición](releases/comparison.json) registra el cotejo entre lenguajes. La edición conserva las series anteriores y añade [asalariados por tamaño](replication/SALARIED_SIZE.md), [creación de puestos](replication/payrollCreation.md) y [negocios de independientes](replication/NEGOCIOS.md). Las [diferencias en brechas salariales por sexo y descomposición de varianza](replication/PLAME.md#diferencias-con-la-edición-publicada) siguen en revisión.
 
 ### Ver el sitio en tu equipo
 
@@ -150,7 +150,7 @@ Un primer párrafo con **la comparación principal**.
 [Matriz ENAHO](#mobility/enaho/2024/total/1/0/quarter/matrix) · [Matriz EPEN](#mobility/epen/2024/total/1/0/quarter/matrix)
 ```
 
-Puedes reordenar bloques completos. Conserva las seis claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
+Puedes reordenar bloques completos. Conserva las nueve claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
 
 | Clave y vista local | Comparación | Control |
 |---|---|---|
@@ -160,6 +160,13 @@ Puedes reordenar bloques completos. Conserva las seis claves, una vez cada una, 
 | [subempleo](http://127.0.0.1:8766/#hechos/subempleo) | Subempleo por ingresos y por horas | Informales o formales |
 | [ingresos](http://127.0.0.1:8766/#hechos/ingresos) | Diferencia de ingresos previa al cambio laboral | Encuesta y brechas con y sin ajuste |
 | [contratos](http://127.0.0.1:8766/#hechos/contratos) | Proporción de temporales entre los nuevos contratos y en el total de puestos de la planilla privada | Serie completa o año |
+| [temporales](http://127.0.0.1:8766/#hechos/temporales) | Destinos de los trabajadores temporales a doce meses | Mes de origen y desglose por empresa o tipo de contrato |
+| [tamano](http://127.0.0.1:8766/#hechos/tamano) | Tasa y número de asalariados informales por tamaño | EPEN, ENAHO o EPEN privada de 2025, año, ámbito y medida |
+| [creacion](http://127.0.0.1:8766/#hechos/creacion) | Creación y destrucción de puestos privados por tamaño | Año y medida |
+
+En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=es) permite comparar ingresos laborales brutos y [netos](replication/NET_EARNINGS.md) de asalariados formales e informales. Para independientes y empleadores ambas vistas usan la ganancia monetaria neta de la ocupación principal (P530A).
+
+En **Empleo e informalidad**, [Negocios de independientes](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=es) compara las distribuciones de ventas y ganancias de negocios no agropecuarios, el trabajo familiar y el personal remunerado por ámbito y registro tributario. Para replicar estos datos se requieren los [archivos de ENAHO.04](replication/NEGOCIOS.md).
 
 Mueve el puntero, toca el gráfico o usa las flechas con el gráfico enfocado. **Tabla** muestra todos los valores. **Descargar CSV** guarda los datos y **Descargar PNG** guarda el gráfico. **Copiar enlace** conserva la nota, el filtro, el idioma y la vista elegida. Una dirección en `127.0.0.1` solo funciona donde se ejecuta el visor.
 
@@ -196,7 +203,7 @@ El alcance depende del tipo de material, incluso si un archivo JavaScript o HTML
 
 **Yarpuy is the Peruvian Labor Market Observatory.** Compare employment, informality and earnings across Peru’s departments, follow workers from one year to the next and explore jobs on private payrolls. Yarpuy is an independent academic initiative. The estimates are the authors’ own.
 
-[Explore the dashboard](https://yarpuy.pe/#inicio?lang=en) · [Read the six facts](https://yarpuy.pe/#hechos?lang=en) · [Sources and methods](https://yarpuy.pe/#methods?lang=en) · [Volver al español](#español)
+[Explore the dashboard](https://yarpuy.pe/#inicio?lang=en) · [Read the nine facts](https://yarpuy.pe/#hechos?lang=en) · [Sources and methods](https://yarpuy.pe/#methods?lang=en) · [Volver al español](#español)
 
 To **look up or download a figure**, open the dashboard and select a series and its filters. Use **Table** to inspect values, **Download CSV** for analysis or **Download PNG** to save a chart where available. **Copy link** preserves your view and language. The GitHub icon in the header opens this repository.
 
@@ -262,7 +269,7 @@ Both numerators count informal workers in poor households. Poverty refers to the
 
 - For **EPEN**, start without the supplements by running `python code/python/master.py 2022 2026 --no-imr` or `do code/stata/master.do 2022 2026 descargar base` from EPEN-Peru. The underemployment fields will be empty. See the [survey methods](replication/EPEN.md).
 - For **payroll**, start with [one month](https://github.com/paulcorcuera/PLAME-Peru-public#english). The 72 originals use 116.29 GB before outputs and temporary files. The [sixth fact](https://yarpuy.pe/#hechos/contratos?lang=en) counts a new contract when the worker–employer pair was absent the previous month. January 2020 is the baseline. An uninterrupted renewal continues the existing relationship. See the [temporary contract calculation](replication/PLAME.md#nuevos-contratos-y-total-de-puestos).
-- The [coverage table](replication/spec/coverage.csv) identifies source, period, population and weights. The [release report](releases/comparison.json) records the comparison between languages. This edition added [contracts](public/payrollContracts.json) and retained the other previously published series. [Differences in gender pay gaps and variance decomposition](replication/PLAME.md#diferencias-con-la-edición-publicada) are still under review.
+- The [coverage table](replication/spec/coverage.csv) identifies source, period, population and weights. The [release report](releases/comparison.json) records the comparison between languages. This edition retains the earlier series and adds [employees by workplace size](replication/SALARIED_SIZE.md), [job creation](replication/payrollCreation.md) and [self-employed businesses](replication/NEGOCIOS.md). [Differences in gender pay gaps and variance decomposition](replication/PLAME.md#diferencias-con-la-edición-publicada) are still under review.
 
 ### Run the site locally
 
@@ -332,7 +339,7 @@ A first paragraph with **the main comparison**.
 [ENAHO matrix](#mobility/enaho/2024/total/1/0/quarter/matrix) · [EPEN matrix](#mobility/epen/2024/total/1/0/quarter/matrix)
 ~~~
 
-You can reorder whole blocks and edit link labels. Keep all six keys exactly once and preserve the link destinations. The reader supports bold, italics and tables, treats HTML as text and accepts only internal links to the relevant module.
+You can reorder whole blocks and edit link labels. Keep all nine keys exactly once and preserve the link destinations. The reader supports bold, italics and tables, treats HTML as text and accepts only internal links to the relevant module.
 
 | Key and local preview | Comparison | Control |
 |---|---|---|
@@ -342,6 +349,13 @@ You can reorder whole blocks and edit link labels. Keep all six keys exactly onc
 | [subempleo](http://127.0.0.1:8766/#hechos/subempleo?lang=en) | Underemployment due to earnings or hours | Informal or formal employment |
 | [ingresos](http://127.0.0.1:8766/#hechos/ingresos?lang=en) | Earnings gaps before a job transition | Survey and adjustment |
 | [contratos](http://127.0.0.1:8766/#hechos/contratos?lang=en) | Temporary contracts among new hires and all private payroll jobs | Full series or year |
+| [temporales](http://127.0.0.1:8766/#hechos/temporales?lang=en) | Outcomes for temporary employees after twelve months | Starting month and employer or contract breakdown |
+| [tamano](http://127.0.0.1:8766/#hechos/tamano?lang=en) | Informality rates and headcounts among employees by workplace size | EPEN, ENAHO or private EPEN 2025, year, area and measure |
+| [creacion](http://127.0.0.1:8766/#hechos/creacion?lang=en) | Private payroll job creation and destruction by firm size | Year and measure |
+
+Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=en) lets you switch between gross and [take-home pay](replication/NET_EARNINGS.md) for formal and informal employees. Both views use net cash profit from the main job (P530A) for own-account workers and employers.
+
+Under **Employment and informality**, [Self-employed businesses](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=en) compares the distributions of sales and profit for nonfarm businesses, unpaid family labor and paid staff by area and tax registration. Replication also requires the [ENAHO.04 files](replication/NEGOCIOS.md).
 
 </details>
 

@@ -1,10 +1,12 @@
 * Estadística común para perfiles, ingresos y horas.
 version 17
 program define leer_perfiles
-    args year precios
-    use mes_ref mes peso he_estrato he_upm estado status area departamento sexo edad ///
+    args year precios ingresos
+    if "`ingresos'"!="" local claves conglome vivienda hogar codperso
+    use `claves' mes_ref mes peso he_estrato he_upm estado status area departamento sexo edad ///
         p209 nivel division ingreso libre horas_pri p517 i518 using "$enaho/personas_`year'.dta", clear
     assert peso>0 & peso<. & (`year'<2013 | inlist(sexo,1,2)) & mes_ref==ym(`year',mes)-1
+    if "`ingresos'"!="" `ingresos' `year'
     if "`precios'"=="precios" {
         merge m:1 mes_ref using "$out/calendar.dta", keepusing(factor_lima factor_national rmv) ///
             keep(master match) assert(using match) nogen

@@ -96,7 +96,8 @@ class Agreement(unittest.TestCase):
     def test_edition_coverage(self):
         base = json.loads((release.RELEASES / "83316a9.json").read_text("utf8"))["files"]
         inventory = release.read("coverage.csv")
-        expected = {k for k in base if k.endswith(".json")} | {"payrollContracts.json"}
+        expected = {k for k in base if k.endswith(".json")} | {
+            "payrollContracts.json", "salariedSize.json", "payrollCreation.json", "businesses.json", "netEarnings.json"}
         names = [r["asset"] for r in inventory if r["asset"].endswith(".json")]
         self.assertEqual(len(names), len(expected))
         self.assertEqual(set(names), expected)

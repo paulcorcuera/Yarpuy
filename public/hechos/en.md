@@ -1,4 +1,4 @@
-# Six facts about employment in Peru
+# Nine facts about employment in Peru
 
 Where do informal employees work a year later? What contracts do new hires have when they join a private payroll? We explore these questions using national data from INEI’s ENAHO and EPEN surveys and MTPE’s electronic payroll.
 
@@ -70,3 +70,36 @@ In 2025, **3,632,130 of 4,481,529 hires were temporary (81.0%)**. The share exce
 *How to read this.* A job counts as a hire if the worker was absent from that employer’s payroll the previous month. This includes rehires and second jobs. A job lasting twelve consecutive months counts once as a hire and twelve times in the monthly job totals. In December 2025, employers made 310,878 hires while the number of jobs fell by 45,708. Those two figures imply 356,586 separations.
 
 [Temporary workers a year later](#transitions/00/12/T/2024/all/rate)
+
+<!-- temporales -->
+## Seven in ten temporary workers have a temporary contract a year later
+
+Of the 2,579,241 people with a temporary contract in December 2024, **72.0% had a temporary contract in December 2025**. Of the original group, 55.2% had a temporary job with the same employer and 16.8% with another.
+
+Only **3.1% had a permanent contract** a year later. Of these 80,935 people, 33,799 worked for the same firm and 47,136 worked elsewhere. Another 22.2% of the original group were off the private payroll and 2.7% had another or undetermined contract type.
+
+*How to read this.* We follow everyone whose main job was temporary under Legislative Decree 728 at the start, including people hired earlier. Workers may have changed jobs or had breaks between observations. People who leave the private payroll may still be working.
+
+[Compare outcomes by initial contract and region](#transitions/00/12/T/2024/all/rate)
+
+<!-- tamano -->
+## Informality among employees falls as workplace size increases
+
+In 2025, EPEN estimated that **93.5% of employees in workplaces with 2–5 people held informal jobs**, compared with **15.3% in workplaces with 51 or more**. That translates to approximately 2,515,000 and 547,000 people, respectively.
+
+Workplaces with 51 or more people have the lowest rate, yet employ more than twice as many informal employees as those with 21–50. Restricting EPEN to private employees brings the rate for the largest group to **10.2%**, or about 200,000 people.
+
+*How to read this.* Each rate divides informal employees by all employees in the same size group. The bars can show either the rate or the estimated number of people. The full sample includes public employees and domestic workers. In EPEN 2025, everyone in the one-person group was a domestic worker. The private option excludes domestic workers and interns.
+
+[Trend for 2–5 people](#tendencias/00/total/informal_2a5/annual/level/nominal/2025) · [Trend for 51 or more](#tendencias/00/total/informal_51mas/annual/level/nominal/2025)
+
+<!-- creacion -->
+## Firms with up to ten jobs recorded the largest net gain in formal private employment
+
+In 2025, firms in the smallest group created 643,496 jobs and shed 427,142. Their **net gain of 216,354 jobs** exceeded the national increase of 209,780. All other groups combined lost 6,574 jobs on net.
+
+Firms with at least 501 jobs recorded the highest gross creation, adding 855,829 jobs. They also shed 870,719, leaving a **net loss of 14,890**. Comparing the group’s job totals in the two Decembers shows an increase of 94,506. The difference of 109,396 arises because firms take their entire workforce with them when they cross a size threshold.
+
+*How to read this.* We sum monthly gains and losses by each firm’s size at the start of each month. Entrants are classified by size on arrival. A firm that hires one worker and loses another in the same month has no change in its job count. Use the selector to compare creation, destruction, net change and December-to-December totals.
+
+[Jobs on the private payroll](#payroll)

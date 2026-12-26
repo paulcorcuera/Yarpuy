@@ -1,6 +1,6 @@
 * Perfiles y distribución del ingreso de la ocupación principal.
 version 17
-args first last
+args first last definiciones
 capture program list leer_perfiles
 if _rc do replication/stata/enaho_profiles.do
 mata:
@@ -33,7 +33,7 @@ void distribucion(real scalar f, string scalar key, struct diseno scalar d, stru
     }
 }
 
-void ingresos_perfil(real scalar f, string scalar year)
+void ingresos_perfil(real scalar f, string scalar year, real scalar neto)
 {
     struct diseno scalar d
     struct muestra scalar m
@@ -61,11 +61,12 @@ void ingresos_perfil(real scalar f, string scalar year)
                 tramo = ix
                 if (b==2) tramo = select(ix,(edad[ix]:>=15):&(edad[ix]:<=29))
                 if (b==3) tramo = select(ix,edad[ix]:>=30)
-                for (c=1; c<=3; c++) {
+                for (c=1; c<=3-neto; c++) {
                     key = inicio_perfil(year,r,a)+edades[b]+"."+grupos[c]+","
                     grupo = select(tramo,ocup[tramo]:==c)
                     m = submuestra(grupo,d.peso,upm)
-                    perfil(f,key,d,m,upm,vars)
+                    if (neto) guardar(f,key+"workers",conteo(m))
+                    else perfil(f,key,d,m,upm,vars)
                     if (!m.ok) continue
                     grupo = select(grupo,(pagos[grupo,1]:>0):&(pagos[grupo,1]:<.))
                     m = submuestra(grupo,d.peso,upm)
@@ -80,12 +81,13 @@ void ingresos_perfil(real scalar f, string scalar year)
     }
 }
 end
+if "`definiciones'"=="definiciones" exit
 capture erase "$out/earnings.tmp"
 mata: f_earnings = fopen("$out/earnings.tmp","w")
 mata: fput(f_earnings,"$header")
 forvalues y=`first'/`last' {
     leer_perfiles `y' precios
-    mata: ingresos_perfil(f_earnings,"`y'")
+    mata: ingresos_perfil(f_earnings,"`y'",0)
 }
 mata: fclose(f_earnings)
 copy "$out/earnings.tmp" "$out/earnings.csv", replace

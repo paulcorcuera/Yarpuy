@@ -16,6 +16,7 @@ capture mkdir "replication/work"
 capture mkdir "$out"
 
 local temas all surveys prices poverty history trends earnings underemployment deciles employment imr market mobility profiles incomeGroups piura surveyContributions jointLima growth hours surveyGaps informality surveyControls surveyBreakdown browser payroll contributions exposure gender variance benchmark
+local temas `temas' salariedSize businesses payrollCreation netEarnings
 local existe : list topic in temas
 if !`existe' exit 198
 if "`last'"=="" local last 2025
@@ -23,7 +24,7 @@ if "`first'"=="" local first 2007
 assert inrange(`first',2007,`last') & `last'<=2025
 
 * Referencias comunes. Las encuestas y los modelos leen archivos locales.
-local precios all surveys prices market growth earnings payroll trends contributions ///
+local precios all surveys prices market growth earnings netEarnings payroll trends contributions ///
     surveyContributions exposure gender variance levels benchmark
 local usa_ipc : list topic in precios
 if `usa_ipc' {
@@ -75,6 +76,17 @@ if inlist("`topic'","all","surveys","earnings") {
         do replication/stata/04_earnings.do `desde' `hasta'
     }
     else if "`topic'"=="earnings" exit 198
+}
+
+if inlist("`topic'","all","surveys","netEarnings") {
+    local desde = max(`first',2013)
+    local hasta = min(`last',2025)
+    if `desde'<=`hasta' {
+        clear all
+        do replication/stata/design.do
+        do replication/stata/20_netEarnings.do `desde' `hasta'
+    }
+    else if "`topic'"=="netEarnings" exit 198
 }
 
 if inlist("`topic'","all","surveys","underemployment") {
@@ -263,6 +275,29 @@ if inlist("`topic'","all","surveys","surveyBreakdown") {
     }
     else if "`topic'"=="surveyBreakdown" exit 198
 }
+
+if inlist("`topic'","all","surveys","salariedSize") & `last'>=2013 {
+    local desde = max(`first',2013)
+    clear all
+    do replication/stata/design.do
+    do replication/stata/17_salariedSize.do `desde' `last'
+}
+else if "`topic'"=="salariedSize" exit 198
+
+if inlist("`topic'","all","surveys","businesses") & `last'>=2013 & !(`first'==2020 & `last'==2020) {
+    local desde = max(`first',2013)
+    clear all
+    do replication/stata/design.do
+    do replication/stata/19_businesses.do `desde' `last'
+}
+else if "`topic'"=="businesses" exit 198
+
+if inlist("`topic'","all","payrollCreation") & `last'>=2021 {
+    local desde = max(`first',2021)
+    clear all
+    do replication/stata/payroll_creation.do `desde' `last'
+}
+else if "`topic'"=="payrollCreation" exit 198
 
 if inlist("`topic'","all","payroll") {
     local desde = max(`first',2020)

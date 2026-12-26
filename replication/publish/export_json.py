@@ -22,6 +22,10 @@ from payroll import gender, variance
 from mobility import mobility, piura
 from payroll import contributions, exposure
 from profiles import ageProfiles, workHours
+from businesses import businesses
+from net_earnings import net_earnings
+from salaried_size import salaried_size
+from payroll_creation import format_results as payroll_creation
 from payroll import payroll_contracts, payroll_trends, transitions, payroll_dataset
 
 STAGE = ROOT / "work/candidate"
@@ -108,9 +112,13 @@ def joint_lima(rows):
 
 
 BUILDERS = {
+    "salariedSize": ("salariedSize", salaried_size),
+    "payrollCreation": ("payrollCreation", payroll_creation),
+    "businesses": ("businesses", businesses),
     "poverty": ("poverty", poverty),
     "history": ("history", history),
     "earnings": ("earnings", earnings),
+    "netEarnings": ("netEarnings", net_earnings),
     "surveyContributions": ("surveyContributions", survey_contributions),
     "market": ("market", market),
     "incomeGroups": ("incomeGroups", incomeGroups),
@@ -177,7 +185,7 @@ if __name__ == "__main__":
     args = cli.parse_args()
     assets = args.assets or [*BUILDERS, "data"]
     if args.surveys:
-        blocked = {"payroll", "contributions", "exposure", "benchmark", "gender", "variance"}
+        blocked = {"payroll", "payrollCreation", "contributions", "exposure", "benchmark", "gender", "variance"}
         assets = [key for key, (source, _) in BUILDERS.items() if source not in blocked]
     for asset in assets:
         export(asset)

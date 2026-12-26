@@ -10,6 +10,7 @@ import {annualCaption,annualPreview,change,isAnnualChange,previousYear,
 import {perspective} from './perspective.js';
 import {homePanel,landing} from './home.js';
 import {showFacts} from './facts.js';
+import {businessesPanel} from './businesses.js';
 import {mobilityPanel} from './mobility.js';
 import {industryPanel,industryNames,classification,about,geoNote,finding} from './market.js';
 import {exposurePanel} from './exposure.js';
@@ -25,7 +26,7 @@ import {genderPanel} from './gender.js';
 const extensions={home:homePanel,mobility:mobilityPanel,industry:industryPanel,exposure:exposurePanel,
   ageProfiles:ageProfilesPanel,workHours:workHoursPanel,contributions:contributionsPanel,
   transitions:transitionsPanel,underemployment:underemploymentPanel,poverty:povertyPanel,
-  surveyGaps:surveyGapsPanel,variance:variancePanel,gender:genderPanel};
+  surveyGaps:surveyGapsPanel,variance:variancePanel,gender:genderPanel,businesses:businessesPanel};
 export const studyKeys=['inicio','hechos','perspective','methods','about','tendencias','distribution','workers',...Object.keys(extensions)];
 const cache=new Map();
 const state={
@@ -52,7 +53,7 @@ function surveyRoute(key,s){
   const age=byAge(s)?[s.age]:[];
   const parts=['tendencias','methods'].includes(key)?
     [s.metric,s.frequency,s.basis,s.scale,s.year,...serviceRoute(s),...(s.frequency==='compare'?[]:age)]:
-    key==='distribution'?[s.year,s.scale,s.view,s.basis,s.group,...age]:
+    key==='distribution'?[s.year,s.scale,s.view,s.basis,s.group,...age,...(s.pay==='net'?['net']:[])]:
       [s.year,s.profile,...(s.industry==='all'&&!age.length?[]:[s.industry]),...age];
   return '#'+[key,s.code,s.area,...parts].join('/');
 }
@@ -73,7 +74,7 @@ export function studyRoute(key,previous){
   const area=fromAtlas?(part==='urbana'?'urban':'total'):part;
   if(Object.hasOwn(extensions,key)){
     if(key===previous)return location.hash;
-    if(['home','mobility','industry','contributions'].includes(key))return '#'+key;
+    if(['home','mobility','industry','contributions','businesses'].includes(key))return '#'+key;
     if(key==='surveyGaps')return '#surveyGaps/formal/mean/standard/sector';
     if(key==='variance')return '#variance/pairs/kss/level';
     if(key==='gender')return '#gender';
@@ -195,11 +196,12 @@ export async function showStudy(key,lang,container,restoreTable){
       const view=diagnostic==='levels'?levels:payrollComparison;
       return view({root,session,l,fmt,controls,heading,notes,table,download},data,buttons);
     }
+    const netPay=key==='distribution'&&parts.length>=9&&parts.at(-1)==='net';
     const [payload,shapes,historyData]=await Promise.all(key==='home'?[file('trends'),file('market'),file('data')]:
       key==='contributions'?[file('contributions'),file('surveyContributions')]:
       key==='surveyGaps'?[file('surveyGaps'),file('surveyControls')]:
       key==='mobility'?[file('mobility'),file('piura')]:exposure?[file('exposure'),file('boundaries')]:
-      [file(key==='industry'?'market':extension?key:epen?'trends':'earnings'),null,epen?file('history'):key==='workers'?file('market'):null]);
+      [file(key==='industry'?'market':extension?key:epen?'trends':'earnings'),null,epen?file('history'):key==='workers'?file('market'):netPay?file('netEarnings'):null]);
     const minimums=epen||key==='distribution'?(await file('minimumReference')).survey:null;
     if(epen){
       payload.history=historyData.annual;
@@ -232,6 +234,8 @@ export async function showStudy(key,lang,container,restoreTable){
         choose('year',parts[0],payload.years.map(String));
         if(code&&!codes.includes(code)||parts[0]&&s.year!==parts[0])session.adjusted=true;
         if(key==='distribution'){
+          s.pay=netPay?'net':'gross';
+          deps.netEarnings=historyData;
           choose('scale',parts[1],Object.keys(scales(l)));
           choose('view',parts[2],['density','median','mean']);
           choose('basis',parts[3],['level','yoy','index','indexRmv']);
@@ -250,6 +254,10 @@ export async function showStudy(key,lang,container,restoreTable){
           return rerender();
         }
         if(!Object.hasOwn(s,field))return;
+        if(key==='distribution'&&field==='pay'&&e.target.value==='net'&&!deps.netEarnings){
+          // Request the additional curves only when the reader selects take-home pay.
+          return window.navigateAtlas(surveyRoute(key,{...s,pay:'net'}));
+        }
         if(epen&&field==='metric'&&s.basis==='yoy'&&metricUnit(s.metric)!=='%'&&metricUnit(e.target.value)==='%')s.basis='yoyPct';
         s[field]=e.target.value;
         if(epen&&field==='frequency'&&s.frequency==='quarter'&&s.metric==='n_categorias'){
@@ -435,7 +443,7 @@ function drawPlot({root,session,l,fmt},plot){
     if(W<160||H<100)return;
     const L=Math.max(tick(min).length,tick(max).length)*7+15,R=W-11,T=15,B=H-32;
     const y=v=>B-(v-min)*(B-T)/(max-min);
-    const columns=comparison?periodBars(L,R,labels.length,series.length,y):null;
+    const columns=comparison||plot.bars?periodBars(L,R,labels.length,series.length,y):null;
     const x=columns?.x??(i=>labels.length===1?(R+L)/2:L+i*(R-L)/(labels.length-1));
     let out='';
     for(let i=0;i<=Math.round((max-min)/step);i++){
@@ -448,7 +456,7 @@ function drawPlot({root,session,l,fmt},plot){
     else if(reference!=null)out+=`<path stroke="#71869d" stroke-dasharray="5 4" d="M${L} ${y(reference)}H${R}"/>`;
     if(plot.rmv)out+=`<path stroke="#748699" stroke-dasharray="4 4" d="M${x(10)} ${T}V${B}"/><text x="${x(10)+5}" y="${T+12}">1 RMV</text>`;
     const gaps=labels.length-1;
-    const spacing=labels[0].length>5?85:56;
+    const spacing=plot.bars?32:labels[0].length>5?85:56;
     const stride=(density?[5,10,20,30,60]:[1,2,3,4,5,6,8,10,12,15,20,30,60]).find(n=>n*(columns?.step??(R-L)/gaps)>=spacing)||gaps;
     labels.forEach((name,i)=>{
       if(i&&i!==gaps&&(i%stride||x(gaps)-x(i)<spacing*.9))return;
@@ -750,12 +758,15 @@ function trends(deps){
   drawPlot(deps,plot);
 }
 
-function earningsData(payload,s){
-  if(!byAge(s))return payload.data[s.code][s.area];
-  const data=payload.ages[s.age][s.code][s.area];
+function earningsData(payload,s,netEarnings){
+  const select=source=>(byAge(s)?source.ages[s.age]:source.data)[s.code][s.area];
+  const data=select(payload);
+  // P530A already measures monetary profit. Only salaried groups change source.
+  const net=s.pay==='net'&&netEarnings?select(netEarnings):null;
+  if(!byAge(s)&&!net)return data;
   // A small domain may lack a publishable estimate, even for the whole group.
   return Object.fromEntries(payload.years.map(y=>[y,Object.fromEntries(payload.groups.map(g=>
-    [g,data[y][g]??{referential:true,profileReferential:[]}]))]));
+    [g,(net&&g!=='independent'?net:data)[y][g]??{referential:true,profileReferential:[]}]))]));
 }
 function surveyDescription(l,s){
   if(byAge(s)){
@@ -774,10 +785,13 @@ function earnings(deps){
   const baseYear=indexPeriod('annual'),indexed=!density&&isIndex(s.basis);
   const labels=groupNames(l),prices=scales(l),basis=changeNames(l,baseYear,false,['national','lima'].includes(s.scale));
   const benchmark=!density&&s.basis==='indexRmv'?wageReference(l,fmt,deps.minimums[s.scale],baseYear):null;
-  const seriesData=earningsData(payload,s),annual=seriesData[s.year];
+  const net=s.pay==='net';
+  const seriesData=earningsData(payload,s,deps.netEarnings),annual=seriesData[s.year];
   const groups=s.group==='all'?payload.groups:[s.group];
   const views={density:l('Densidad','Density'),median:l('Mediana','Median'),mean:l('Promedio','Mean')};
-  const toolbar=territories(deps)+ageControl(s,l)+controls('study-view',l('Serie','Series'),views,s.view)+
+  const payOptions={gross:l('Ingresos laborales brutos','Gross'),net:l('Ingresos laborales netos','Take-home')};
+  const toolbar=controls('study-pay',l('Asalariados','Employee pay'),payOptions,s.pay)+
+    territories(deps)+ageControl(s,l)+controls('study-view',l('Serie','Series'),views,s.view)+
     (density?controls('study-year',l('Año','Year'),yearsOf(payload.years),s.year):controls('study-basis',l('Medida','Measure'),basis,s.basis))+
     controls('study-scale',l('Unidad','Unit'),prices,s.scale)+controls('study-group',l('Grupo','Group'),{all:l('Los tres grupos','All groups'),...labels},s.group)+
     (density||benchmark?'':wageShortcut(l,s.scale))+buttons(deps);
@@ -794,8 +808,8 @@ function earnings(deps){
   });
   const yoy=!density&&s.basis==='yoy';
   const earningsUnit=rmv?'RMV':'S/',unit=density||s.basis==='yoy'?'%':indexed?'index':earningsUnit;
-  const xTitle=rmv?l('Ingreso mensual en RMV','Monthly earnings in minimum wages'):
-    l('Ingreso mensual (S/)','Monthly earnings (S/)');
+  const monthly=net?l('Ingresos laborales netos al mes','Monthly take-home earnings'):l('Ingreso mensual','Monthly earnings');
+  const xTitle=monthly+(rmv?l(' en RMV',' in minimum wages'):' (S/)');
   const description=rmv?fmt(.1)+' RMV':'S/ 100';
   const plot={density,rmv:density&&rmv,periods,labels:density?periods.map(v=>fmt(v,rmv&&v%1?1:0)):periods,
     series:benchmark?[...series,benchmark.line(periods)]:series,
@@ -826,6 +840,8 @@ function earnings(deps){
     const list=reliable.map(g=>l(`el ${fmt(stats[g].rmv.below)} % de los ${labels[g].toLowerCase()}`,
       `${fmt(stats[g].rmv.below)}% of ${g==='independent'?'the self-employed':labels[g].toLowerCase()}`));
     const items=new Intl.ListFormat(l('es','en')).format(list);
+    if(net)return l(`En ${year}, ${items} registraron ingresos laborales netos inferiores a una RMV. La comparación es descriptiva y no mide incumplimiento.`,
+      `In ${year}, ${items} had take-home earnings below the monthly minimum wage. This comparison does not measure compliance.`);
     return l(`En ${year} percibía${list.length===1?'':'n'} menos de una RMV ${items}.`,
       `In ${year}, ${items} earned less than the monthly minimum wage.`);
   }
@@ -843,22 +859,32 @@ function earnings(deps){
     (groups.some(g=>stats[g].referential||stats[g].rmv?.belowReferential)||s.basis==='level'&&series.some(a=>a.raw.some(v=>v[4]))?warningNote(l):'')+
     (!density&&s.basis!=='level'&&series.some(a=>a.raw.some(v=>v[4]))?l(' Se omiten comparaciones con estimaciones referenciales.',' Comparisons involving flagged estimates are omitted.'):'');
   const method=copy(l,'distribution.method')+'<p>'+criterion(l)+'</p>';
-  root.innerHTML=heading(l('Ingresos por tipo de trabajador','Earnings by worker type'),'ENAHO ('+(density?s.year:'2013–2025')+')')+
-    '<div class="tools">'+toolbar+'</div>'+chartBlock(deps,plot)+
+  const definition=(s.group==='independent'?'':net?
+    l('Los ingresos laborales netos son lo que recibe el asalariado después de los descuentos. ','Take-home pay is what employees receive after deductions. '):
+    l('El pago bruto es el sueldo antes de descuentos. ','Gross pay is the wage before deductions. '))+
+    (groups.includes('independent')?l('Para independientes se usa siempre la ganancia neta en dinero.','Both views use net cash profit for the self-employed.'):'');
+  const businesses=groups.includes('independent')&&year!=='2020'?
+    ` <a href="#businesses/${s.area}/all/percentiles/${year}">${l('Ventas y ganancias de negocios no agropecuarios','Sales and profits of nonfarm businesses')} →</a>`:'';
+  const title=net?l('Ingresos laborales netos por tipo de trabajador','Take-home earnings by worker type'):
+    l('Ingresos por tipo de trabajador','Earnings by worker type');
+  root.innerHTML=heading(title,'ENAHO ('+(density?s.year:'2013–2025')+')')+
+    '<div class="tools">'+toolbar+'</div><p class="studyHint payDefinition">'+definition+businesses+'</p>'+chartBlock(deps,plot)+
     (cumulative&&!session.table?'<p class="studyHint cdfGuide">'+l('La curva muestra la densidad. Mueve el puntero o usa las flechas para ver el porcentaje que gana hasta cada umbral de 0.1 RMV. La tabla muestra los acumulados.',
       'The curve shows density. Hover or use the arrow keys for the share earning up to each 0.1 minimum wage threshold. The table shows cumulative shares.')+'</p>':'')+
-    `<button class="sectionJump" id="toPerspective">${l('Mi ingreso en perspectiva','My earnings in perspective')} (ENAHO ${s.year==='2024'?'2024':'2025'}${byAge(s)?l(', todas las edades',', all ages'):''}) →</button>`+
+    (net?'':`<button class="sectionJump" id="toPerspective">${l('Mi ingreso en perspectiva','My earnings in perspective')} (ENAHO ${s.year==='2024'?'2024':'2025'}${byAge(s)?l(', todas las edades',', all ages'):''}) →</button>`)+
     (benchmark?benchmark.summary(year,String,series.map(a=>[a.name,a.values.at(-1)])):finding(l,belowFact()))+
-    `<section class="detailBlock"><div class="lineHead"><h2>${l('Ingreso mensual','Monthly earnings')} (${year})</h2>
+    `<section class="detailBlock"><div class="lineHead"><h2>${monthly} (${year})</h2>
     ${switchPanel(l('Perfiles','Worker profiles'))}</div>${table(columns,details)}</section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+method+(indexed?'<p>'+indexMethod(l)+'</p>':''));
-  root.querySelector('#toPerspective').onclick=()=>window.navigateAtlas(comparisonRoute(s));
-  session.save=()=>download(['ENAHO',s.code,s.area,s.scale,s.view,density?s.year:s.basis,s.age].join('_'),[
-    ['ENAHO',l('Área','Area'),l('Año','Year'),columns[0],l('Precios','Prices'),l('Serie','Series'),l('Medida','Measure'),l('Ingreso','Earnings'),l('Valor','Value'),l('Unidad','Unit'),...columns.slice(1),l('Referencial','Flagged'),l('Bajo RMV referencial','Below minimum flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Nivel de referencia','Reference level'),...(benchmark?.headers||[]),l('Edad','Age'),...(cumulative?[cdfLabel]:[])],
+  if(!net)root.querySelector('#toPerspective').onclick=()=>window.navigateAtlas(comparisonRoute(s));
+  session.save=()=>download([net?'ENAHO_net':'ENAHO',s.code,s.area,s.scale,s.view,density?s.year:s.basis,s.age].join('_'),[
+    ['ENAHO',l('Área','Area'),l('Año','Year'),columns[0],l('Precios','Prices'),l('Serie','Series'),l('Medida','Measure'),l('Ingreso','Earnings'),l('Valor','Value'),l('Unidad','Unit'),...columns.slice(1),l('Referencial','Flagged'),l('Bajo RMV referencial','Below minimum flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Nivel de referencia','Reference level'),...(benchmark?.headers||[]),l('Edad','Age'),...(net?[l('Concepto','Earnings definition')]:[]),...(cumulative?[cdfLabel]:[])],
     ...groups.flatMap((g,k)=>periods.map((p,i)=>{
       const y=density?s.year:p,d=seriesData[y][g],v=d[s.scale];
       const base=density||s.basis==='level'?null:indexed?baseYear:periods.includes(previousYear(p))?previousYear(p):null;
       return [regionName(s.code),areaName(s.area,l),y,labels[g],prices[s.scale],views[s.view],density?l('Densidad (% por ','Density (% per ')+description+')':basis[s.basis],density?p:'',series[k].values[i],unit,v?.median,v?.mean,d.rmv?.below,v?.tail,d.positiveWorkers,+d.referential,d.rmv?+d.rmv.belowReferential:null,base,base?+seriesData[base][g].referential:'',base?seriesData[base][g][s.scale]?.[s.view]:null,
-        ...(benchmark?.row(p,series[k].values[i])||[]),ageLabels(l)[s.age],...(cumulative?[probability(g,i)]:[])];
+        ...(benchmark?.row(p,series[k].values[i])||[]),ageLabels(l)[s.age],
+        ...(net?[g==='independent'?l('Ganancia neta monetaria (P530A)','Net cash profit (P530A)'):payOptions.net+' (P524E1)']:[]),
+        ...(cumulative?[probability(g,i)]:[])];
     }))
   ]);
   drawPlot(deps,plot);

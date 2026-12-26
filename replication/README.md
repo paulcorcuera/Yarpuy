@@ -75,6 +75,10 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `imr`, `hours` e `informality` | Umbrales del IMR, salarios por jornada e informalidad trimestral con ajuste X-13 |
 | `surveyBreakdown`, `surveyGaps` y `surveyControls` | Empleo en servicios, brechas salariales y controles con 499 réplicas |
 | `payroll`, `contributions` y `exposure` | Puestos, altas, transiciones, aportes y exposición a cambios de RMV |
+| `salariedSize` | [Empleo asalariado informal por tamaño](SALARIED_SIZE.md), EPEN y ENAHO |
+| `payrollCreation` | [Creación y destrucción de puestos por tamaño](payrollCreation.md), incluidos ajustes por reclasificación |
+| `businesses` | [Ventas, ganancias y personal de negocios independientes](NEGOCIOS.md), módulo ENAHO.04 |
+| `netEarnings` | [Ingresos laborales netos de asalariados](NET_EARNINGS.md), módulo 500 de la ENAHO |
 | `benchmark`, `gender` y `variance` | Comparaciones sectoriales, brechas por sexo y componentes de varianza |
 | `browser` | [Cálculos que realiza el visor](VERIFICACION.md), incluidos índices, variaciones y comparaciones sectoriales |
 
@@ -105,8 +109,14 @@ El flujo de Pages ejecuta [release.py](checks/release.py) antes de subir `public
 
 Una vez cotejados todos los temas con los archivos completos, documenta la revisión en la matriz de cobertura y prepara las fichas en PDF en la carpeta candidata. Ejecuta `python replication/publish/edition.py` para comprobar las versiones, repetir la comparación y construir una edición aislada en `replication/work/edition/`. El programa se detiene si quedan verificaciones pendientes. El directorio `public/` y el informe `releases/comparison.json` de esa edición se revisan y se integran juntos. Ningún programa de estimación cambia el sitio en línea.
 
-### Edición con el sexto hecho
+### Edición con nueve hechos, negocios de independientes e ingresos laborales netos
 
-Para reproducir la incorporación de [Contratos](PLAME.md#nuevos-contratos-y-total-de-puestos), usa `python replication/publish/edition.py --contracts-only`. El programa coteja las 29 tablas completas y genera los archivos candidatos. De esos archivos solo incorpora `payrollContracts.json`. Exige que los demás JSON, el atlas y el PDF conserven las huellas de la edición 83316a9. Las diferencias históricas en brechas por sexo y varianza siguen en revisión.
+Para la serie de negocios, antes de ejecutar los maestros `all` o `surveys`, configura [los insumos de ENAHO.04](NEGOCIOS.md#reproducción). El módulo se incorpora al padrón de personas de cada lenguaje. La serie omite 2020 por falta de cobertura anual. Para el hecho de transiciones se usa el grupo temporal de `transitions.json`. Se cuentan personas según el puesto principal del mes inicial. El hecho de [nuevos contratos](PLAME.md#nuevos-contratos-y-total-de-puestos) cuenta vínculos con una empresa.
+
+Para la distribución configura también los [archivos originales del módulo 500](NET_EARNINGS.md#reproducción). La opción de ingresos laborales netos usa el pago declarado después de descuentos para los asalariados y conserva P530A de `earnings` para independientes y empleadores.
+
+Los cuatro temas nuevos aportan 1 232 861 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings`. El exportador acepta los mismos cuatro nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
+
+La opción `python replication/publish/edition.py --nine-facts` coteja las 33 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json` y `netEarnings.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
 
 El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

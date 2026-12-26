@@ -1,4 +1,4 @@
-# Seis hechos sobre el empleo en el Perú
+# Nueve hechos sobre el empleo en el Perú
 
 ¿Qué pasa un año después de tener un empleo asalariado informal? ¿Con qué tipo de contrato se ingresa a la planilla privada? Exploramos estas preguntas con datos nacionales de la ENAHO y la EPEN del INEI y de la Planilla Electrónica del MTPE.
 
@@ -70,3 +70,36 @@ De los 4 481 529 nuevos contratos de 2025, **3 632 130 fueron temporales (81,0 %
 *Cómo leerlo.* Contamos un nuevo contrato cuando la persona figura en la planilla de una empresa y no figuraba en ella el mes anterior. Se incluyen los reingresos y los segundos empleos. Si el vínculo se mantiene doce meses seguidos, cuenta una sola vez como nuevo contrato y figura en el total de puestos de cada mes. En diciembre de 2025, pese a los 310 878 nuevos contratos, el total de puestos cayó en 45 708. De estas dos cifras se deducen 356 586 separaciones.
 
 [Trabajadores temporales un año después](#transitions/00/12/T/2024/all/rate)
+
+<!-- temporales -->
+## Siete de cada diez trabajadores temporales vuelven a tener contrato temporal un año después
+
+De las 2 579 241 personas con contrato temporal en diciembre de 2024, **el 72,0 % tenía contrato temporal en diciembre de 2025**. El 55,2 % del grupo inicial trabajaba con esa modalidad en la misma empresa y el 16,8 % en otra.
+
+Solo **el 3,1 % tenía contrato indefinido** un año después. De esas 80 935 personas, 33 799 estaban en la misma empresa y 47 136 en otra. Otro 22,2 % del grupo inicial estaba fuera de la planilla privada y el 2,7 % tenía otra modalidad o una sin determinar.
+
+*Cómo leerlo.* Aquí seguimos a todas las personas cuyo puesto principal era temporal bajo el D. Leg. 728 en el mes de partida, incluidas las contratadas antes de ese mes. Entre ambos registros puede haber interrupciones y cambios de empleo. Quien sale de la planilla privada puede seguir trabajando.
+
+[Comparar destinos por contrato inicial y departamento](#transitions/00/12/T/2024/all/rate)
+
+<!-- tamano -->
+## La informalidad asalariada disminuye con el tamaño de la unidad de trabajo
+
+En 2025, la EPEN estimó que **el 93,5 % de los asalariados en unidades de 2 a 5 personas tenía empleo informal**, frente al **15,3 % en las de 51 o más**. Son alrededor de 2 515 000 y 547 000 personas, respectivamente.
+
+El grupo de 51 o más tiene la tasa más baja, pero reúne más del doble de asalariados informales que el de 21 a 50. Al limitar la comparación a los asalariados privados de la EPEN, en las unidades de 51 o más la tasa es **10,2 %**, equivalente a unas 200 000 personas.
+
+*Cómo leerlo.* Cada tasa divide a los asalariados informales entre todos los asalariados del mismo tramo. Las barras pueden representar esa tasa o el número estimado de personas. El corte general incluye el sector público y el trabajo del hogar. En la EPEN de 2025, todos los casos del tramo de una persona corresponden al trabajo del hogar. La opción privada excluye a los trabajadores del hogar y a los practicantes.
+
+[Serie de 2 a 5 personas](#tendencias/00/total/informal_2a5/annual/level/nominal/2025) · [Serie de 51 o más](#tendencias/00/total/informal_51mas/annual/level/nominal/2025)
+
+<!-- creacion -->
+## Las empresas de hasta diez puestos registran la mayor creación neta de empleo privado formal
+
+En 2025, en el tramo de hasta diez puestos se crearon 643 496 y se perdieron 427 142. Su **saldo de 216 354 puestos** superó el aumento nacional de 209 780. Los demás tramos juntos perdieron 6 574 puestos netos.
+
+Las empresas de 501 puestos o más registraron la mayor creación bruta, con 855 829 puestos. También perdieron 870 719, lo que dejó un saldo de **−14 890**. Al comparar los puestos del tramo entre ambos diciembres, aparecen 94 506 más. La diferencia de 109 396 se debe a que las empresas que cambian de tramo llevan consigo toda su plantilla.
+
+*Cómo leerlo.* Se suman los aumentos y las reducciones mensuales del número de puestos de cada empresa según su tamaño al inicio del mes. Para las que entran se usa el tamaño de llegada. Una empresa que contrata y pierde a una persona en el mismo mes mantiene su número de puestos. El selector permite comparar creación, destrucción, saldo y variación entre diciembres.
+
+[Puestos en la planilla privada](#payroll)

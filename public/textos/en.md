@@ -110,6 +110,19 @@ Each estimate requires at least 30 responses, 10 clusters and a Kish effective s
 
 <!-- workers.reading -->
 
+# Self-employed businesses
+
+<!-- businesses.intro -->
+How much do self-employed workers sell and how much do they earn after expenses? ENAHO also asks how many family members help in the business without pay.
+
+<!-- businesses.reading -->
+Profit can compensate both the owner’s labor and capital invested in the business. Amounts are in current soles. The median shows what the business in the middle of the distribution reports.
+
+<!-- businesses.method -->
+The sample covers the main nonfarm activity of employers and own-account workers aged 14 or older with complete ENAHO.04 records. Each observation represents an operator and their main activity. A business may have several operators. Area refers to place of residence. The annual weight is fac500a. The module lacks interviews from April through August 2020.
+
+Sales include goods sold and services provided in the preceding month, excluding own consumption. Net profit comes from the business accounts (E25T3), which may include production for household use. Unpaid family workers exclude the owner. RUC indicates reported tax registration of the business. Employment formality is measured separately.
+
 # Age profiles
 
 <!-- ageProfiles.intro -->
@@ -209,7 +222,9 @@ Weighted monthly cash earnings percentiles and the average of twelve month-end w
 <!-- distribution.intro -->
 
 <!-- distribution.method -->
-Monthly cash pay from the main job for employees and net earnings for the self-employed. The reference month precedes the interview. The share below the minimum uses observed earnings and does not measure compliance.
+For formal and informal employees, choose gross pay (P524A1) or reported take-home pay after statutory deductions, taxes and other deductions (P524E1). Pay is converted to a monthly amount using the reported pay frequency. Each measure includes only positive amounts from the main job, so worker counts may differ. The share below the minimum wage is a descriptive comparison and does not measure compliance.
+
+For own-account workers and employers, both views use net cash profit from the previous month (P530A). Sales also cover business costs. ENAHO.04 profit can include goods or services used by the household, which are deducted to calculate cash profit. The main-job distribution also includes agricultural activities.
 
 Weighted Gaussian density reflected at zero. Bandwidth of S/ 150 or 0.15 minimum wages. Curves use the entire distribution, including the upper tail. The group flag refers to mean earnings. Changes and indices require two unflagged values.
 

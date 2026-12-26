@@ -254,6 +254,36 @@ const pct={
   subempleo:[U('informal','income'),U('informal','hours'),U('informal','under'),U('formal','under')],
   ingresos:['enaho','epen'].map(s=>get(2025,'wages.'+s,'adjusted'))
 };
+if(data.salariedSize){
+  const {T,total}=data.transitions.data['00']['2024-12'];
+  assert.deepEqual(data.transitions.destinations,['T_mismo','P_mismo','T_otro','P_otro','sin_planilla','otro_o_incierto']);
+  pct.temporales=[T[0]+T[2],T[0],T[2],T[1]+T[3],T[4],T[5]].map(n=>100*n/total.T);
+  const sizes=data.salariedSize.data.epen[2025].total;
+  pct.tamano=[sizes[1],sizes.at(-1),data.salariedSize.private2025.at(-1)].map(r=>100*r.people/r.salaried);
+  pct.creacion=[];
+  // Las descargas incluyen el denominador y todos los componentes, aun si solo
+  // una serie determina el largo de cada barra.
+  for(const l of [es,en])for(const [id,file] of Object.entries({
+    temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation'
+  })){
+    const payload=data[file],model=factChart(id,'',payload,l);
+    let csv;
+    const button={},figure={querySelector:key=>key==='[data-fact-csv]'?button:null};
+    renderFigure({figure,session:{table:true},l,id,option:'',payload,download:(name,rows)=>{csv=rows}});
+    button.onclick();
+    assert.equal(csv.length,model.periods.length+1);
+    for(const [i,row] of csv.slice(1).entries()){
+      assert.equal(row[0],model.periods[i]);
+      for(const [j,c] of model.columns.entries())same(row[j+1],c.values[i],id);
+      if(id!=='creacion')same(row[1],100*row[2]/row[3],id);
+      else {
+        same(row[1],row[2]-row[3],id);
+        same(row[4],row[1]+row[5],id);
+      }
+      csvRows++;
+    }
+  }
+}
 for(const survey of ['enaho','epen']){
   assert(M(survey,'stay')>50);
   for(const y of Object.keys(data.mobility[survey]))assert(get(+y+1,'mobility.'+survey,'gap')>0);
@@ -291,6 +321,28 @@ console.log('Verificados',results.size,'cálculos,',csvRows,'filas de CSV,',cuts
 // La columna de densidad, el porcentaje estrictamente inferior y la acumulada
 // con empates provienen de tres series distintas en la descarga de ingresos.
 const earningsJS=fragment('panels.js','function earningsData(','const demographics=');
+if(data.netEarnings){
+  const select=runInNewContext(earningsJS+'; earningsData',{byAge:s=>s.age!=='all'});
+  const {earnings,netEarnings}=data;
+  assert.deepEqual(earnings.years,netEarnings.years);
+  assert.deepEqual(earnings.scales,netEarnings.scales);
+  assert.deepEqual(netEarnings.groups,['formal','informal']);
+  for(const age of ['all','young','adult'])for(const code in earnings.data)for(const area of ['total','urban']){
+    const s={age,code,area,pay:'net'};
+    const shown=select(earnings,s,netEarnings);
+    const usual=select(earnings,{...s,pay:'gross'},netEarnings);
+    const target=(age==='all'?netEarnings.data:netEarnings.ages[age])[code][area];
+    for(const y of earnings.years){
+      assert.deepEqual(shown[y].independent,usual[y].independent);
+      for(const g of netEarnings.groups){
+        const actual=shown[y][g],expected=target[y][g];
+        if(!expected){assert(actual.referential&&!actual.nominal);continue}
+        assert.equal(actual,expected);
+        if(actual.nominal)assert.equal(actual.rmv.cdf.length,61);
+      }
+    }
+  }
+}
 let incomeRows=0;
 for(const l of [en,es])for(const year of data.earnings.years){
   let exported,plot,table;

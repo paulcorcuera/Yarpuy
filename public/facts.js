@@ -8,14 +8,19 @@ const topics = {
   pobreza: ['Pobreza', 'Poverty'],
   edad: ['Edad', 'Age'],
   subempleo: ['Subempleo', 'Underemployment'],
-  ingresos: ['Ingresos', 'Earnings']
+  ingresos: ['Ingresos', 'Earnings'],
+  temporales: ['Al año', 'One year on'],
+  tamano: ['Tamaño', 'Firm size'],
+  creacion: ['Creación', 'Job creation']
 };
-const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles', subempleo:'underemployment', ingresos:'mobility'};
+const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles',
+  subempleo:'underemployment', ingresos:'mobility', temporales:'transitions', tamano:'salariedSize', creacion:'payrollCreation'};
 const num = i => String(i+1).padStart(2,'0');
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 
 export async function showFacts({root, session, l, file, download}) {
-  const [,requested,option] = location.hash.split('/');
+  const [,requested,...params] = location.hash.split('/');
+  const option = params.join('/');
   const path = l('hechos/es.md','hechos/en.md');
   root.className = 'facts';
   root.innerHTML = `<p class="factWarning" role="alert" hidden></p><div class="factContent">${l('Cargando…','Loading…')}</div>`;
@@ -89,6 +94,7 @@ export async function showFacts({root, session, l, file, download}) {
 
 function renderFigure({figure, session, l, id, option, payload, download}) {
   let chart = factChart(id, option, payload, l);
+  if (chart.bars) return renderBars({figure,session,l,id,payload,download},chart);
   const format = v => v.toFixed(chart.digits).replace('.',l(',','.'))+l(' %','%');
   const integer = n => n.toLocaleString('en-US').replaceAll(',',l(' ', ','));
   const counts = (s,i) => integer(s.counts[i])+l(' de ',' of ')+integer(s.totals[i]);
@@ -160,6 +166,82 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
       session.table = factView==='table';
       change(null,'[data-fact-view="'+factView+'"]');
     }
+  };
+  draw();
+}
+
+function renderBars({figure,session,l,id,payload,download},chart) {
+  const fmt=(v,type)=>{
+    if(v==null)return '—';
+    if(type==='pct')return v.toFixed(1).replace('.',l(',','.'))+l(' %','%');
+    const sign=v<0?'−':type==='signed'&&v>0?'+':'';
+    return sign+Math.round(Math.abs(v)).toLocaleString('en-US').replaceAll(',',l(' ', ','));
+  };
+  function draw(){
+    const {selected,fields,axis,bars,main,other,columns,source,flags}=chart;
+    history.replaceState(null,'','#hechos/'+id+'/'+selected);
+    const mark=i=>flags?.[i]?' *':'';
+    const filters=fields.map(({label,value,items},i)=>items.length===1?'':`<label>${label}
+      <select data-field="${i}">${items.map(([k,n])=>`<option value="${k}" ${k===value?'selected':''}>${n}</option>`).join('')}</select></label>`).join('');
+    const view=(key,name,active)=>`<button data-fact-view="${key}" aria-pressed="${active}">${name}</button>`;
+    const toggle=`<div class="factSwitch">${view('chart',l('Gráfico','Chart'),!session.table)}${view('table',l('Tabla','Table'),!!session.table)}</div>`;
+    let content;
+    if(session.table){
+      content=`<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${axis}</th>
+        ${columns.map(c=>`<th scope="col">${c.name}</th>`).join('')}</tr></thead><tbody>
+        ${bars.map(({name},i)=>`<tr><th scope="row">${name}${mark(i)}</th>${columns.map(c=>`<td>${fmt(c.values[i],c.type)}</td>`).join('')}</tr>`).join('')}
+        </tbody></table></div>`;
+    }else{
+      const values=bars.map(b=>b.value);
+      const min=Math.min(0,...values), max=chart.ceiling??Math.max(0,...values);
+      const scale=v=>100*(v-min)/(max-min||1),zero=scale(0);
+      content=`<div class="categoryBars">
+        <div class="barHeader"><span>${axis}</span><span>${columns[main].name}</span>${other==null?'':`<span>${columns[other].name}</span>`}</div>
+        ${bars.map(({name,value,other:secondary},i)=>{
+          const x=scale(value);
+          return `<div class="categoryBar ${chart.tones?.[i]||'informal'}">
+            <span>${name}${mark(i)}</span>
+            <b>${fmt(value,columns[main].type)}</b>${other==null?'':`<span>${fmt(secondary,columns[other].type)}</span>`}
+            <svg aria-hidden="true" width="100%" height="10">
+              <rect class="barTrack" width="100%" height="10" rx="2"/>
+              <rect x="${Math.min(zero,x)}%" width="${Math.abs(x-zero)}%" height="10" rx="1.5"/>
+              ${min<0?`<line x1="${zero}%" x2="${zero}%" y1="0" y2="10"/>`:''}
+            </svg></div>`;
+        }).join('')}</div>`;
+    }
+    figure.innerHTML=`<div class="factTools categoryTools">${filters}${toggle}</div>
+      <figcaption>${chart.title}</figcaption><div class="factPlot">${content}</div>
+      <p class="factCI">${chart.note}</p><div class="factSource"><span>${source}</span>
+      <button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
+      ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
+    figure.querySelector('[data-fact-csv]').onclick=()=>{
+      const headers=columns.map(c=>c.name+(c.type==='pct'?' (%)':''));
+      const rows=bars.map(({name},i)=>[name,...columns.map(c=>c.values[i]),...(flags?[Number(flags[i])]:[]),source]);
+      download('Yarpuy-'+id+'-'+selected.replaceAll('/','-'),[
+        [axis,...headers,...(flags?[l('Referencial','Caution')]:[]),l('Fuente','Source')],...rows]);
+    };
+    const png=figure.querySelector('[data-fact-png]');
+    if(png)png.onclick=async()=>{
+      png.disabled=true;
+      try{await exportImage(figure.querySelector('.factPlot'))}
+      catch{png.textContent=l('PNG no disponible','PNG unavailable')}
+      finally{png.disabled=false}
+    };
+  }
+  figure.onchange=e=>{
+    const idx=e.target.dataset.field;
+    const options=chart.fields.map(f=>f.value);
+    options[idx]=e.target.value;
+    chart=factChart(id,options.join('/'),payload,l);
+    draw();
+    figure.querySelector('[data-field="'+idx+'"]')?.focus({preventScroll:true});
+  };
+  figure.onclick=e=>{
+    const view=e.target.dataset.factView;
+    if(!view)return;
+    session.table=view==='table';
+    draw();
+    figure.querySelector('[data-fact-view="'+view+'"]').focus({preventScroll:true});
   };
   draw();
 }

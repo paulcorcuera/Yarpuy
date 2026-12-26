@@ -43,17 +43,19 @@ export function inputs(folder, tables=null){
     const v=panel[survey]['2024'].quarter.total.profiles.wageIF.model;
     nat(2025,'wages',survey,v.adjusted,v.raw,v.low,v.high,v.movers,v.stayers);
   }
-  // La edición histórica contiene cinco artículos. Una actualización completa
-  // requiere también todos los agregados de contratos.
+  // Las ediciones históricas tienen cinco o seis artículos. Los cuadros de
+  // tamaño y negocios ya se verifican por separado con sus dos tablas largas.
   const archived=folder===site;
   const surveysOnly=tables?.surveysOnly===true;
   const hasContracts=tables ? !surveysOnly : existsSync(resolve(folder,'payrollContracts.json'));
   const hires=surveysOnly || (archived && !hasContracts) ? [] : load('payrollContracts');
+  const sizeFacts=!tables && (!archived || existsSync(resolve(folder,'salariedSize.json')));
+  if(sizeFacts)for(const file of ['salariedSize','payrollCreation','businesses','transitions','netEarnings'])load(file);
   if(!tables) for(const lang of ['es','en']) {
     const article=read(resolve(site,'hechos/'+lang+'.md'));
     hashes[lang]=digest(article);
     const count=article.match(/<!--\s*[\w-]+\s*-->/g)?.length;
-    assert.equal(count,hasContracts?6:5,'Artículos y datos deben pertenecer a la misma edición');
+    assert.equal(count,sizeFacts?9:hasContracts?6:5,'Artículos y datos deben pertenecer a la misma edición');
   }
   for (let i=0;i<hires.length;i++) {
     const r=hires[i];

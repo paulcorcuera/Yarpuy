@@ -17,6 +17,7 @@ const extra={
   structure:'method',
   industry:'classification method',
   workers:'method threshold',
+  businesses:'method',
   ageProfiles:'legend population employed method',
   informality:'method',
   underemployment:'method imr',

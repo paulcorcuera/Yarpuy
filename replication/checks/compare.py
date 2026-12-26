@@ -16,7 +16,7 @@ from common import HEADER, require
 WORK = ROOT / "work"
 SPEC = ROOT / "spec"
 FIELDS = HEADER.split(",")[5:]
-ADMIN = {"payroll", "contributions", "exposure", "benchmark", "gender", "variance", "browser"}
+ADMIN = {"payroll", "payrollCreation", "contributions", "exposure", "benchmark", "gender", "variance", "browser"}
 
 
 def rules():
@@ -74,14 +74,14 @@ def compare(topic, python, stata, expected=None):
                         continue
                     message = f"{topic} {key} {field}: Python={x}, Stata={y}"
                     require(x is not None and y is not None, message)
-                    discrete = (key.endswith('_cents"]') or key.endswith(',"present"]')
+                    discrete = (topic == "payrollCreation" or key.endswith('_cents"]') or key.endswith(',"present"]')
                                 or (topic == "payroll" and x.is_integer() and y.is_integer()))
                     if field in ("n", "flag") or (field == "estimate" and discrete):
                         kind = "count"
                     elif field in ("num", "den"):
                         kind = "population"
                     else:
-                        kind = "amount" if topic in ("prices", "growth", "earnings") else "rate"
+                        kind = "amount" if topic in ("prices", "growth", "earnings", "netEarnings") else "rate"
                     atol, rtol = tolerances[kind]
                     limit = max(atol, rtol * max(abs(x), abs(y)))
                     difference = abs(x-y)

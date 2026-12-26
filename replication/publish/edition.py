@@ -55,7 +55,7 @@ def verify_inputs():
     return records
 
 
-def assemble(contracts_only=False, *, intermediate=None):
+def assemble(contracts_only=False, *, nine_facts=False, intermediate=None):
     proof = EDITION / "releases/comparison.json"
     require(not EDITION.exists(), "Ya existe work/edition. Conserve o retire la copia anterior antes de continuar.")
     versions = sources()
@@ -84,11 +84,14 @@ def assemble(contracts_only=False, *, intermediate=None):
 
     public = EDITION / "public"
     shutil.copytree(ROOT / "public", public)
+    additions = {"payrollContracts.json"}
+    if nine_facts:
+        additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json"})
     for row in coverage:
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":
             continue
-        if contracts_only and asset != "payrollContracts.json":
+        if (contracts_only or nine_facts) and asset not in additions:
             continue
         shutil.copyfile(CANDIDATE / asset, public / asset)
     for name in ("test_hechos.mjs", "test.cjs", "serve.ps1", "LICENSE", "README.md", "package.json", "preview.js"):
@@ -99,12 +102,14 @@ def assemble(contracts_only=False, *, intermediate=None):
     assets = release.inventory(public)
     report = dict(revision=git(ROOT, "rev-parse", "HEAD"), files=assets, code=release.implementation(),
                   sources=versions, intermediate=intermediate, comparison=results, passed=True)
-    if contracts_only:
+    if contracts_only or nine_facts:
         base = json.loads((release.RELEASES / "83316a9.json").read_bytes())
+        extra = {name for name in assets.keys() - base["files"].keys() if name.endswith(".json")}
+        require(extra == additions, "Los cuadros adicionales no corresponden a la edición seleccionada")
         for name, digest in base["files"].items():
             if name.endswith((".json", ".pdf")) or name == "territories.js":
-                require(assets.get(name) == digest, f"Cambio ajeno al hecho de contratos en {name}")
-        report.update(scope="payrollContracts.json", retained_from=base["revision"])
+                require(assets.get(name) == digest, f"Cambio ajeno a los cuadros nuevos en {name}")
+        report.update(scope="+".join(sorted(additions)), retained_from=base["revision"])
     release.verify(assets, {}, report)
     proof.parent.mkdir(exist_ok=True)
     proof.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -113,6 +118,10 @@ def assemble(contracts_only=False, *, intermediate=None):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--contracts-only", action="store_true",
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--contracts-only", action="store_true",
                      help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
-    assemble(cli.parse_args().contracts_only)
+    mode.add_argument("--nine-facts", action="store_true",
+                      help="Cotejar todo y conservar las series de 83316a9 al añadir contratos, tamaños, negocios e ingresos líquidos")
+    args = cli.parse_args()
+    assemble(args.contracts_only, nine_facts=args.nine_facts)

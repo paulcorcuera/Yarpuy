@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from common import CODES, ENAHO, WORK, require
+from common import CODES, ENAHO, KEY, WORK, require
 from design import Design
 
 PROFILES = ("age", "female", "male", "married", "secondary", "higher")
@@ -13,12 +13,17 @@ STATES = GROUPS + ("family", "unemployed", "inactive", "other")
 SCALES = ("nominal", "national", "lima", "rmv")
 
 
-def annual(year, prices=True):
+def annual(year, prices=True, income_loader=None):
     fields = ("mes_ref mes peso he_estrato he_upm estado status area departamento sexo edad "
               "p209 nivel division ingreso libre horas_pri p517 i518").split()
-    d = pd.read_csv(ENAHO / f"personas_{year}.csv", usecols=fields, float_precision="round_trip")
+    keys = KEY if income_loader else []
+    d = pd.read_csv(ENAHO / f"personas_{year}.csv", usecols=fields + keys,
+                    dtype=dict.fromkeys(keys, str), float_precision="round_trip")
     require(d.peso.gt(0).all() and (year < 2013 or d.sexo.isin([1, 2]).all())
             and d.mes_ref.eq((year-1960)*12 + d.mes - 2).all(), f"ENAHO {year}")
+    if income_loader:
+        d["ingreso"] = income_loader(year, d)
+        d.drop(columns=keys, inplace=True)
     design = Design(d) if year >= 2013 else None
     if prices:
         ref = pd.read_csv(WORK / "calendar.csv", index_col="mes_ref", float_precision="round_trip")

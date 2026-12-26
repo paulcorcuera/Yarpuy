@@ -8,6 +8,7 @@ const data = require('./public/data.json').datasets;
 const base = 'http://127.0.0.1:18765/';
 const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLima.json','surveyBreakdown.json','compareSurveys.js','serviceComparison.js','minimumReference.json','changes.js','payrollTrends.json','figures.js','methods.js','growth.json','perspective.js','perspective.css','incomeGroups.json','imr.json','deciles.json','home.js','piura.json','yarpuy.css','market.js','market.json','favicon.svg','mobility.js','mobility.json','mobility.css','app.js','atlas.css','atlas.js','data.json','fonts/Montserrat-Regular.ttf','fonts/Montserrat-SemiBold.ttf',
   'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
+  'businesses.js','businesses.json','salariedSize.json','payrollCreation.json','netEarnings.json',
   'pageCopy.js','textos/es.md','textos/en.md',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
@@ -592,9 +593,10 @@ async function test(){
     assert(await github.locator('img').evaluate(img=>img.naturalWidth>0));
     const menuPages=await p.locator('#sidebar [data-action="nav"]').evaluateAll(items=>items.map(item=>item.dataset.id));
     assert.equal(new Set(menuPages).size,menuPages.length);
-    assert.equal(menuPages.length,30);
+    assert.equal(menuPages.length,31);
     const owner=id=>p.locator('#sidebar details:has([data-id="'+id+'"])').getAttribute('data-topic');
     assert.equal(await owner('ageProfiles'),'subjects');
+    assert.equal(await owner('businesses'),'subjects');
     for(const id of ['gender','variance','payroll','transitions','exposure','contributions'])assert.equal(await owner(id),'formalJobs');
     for(const id of ['minimum','surveyGaps','distribution','perspective','hours','workHours','poverty','earnings'])assert.equal(await owner(id),'laborIncome');
     await p.evaluate(()=>document.fonts.ready);
@@ -637,7 +639,7 @@ async function test(){
     await p.click('.brand');
     await p.click('a.factsLink');
     await p.waitForSelector('.factPlot svg');
-    assert.equal(await p.locator('.factNav a').count(),6);
+    assert.equal(await p.locator('.factNav a').count(),9);
     await p.click('[data-option="epen"]');
     await p.locator('.factCanvas').press('Home');
     assert.equal(await p.innerText('.factReading b'),'2023');
@@ -664,6 +666,57 @@ async function test(){
     assert((await contractsFact.locator('tbody tr').first().innerText()).includes('374 446 de 465 187'));
     await contractsFact.locator('[data-fact-view="chart"]').click();
     await png('[data-fact-png]');
+    for(const [id,n] of [['temporales',6],['tamano',6],['creacion',5]]){
+      await p.click('.factNav a[href="#hechos/'+id+'"]');
+      const f=p.locator('.factArticle[data-id="'+id+'"]');
+      await f.locator('.categoryBars').waitFor();
+      assert.equal(await f.locator('.categoryBar').count(),n);
+      await fits();
+      await csv(n,'[data-fact-csv]');
+      await png('[data-fact-png]');
+      if(id==='temporales'){
+        await f.locator('[data-field="1"]').selectOption('contract');
+        assert((await text('.categoryBars')).includes('72,0 %'));
+        await f.locator('[data-field="0"]').selectOption('2023-05');
+        assert(p.url().endsWith('/2023-05/contract'));
+      }else if(id==='tamano'){
+        assert((await text('.categoryBars')).includes('546 691'));
+        await f.locator('[data-field="3"]').selectOption('people');
+        assert.equal(await f.locator('.categoryBar b').last().innerText(),'546 691');
+        await f.locator('[data-field="0"]').selectOption('private');
+        assert.equal(await f.locator('.categoryBar b').last().innerText(),'200 246');
+        await f.locator('[data-fact-view="table"]').click();
+        assert.equal(await f.locator('tbody tr').count(),5);
+        await f.locator('[data-fact-view="chart"]').click();
+      }else{
+        assert((await text('.categoryBars')).includes('−14 890'));
+        await f.locator('[data-field="1"]').selectOption('created');
+        assert((await text('.categoryBars')).includes('855 829'));
+      }
+    }
+    await click('nav','businesses');
+    await p.waitForSelector('.businessSummary');
+    assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['S/ 2,817','S/ 1,204','0.25','19.4 %']);
+    await fits();
+    await select('business-metric','percentiles');
+    assert.equal(await p.locator('.studyChart .changeBar').count(),14);
+    assert((await text('.lineLegend')).includes('866'));
+    const profitCsv=await csv(7,'[data-study="csv"]');
+    assert(profitCsv.includes('"P90","5500","2425"'));
+    await p.click('[data-study="table"]');
+    assert((await text('.plotPanel tbody tr:nth-child(4)')).includes('1,500'));
+    await p.click('[data-study="table"]');
+    await fits();
+    await select('business-metric','work');
+    await select('business-area','urban');
+    await select('business-group','unregistered');
+    await select('business-year','2019');
+    assert(p.url().endsWith('#businesses/urban/unregistered/work/2019'));
+    await csv(12,'[data-study="csv"]');
+    await p.click('[data-study="table"]');
+    assert.equal(await p.locator('.plotPanel tbody tr').count(),12);
+    await click('nav','hechos');
+    await p.waitForSelector('.factPlot svg');
     await p.click('.factNav a[href="#hechos/pobreza"]');
     const povertyFact=p.locator('.factArticle[data-id="pobreza"]');
     await povertyFact.locator('.factPlot svg').waitFor();
@@ -1075,6 +1128,24 @@ async function test(){
     assert((await text('.detailBlock')).includes('3,888,955'));
     const curves=await csv(183,studyCsv);
     assert(curves.includes('"9.249687"'));
+    await select('study-pay','net');
+    await p.waitForSelector('.payDefinition');
+    assert(p.url().endsWith('/all/net'));
+    assert(['Ingresos laborales netos','Take-home'].includes(await p.locator('#study-pay option:checked').textContent()));
+    const takeHome=await csv(183,studyCsv);
+    assert(takeHome.includes('"19.746504"')&&takeHome.includes('"49.061892"'));
+    assert(takeHome.includes('P524E1')&&takeHome.includes('P530A'));
+    assert([curves,takeHome].every(data=>data.includes('"68.20004"')));
+    await select('study-age','young');
+    assert(p.url().endsWith('/young/net'));
+    await select('study-age','all');
+    await select('study-scale','nominal');
+    const netSummary=await text('.detailBlock');
+    assert(['1,740','1,130','659'].every(x=>netSummary.includes(x)));
+    await fits();
+    await select('study-scale','rmv');
+    await select('study-pay','gross');
+    assert.equal(await csv(183,studyCsv),curves);
     await p.locator('.studyChart').press('Home');
     for(let i=0;i<10;i++)await p.keyboard.press('ArrowRight');
     assert((await text('.studyTip')).includes('9.25 %'));

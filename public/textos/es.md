@@ -110,6 +110,19 @@ Se requiere un mínimo de 30 respuestas, 10 conglomerados y tamaño efectivo de 
 
 <!-- workers.reading -->
 
+# Negocios de independientes
+
+<!-- businesses.intro -->
+¿Cuánto venden los negocios de los trabajadores independientes y cuánto les queda después de cubrir los gastos? El módulo de la ENAHO recoge también cuántas personas ayudan en el negocio familiar sin recibir pago.
+
+<!-- businesses.reading -->
+La ganancia puede remunerar tanto el trabajo del titular como el capital del negocio. Los montos están en soles de cada año. La mediana permite ver cuánto declara el negocio que queda en el centro de la distribución.
+
+<!-- businesses.method -->
+Se estudia la actividad principal no agropecuaria de empleadores y trabajadores por cuenta propia de 14 años o más con datos completos en ENAHO.04. Cada registro representa a un titular y su actividad. Un negocio puede tener varios titulares. El ámbito corresponde a la residencia. El factor anual es fac500a. En 2020 faltan entrevistas del módulo de abril a agosto.
+
+Se suman las ventas de bienes y los ingresos por servicios del mes previo, sin autoconsumo. La ganancia neta corresponde al resultado de la cuenta del negocio (E25T3), que puede incluir producción destinada al hogar. El trabajo familiar sin pago excluye al titular. El RUC distingue el registro tributario declarado del negocio. La formalidad del empleo del titular se mide por separado.
+
 # Perfiles por edad
 
 <!-- ageProfiles.intro -->
@@ -209,7 +222,9 @@ Percentiles ponderados del ingreso monetario mensual y promedio de los doce mín
 <!-- distribution.intro -->
 
 <!-- distribution.method -->
-Ingreso monetario mensual del empleo principal para asalariados y ganancia neta para independientes. El mes de referencia precede a la entrevista. La proporción bajo la RMV se estima con los ingresos observados y no indica incumplimiento.
+Para los asalariados formales e informales se puede elegir entre ingresos laborales brutos (P524A1) e ingresos laborales netos (P524E1). Estos últimos corresponden al monto que el trabajador declara recibir después de descuentos de ley, impuestos y otros descuentos. Se convierte el pago a un monto mensual según la frecuencia declarada. Cada opción incluye solo montos positivos de la ocupación principal, por lo que el número de trabajadores puede variar. La RMV sirve como referencia y la proporción por debajo de ella no mide incumplimiento.
+
+Para trabajadores por cuenta propia y empleadores se usa la ganancia monetaria neta del mes previo (P530A). Las ventas cubren también los costos del negocio. La ganancia de ENAHO.04 puede incluir bienes o servicios destinados al hogar, que se descuentan para obtener la ganancia en dinero. La distribución del empleo principal abarca también actividades agropecuarias.
 
 Densidad gaussiana ponderada con reflexión en cero. Ancho de banda de S/ 150 o 0.15 RMV. Las curvas se normalizan sobre toda la distribución, incluida la cola superior. Se marca el grupo según la precisión del ingreso medio. Las variaciones y los índices requieren dos valores sin marca.
 

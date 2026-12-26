@@ -27,6 +27,10 @@ TOPICS = {
     "informality": ("14_informality", 2012, 2025),
     "surveyControls": ("14_surveyControls", 2025, 2025),
     "surveyBreakdown": ("15_surveyBreakdown", 2022, 2025),
+    "salariedSize": ("17_salariedSize", 2013, 2025),
+    "businesses": ("19_businesses", 2013, 2025),
+    "netEarnings": ("20_netEarnings", 2013, 2025),
+    "payrollCreation": ("payroll_creation", 2021, 2025),
     "payroll": ("08_payroll", 2020, 2025),
     "contributions": ("09_contributions", 2024, 2025),
     "exposure": ("10_exposure", 2022, 2025),
@@ -35,8 +39,8 @@ TOPICS = {
     "benchmark": ("16_benchmark", 2022, 2025),
     "browser": ("18_browser", 2025, 2025),
 }
-PAYROLL = {"payroll", "contributions", "exposure", "gender", "variance", "levels", "benchmark"}
-PRICES = {"market", "growth", "earnings", "trends", "surveyContributions"} | PAYROLL
+PAYROLL = {"payroll", "contributions", "exposure", "gender", "variance", "levels", "benchmark", "payrollCreation"}
+PRICES = {"market", "growth", "earnings", "netEarnings", "trends", "surveyContributions"} | (PAYROLL - {"payrollCreation"})
 
 
 def main():
@@ -45,6 +49,8 @@ def main():
     parser.add_argument("first", type=int, nargs="?", default=2007)
     parser.add_argument("last", type=int, nargs="?", default=2025)
     args = parser.parse_args()
+    if args.topic == "businesses" and args.first == args.last == 2020:
+        parser.error("ENAHO.04 no tiene cobertura anual en 2020")
     if not 2007 <= args.first <= args.last <= 2025:
         parser.error("Indique años entre 2007 y 2025")
     complete = args.topic in ("all", "surveys") and args.first == 2007 and args.last == 2025

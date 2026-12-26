@@ -35,18 +35,22 @@ def distribution(key, sample, scale):
             yield value(key, f"rmv.cdf.{i}", point)
 
 
-def results(years):
+def results(years, net_income=None):
+    groups = GROUPS[:2] if net_income else GROUPS
     for year in years:
-        d = annual(year)
+        d = annual(year, income_loader=net_income)
         for code, area, region in domains(d, np.isin(d.estado, [1, 2, 3])):
             ages = d.edad[region]
             for age, ix in (("all", region), ("young", region[(ages >= 15) & (ages <= 29)]),
                             ("adult", region[ages >= 30])):
-                for i, name in enumerate(GROUPS, start=1):
+                for i, name in enumerate(groups, start=1):
                     key = year, code, area, age + "." + name
                     group = ix[d.estado[ix] == i]
                     sample = Sample(d, group)
-                    yield from profile(d, key, sample)
+                    if net_income:
+                        yield sample.count(key, "workers")
+                    else:
+                        yield from profile(d, key, sample)
                     if sample.ok:
                         paid = Sample(d, group[d.ingreso[group] > 0])
                         yield paid.count(key, "positiveWorkers")

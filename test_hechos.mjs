@@ -6,7 +6,8 @@ import {parseFacts} from './public/factsMarkdown.js';
 
 const read = file => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
 const files = {movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles', subempleo: 'underemployment', ingresos: 'mobility', contratos: 'payrollContracts'};
-const routes = {...files, contratos: 'transitions'};
+Object.assign(files,{temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation'});
+const routes = {...files, contratos:'transitions',tamano:'tendencias',creacion:'payroll'};
 const data = Object.fromEntries([...new Set(Object.values(files))].map(file => [file, JSON.parse(read(file + '.json'))]));
 const years = (first, last) => Array.from({length: last - first + 1}, (_, i) => String(first + i));
 const round = n => Number(n.toFixed(1));
@@ -112,11 +113,71 @@ figures.contratos = [...pair(chart('contratos'), '2025-12'), 100 * sum(hires2025
 assert.deepEqual(figures.contratos.map(round), [83.8, 64.3, 81.0]);
 assert.equal(round(figures.contratos[0] - figures.contratos[1]), 19.5);
 
+// The denominator is the full temporary cohort. Its destinations partition it.
+const annual=chart('temporales','2024-12/contract');
+figures.temporales=annual.columns[0].values;
+assert.deepEqual(annual.columns[1].values,[1855888,80935,572124,70294]);
+assert.deepEqual(figures.temporales.map(round),[72,3.1,22.2,2.7]);
+for(const key of data.transitions.periods){
+  const initial=data.transitions.data['00'][key];
+  for(const group of ['firm','contract']){
+    const a=chart('temporales',key+'/'+group);
+    assert.equal(a.bars.length,group==='firm'?6:4);
+    assert.equal(sum(a.columns[1].values),initial.total.T);
+    assert(Math.abs(sum(a.columns[0].values)-100)<1e-8);
+    assert.deepEqual(chart('temporales',a.selected,en).columns.map(c=>c.values),a.columns.map(c=>c.values));
+  }
+}
+const size=chart('tamano'),privateSize=chart('tamano','private');
+figures.tamano=[size.bars[1].value,size.bars.at(-1).value,privateSize.bars.at(-1).value];
+assert.deepEqual(figures.tamano.map(round),[93.5,15.3,10.2]);
+assert.deepEqual([size.bars[1],size.bars.at(-1),privateSize.bars.at(-1)].map(b=>Math.round(b.other)),[2515168,546691,200246]);
+assert(size.bars.at(-1).other>2*size.bars.at(-2).other);
+assert.equal(privateSize.periods[0],'2–5');
+for(const [source,periods] of Object.entries(data.salariedSize.data)){
+  for(const [year,domains] of Object.entries(periods))for(const [area,rows] of Object.entries(domains)){
+    const query=[source,year,area].join('/');
+    const rates=chart('tamano',query),counts=chart('tamano',query+'/people',en);
+    assert.equal(rates.periods.at(-1),'51+');
+    for(const [i,r] of rows.entries()){
+      assert(Math.abs(100*r.people/r.salaried-r.rate)<1e-6);
+      assert.deepEqual([rates.bars[i].value,rates.bars[i].other],[counts.bars[i].other,counts.bars[i].value]);
+      assert(r.rateLow<=r.rate && r.rate<=r.rateHigh && r.peopleLow<=r.people && r.people<=r.peopleHigh);
+    }
+  }
+}
+figures.creacion=[];
+const stocks=JSON.parse(read('payrollTrends.json'));
+for(const [y,d] of Object.entries(data.payrollCreation.data)){
+  assert.equal(sum(d.reclassified),0);
+  assert.equal(Math.max(...d.net),d.net[0]);
+  assert.equal(Math.max(...d.created),d.created[4]);
+  const end=stocks.periods.indexOf(y+'-12');
+  for(const [i,net] of d.net.entries()){
+    const posts=stocks.groups['size'+(i+1)].posts;
+    assert.equal(net,d.created[i]-d.destroyed[i]);
+    assert.equal(net+d.reclassified[i],d.stockChange[i]);
+    assert.equal(d.stockChange[i],posts[end]-posts[end-12]);
+  }
+  for(const k of ['created','destroyed','net','stockChange'])for(const l of [es,en])
+    assert.deepEqual(chart('creacion',y+'/'+k,l).bars.map(b=>b.value),d[k]);
+}
+assert.deepEqual(chart('creacion').bars.map(b=>b.value),[216354,-6222,-3233,17771,-14890]);
+
 for (const lang of ['es', 'en']) {
   const page = parseFacts(read('hechos/' + lang + '.md'));
   assert.ok(page.title && page.intro);
+  assert.equal(page.facts.length,9);
+  assert.deepEqual(page.facts.slice(5,7).map(f=>f.id),['contratos','temporales']);
   for (const {id, title, lead, body, links} of page.facts) {
-    assert.ok(title && lead && links.length && links.every(link => link.label && link.href.startsWith('#' + routes[id] + '/')));
+    assert.ok(title && lead && links.length && links.every(link => link.label && link.href.split('/')[0]==='#'+routes[id]));
+    if(id==='creacion'){
+      const d=data.payrollCreation.data[2025];
+      for(const x of [d.created[0],d.destroyed[0],d.net[0],sum(d.net),sum(d.net.slice(1)),d.created[4],
+          d.destroyed[4],d.net[4],d.stockChange[4],d.reclassified[4]]){
+        assert((lead+' '+body).includes(Math.abs(x).toLocaleString('en-US').replaceAll(',',lang==='es'?' ':',')));
+      }
+    }
     if (id === 'contratos') assert.ok(links.some(link => link.href === '#transitions/00/12/T/2024/all/rate'));
     const values = [...(lead + body).matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => Number(m[1].replace(',', '.')));
     for (const value of figures[id].map(round)) {

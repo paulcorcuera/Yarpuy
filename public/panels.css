@@ -10,6 +10,18 @@
   #sidebar footer{padding-top:10px}
 }
 .study .dataOrigin{font-size:15px;font-weight:600;color:var(--teal)}
+.businessSummary{padding:17px 20px;margin:18px 0;background:var(--surface);border-left:3px solid var(--teal)}
+.businessSummary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0}
+.businessSummary dl div{display:flex;flex-direction:column;justify-content:space-between}
+.businessSummary dt,.study .businessSummary p{font-size:13px;color:var(--muted);margin:0}
+.businessSummary dd{color:var(--teal);font-weight:600;font-size:clamp(20px,2.4cqi,27px);margin:4px 0 0}
+@container(max-width:740px){
+  .businessSummary dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .businessSummary{padding:13px}
+  #main .businessTools label:has(#business-metric){grid-column:1/-1;width:100%;min-width:0}
+  .businessTools select{width:100%}
+}
+
 .study .tools{gap:12px}
 .study .tools label{max-width:100%}
 .study .tools select{min-width:110px;max-width:100%}
@@ -35,6 +47,8 @@
 .studyTip b{color:#a4e5d9;white-space:nowrap}
 .study .axisTitle,.study .studyHint{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
 .study .studyHint{text-align:left}
+.study .payDefinition{font-size:14px;line-height:1.55;margin:12px 0}
+.payDefinition a{display:inline-block;max-width:100%;color:var(--teal);font-weight:600;text-underline-offset:3px}
 .study .tools h2{margin:auto auto auto 0}
 .study .annualFacts .tools{align-items:center;margin:16px 0 12px}
 .study .annualFacts label{display:flex;gap:10px;align-items:center}
@@ -71,7 +85,7 @@
   .study .studyLine b{font-size:16px;white-space:nowrap}
   .study .lineHead>span{font-size:12px}
   .study .tools{gap:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .study .tools :is(.studyActions,.rmvActions,h2,label:has(#study-metric,#study-group,#study-profile,#study-basis,#rmvMetric,#rmvRanking)){grid-column:1/-1}
+  .study .tools :is(.studyActions,.rmvActions,h2,label:has(#study-pay,#study-metric,#study-group,#study-profile,#study-basis,#rmvMetric,#rmvRanking)){grid-column:1/-1}
   .study .tools label,.study .tools select,.study .tools #study-code{min-width:0;width:100%;font-size:13px}
   .study .tools button{padding:7px 8px;font-size:13px}
   .study .tools .profileLink{margin-left:0}

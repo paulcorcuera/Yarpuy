@@ -137,6 +137,116 @@ function earnings(payload, l) {
   };
 }
 
+// These charts share one definition of the labels, values, filters and downloads.
+function chooser(label, requested, choices) {
+  const items = choices.map(v=>typeof v==='string'?[v,v]:v);
+  return {label,items,value:items.find(([key])=>key===requested)?.[0] ?? items[0][0]};
+}
+function barModel(fields, axis, periods, columns, main, other, details) {
+  const bars = periods.map((name,i)=>({name,value:columns[main].values[i],other:columns[other]?.values[i]}));
+  return {fields,selected:fields.map(f=>f.value).join('/'),axis,periods,columns,bars,main,other,...details};
+}
+const column = (name,type,values)=>({name,type,values});
+const countText = (v,l)=>Math.round(v).toLocaleString('en-US').replaceAll(',',l(' ', ','));
+
+function temporaryOutcomes(payload, option='', l) {
+  const [key,view]=option.split('/');
+  const month=new Intl.DateTimeFormat(l('es-PE','en'),{month:'short',timeZone:'UTC'});
+  const label=k=>month.format(new Date(k+'-01T00:00:00Z')).replace('.','')+' '+k.slice(0,4)+' → '+(+k.slice(0,4)+1);
+  const period=chooser(l('Inicio','Start'),key,payload.periods.slice().reverse().map(p=>[p,label(p)]));
+  const detail=chooser(l('Destinos','Outcomes'),view,[
+    ['firm',l('Por empresa','By employer')],['contract',l('Por contrato','By contract')]]);
+  const start=payload.data['00'][period.value], base=start.total.T;
+  const count=code=>start.T[payload.destinations.indexOf(code)];
+  const groups=detail.value==='firm'?[
+    [l('Temporal, misma empresa','Temporary, same employer'),count('T_mismo'),'temporary'],
+    [l('Temporal, otra empresa','Temporary, new employer'),count('T_otro'),'temporary'],
+    [l('Indefinido, misma empresa','Permanent, same employer'),count('P_mismo'),'permanent'],
+    [l('Indefinido, otra empresa','Permanent, new employer'),count('P_otro'),'permanent']
+  ]:[
+    [l('Temporal','Temporary'),count('T_mismo')+count('T_otro'),'temporary'],
+    [l('Indefinido','Permanent'),count('P_mismo')+count('P_otro'),'permanent']
+  ];
+  groups.push([l('Fuera de la planilla privada','Off the private payroll'),count('sin_planilla'),'outside'],
+    [l('Otra modalidad o sin determinar','Other or undetermined'),count('otro_o_incierto'),'other']);
+  const n=groups.map(g=>g[1]);
+  return barModel([period,detail],l('Un año después','One year later'),groups.map(g=>g[0]),[
+    column(l('Porcentaje','Percent'),'pct',n.map(x=>100*x/base)),
+    column(l('Personas','People'),'count',n),
+    column(l('Temporales al inicio','Initially temporary'),'count',groups.map(()=>base))
+  ],0,1,{
+    title:l('Destino a doce meses de quienes tenían contrato temporal','Where temporary employees were twelve months later'),
+    tones:groups.map(g=>g[2]),source:l('MTPE — Planilla privada — ','MTPE — Private payroll — ')+label(period.value),
+    note:l('Base de '+countText(base,l)+' personas con contrato temporal en su puesto principal. Se compara el mismo mes de dos años consecutivos.',
+      'Based on '+countText(base,l)+' people whose main job was temporary. The comparison uses the same month of consecutive years.')
+  });
+}
+
+function byWorkplaceSize(payload,option='',l) {
+  const [s,y,a,m]=option.split('/');
+  const survey=chooser(l('Encuesta','Survey'),s,[['epen','EPEN'],['enaho','ENAHO'],['private',l('EPEN privada 2025','EPEN private 2025')]]);
+  const priv=survey.value==='private',data=payload.data[priv?'epen':survey.value];
+  const year=chooser(l('Año','Year'),y,priv?['2025']:Object.keys(data).sort().reverse());
+  const areas=[['total',l('Nacional','National')],['urban',l('Urbano','Urban')]];
+  const area=chooser(l('Ámbito','Area'),a,priv?areas.slice(0,1):areas);
+  const measure=chooser(l('Barras','Bars'),m,[['rate',l('Tasa','Rate')],['people',l('Personas','People')]]);
+  const all=priv?payload.private2025:data[year.value][area.value];
+  const periods=payload.bands.filter((_,i)=>all[i]!=null), rows=all.filter(Boolean);
+  const missing=priv?null:payload.omitted[survey.value][year.value][area.value];
+  const pct=l('Tasa informal','Informality'),count=l('Informales','Informal employees');
+  const columns=[column(pct,'pct',rows.map(r=>r.rate)),column(count,'count',rows.map(r=>r.people)),
+    column(l('Asalariados','Employees'),'count',rows.map(r=>r.salaried))];
+  for(const [key,title,type] of [['rate',pct,'pct'],['people',count,'count']]){
+    for(const [limit,name] of [['Low',l('inferior','lower')],['High',l('superior','upper')]])
+      columns.push(column(title+l(' — IC 95 % ',' — 95% CI ')+name,type,rows.map(r=>r[key+limit])));
+  }
+  columns.push(column(l('Muestra','Sample'),'count',rows.map(r=>r.n)));
+  const rate=measure.value==='rate';
+  const scope=area.value==='total'?l('Perú','Peru'):l('Perú urbano','Urban Peru');
+  let note=priv ? l('Asalariados privados de la EPEN, sin trabajadores del hogar ni practicantes. No hay casos en el tramo de una persona.',
+    'Private employees in EPEN, excluding domestic workers and interns. There are no observations in the one-person group.') :
+    l('Se incluyen los sectores público y privado y el trabajo del hogar. El tamaño declarado incluye al entrevistado.',
+      'Includes public and private employees and domestic workers. Reported size includes the respondent.');
+  if(missing?.salaried>0)note+=l(' Sin tramo asignable hay '+countText(missing.salaried,l)+' asalariados.',
+    ' Size could not be assigned for '+countText(missing.salaried,l)+' employees.');
+  if(rows.some(r=>r.flag))note+=l(' * Estimación referencial.',' * Interpret with caution.');
+  return barModel([survey,year,area,measure],l('Personas en la unidad de trabajo','People at workplace'),periods,columns,rate?0:1,rate?1:0,{
+    title:l('Empleo asalariado informal por tamaño de la unidad de trabajo','Informal wage employment by workplace size'),
+    source:'INEI — '+(priv?l('EPEN privada','EPEN private'):survey.value.toUpperCase())+' — '+scope+' — '+year.value,
+    flags:rows.map(r=>!!r.flag),ceiling:rate?100:undefined,note
+  });
+}
+
+function jobCreation(payload,option='',l) {
+  const [y,m]=option.split('/');
+  const year=chooser(l('Año','Year'),y,payload.years.slice().reverse().map(String));
+  const modes=[['net',l('Saldo neto','Net change')],['created',l('Creación bruta','Gross creation')],
+    ['destroyed',l('Destrucción bruta','Gross destruction')],['stockChange',l('Cambio entre diciembres','December to December')]];
+  const measure=chooser(l('Medida','Measure'),m,modes);
+  const d=payload.data[year.value],end=+year.value;
+  const columns=[...modes,['reclassified',l('Reclasificación','Reclassification')]]
+    .map(([key,name])=>column(name,['net','stockChange','reclassified'].includes(key)?'signed':'count',d[key]));
+  const main=modes.findIndex(([key])=>key===measure.value);
+  const total=columns[main].values.reduce((a,b)=>a+b,0);
+  const titles=[
+    l('Creación neta de puestos por tamaño inicial','Net jobs created by initial firm size'),
+    l('Puestos creados por tamaño inicial','Jobs created by initial firm size'),
+    l('Puestos destruidos por tamaño inicial','Jobs destroyed by initial firm size'),
+    l('Cambio en los puestos de cada tramo entre diciembres','December-to-December change in jobs in each size group')
+  ];
+  const explanation=[
+    l('Creación menos destrucción. Cada cambio mensual se atribuye al tamaño inicial de la empresa.','Creation less destruction. Each monthly change is assigned to the firm’s initial size.'),
+    l('Suma de los aumentos mensuales de puestos en empresas nuevas o en expansión.','Sum of monthly job gains at new or expanding firms.'),
+    l('Suma de las reducciones mensuales de puestos en empresas que se contraen o salen.','Sum of monthly job losses at shrinking or exiting firms.'),
+    l('Incluye la reclasificación de los puestos de empresas que cambian de tramo.','Includes reclassification of jobs at firms that change size groups.')
+  ];
+  return barModel([year,measure],l('Puestos por empresa','Jobs per firm'),payload.bands,columns,main,null,{
+    title:titles[main],tones:columns[main].values.map(v=>v<0||main===2?'loss':'gain'),
+    source:l('MTPE — Planilla privada — dic. ','MTPE — Private payroll — Dec ')+(end-1)+l(' a dic. ',' to Dec ')+end,
+    note:l('Total nacional de ','National total of ')+countText(total,l)+l(' puestos. ',' jobs. ')+explanation[main]
+  });
+}
+
 export function factChart(id, option, payload, l) {
   const base = {unit: '%', digits: 1, options: [], selected: ''};
   switch (id) {
@@ -146,6 +256,9 @@ export function factChart(id, option, payload, l) {
     case 'edad': return {...base, ...age(payload, option, l)};
     case 'subempleo': return {...base, ...underemployment(payload, option, l)};
     case 'ingresos': return {...base, ...earnings(payload, l)};
+    case 'temporales': return temporaryOutcomes(payload, option, l);
+    case 'tamano': return byWorkplaceSize(payload, option, l);
+    case 'creacion': return jobCreation(payload, option, l);
     default: throw new Error(l('Hecho desconocido', 'Unknown fact') + ' ' + id);
   }
 }
