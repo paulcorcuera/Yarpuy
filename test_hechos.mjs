@@ -5,14 +5,16 @@ import {factChart} from './public/factsData.js';
 import {parseFacts} from './public/factsMarkdown.js';
 
 const read = file => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
-const files = {movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles', subempleo: 'underemployment', ingresos: 'mobility'};
+const files = {movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles', subempleo: 'underemployment', ingresos: 'mobility', contratos: 'payrollContracts'};
+const routes = {...files, contratos: 'transitions'};
 const data = Object.fromEntries([...new Set(Object.values(files))].map(file => [file, JSON.parse(read(file + '.json'))]));
 const years = (first, last) => Array.from({length: last - first + 1}, (_, i) => String(first + i));
 const round = n => Number(n.toFixed(1));
 const pair = (chart, period) => chart.series.map(s => s.values[chart.periods.indexOf(period)]);
 const es = (a, b) => a, en = (a, b) => b;
 const chart = (id, option, l = es) => factChart(id, option, data[files[id]], l);
-const options = {movilidad: ['enaho', 'epen'], pobreza: [], edad: years(2013, 2025).reverse(), subempleo: ['informal', 'formal'], ingresos: []};
+const options = {movilidad: ['enaho', 'epen'], pobreza: [], edad: years(2013, 2025).reverse(), subempleo: ['informal', 'formal'], ingresos: [],
+  contratos: ['all', ...years(2020, 2025).reverse()]};
 
 for (const [id, choices] of Object.entries(options)) {
   assert.equal(chart(id).selected, choices[0] ?? '', id);
@@ -74,11 +76,48 @@ const [adjusted, raw] = gaps.series;
 assert.ok(adjusted.values.every((v, i) => 0 < adjusted.low[i] && adjusted.low[i] < v && v < adjusted.high[i] && v < raw.values[i]));
 figures.ingresos = adjusted.values;
 
+// El flujo requiere observar también el mes anterior. El stock incluye todos los puestos.
+const payroll = JSON.parse(read('data.json')).datasets.payroll;
+const contracts = data.payrollContracts;
+assert.deepEqual(contracts.map(r => r.month), payroll.periods.slice(1));
+assert.equal(contracts.length, 71);
+assert.deepEqual([contracts[0].month, contracts[0].undeterminedHires, contracts[0].hires], ['2020-02', 125153, 290736]);
+for (const [i, r] of contracts.entries()) {
+  assert.equal(r.jobs, payroll.groups.nacional.raw[i + 1][0], r.month);
+  assert.ok([r.hires, r.temporaryHires, r.undeterminedHires, r.temporaryJobs].every(n => Number.isSafeInteger(n) && n >= 0), r.month);
+  assert.ok(r.temporaryHires + r.undeterminedHires <= r.hires && r.hires <= r.jobs, r.month);
+  assert.ok(r.temporaryHires <= r.temporaryJobs && r.temporaryJobs <= r.jobs, r.month);
+  if (i > 0) assert.ok(r.temporaryHires / r.hires > r.temporaryJobs / r.jobs, r.month);
+}
+for (const option of options.contratos) {
+  const rows = contracts.filter(r => option === 'all' || r.month.startsWith(option));
+  for (const l of [es, en]) {
+    const model = chart('contratos', option, l);
+    assert.deepEqual(model.periods, rows.map(r => r.month));
+    for (const [series, count, total] of [[model.series[0], 'temporaryHires', 'hires'], [model.series[1], 'temporaryJobs', 'jobs']]) {
+      assert.deepEqual(series.counts, rows.map(r => r[count]));
+      assert.deepEqual(series.totals, rows.map(r => r[total]));
+      assert.ok(series.values.every((v, i) => Math.abs(v - 100 * rows[i][count] / rows[i][total]) < 1e-9));
+    }
+  }
+}
+const hires2025 = chart('contratos', '2025').series[0];
+const sum = values => values.reduce((a, b) => a + b, 0);
+assert.equal(hires2025.values.filter(v => v > 80).length, 10);
+assert.deepEqual([sum(hires2025.counts),sum(hires2025.totals)], [3632130,4481529]);
+const december = contracts.at(-1);
+const change = december.jobs - contracts.at(-2).jobs;
+assert.deepEqual([december.temporaryHires, december.hires, december.hires - change, change], [260597, 310878, 356586, -45708]);
+figures.contratos = [...pair(chart('contratos'), '2025-12'), 100 * sum(hires2025.counts) / sum(hires2025.totals)];
+assert.deepEqual(figures.contratos.map(round), [83.8, 64.3, 81.0]);
+assert.equal(round(figures.contratos[0] - figures.contratos[1]), 19.5);
+
 for (const lang of ['es', 'en']) {
   const page = parseFacts(read('hechos/' + lang + '.md'));
   assert.ok(page.title && page.intro);
   for (const {id, title, lead, body, links} of page.facts) {
-    assert.ok(title && lead && links.length && links.every(link => link.label && link.href.startsWith('#' + files[id] + '/')));
+    assert.ok(title && lead && links.length && links.every(link => link.label && link.href.startsWith('#' + routes[id] + '/')));
+    if (id === 'contratos') assert.ok(links.some(link => link.href === '#transitions/00/12/T/2024/all/rate'));
     const values = [...(lead + body).matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => Number(m[1].replace(',', '.')));
     for (const value of figures[id].map(round)) {
       assert.ok(values.includes(value), `Revisar ${lang}.md, ${id}. El dato calculado es ${value} %`);
@@ -87,7 +126,7 @@ for (const lang of ['es', 'en']) {
 }
 
 // Ejemplo mínimo para probar el formato sin depender de la redacción editorial.
-const sections = Object.entries(files).map(([id, route]) =>
+const sections = Object.entries(routes).map(([id, route]) =>
   `<!-- ${id} -->\n## Título\n\n**Texto** <script>\n\n[Ver](#${route}/00)`);
 const fixture = '# Título\n\nIntro\n\n' + sections.join('\n\n');
 const lead = parseFacts(fixture.replaceAll('\n', '\r\n')).facts[0].lead;

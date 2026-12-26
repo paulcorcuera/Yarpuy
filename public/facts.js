@@ -4,12 +4,13 @@ import {exportImage} from './figures.js';
 
 const topics = {
   movilidad: ['Movilidad', 'Mobility'],
+  contratos: ['Contratos', 'Contracts'],
   pobreza: ['Pobreza', 'Poverty'],
   edad: ['Edad', 'Age'],
   subempleo: ['Subempleo', 'Underemployment'],
   ingresos: ['Ingresos', 'Earnings']
 };
-const datasets = {movilidad:'mobility', pobreza:'poverty', edad:'ageProfiles', subempleo:'underemployment', ingresos:'mobility'};
+const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles', subempleo:'underemployment', ingresos:'mobility'};
 const num = i => String(i+1).padStart(2,'0');
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 
@@ -89,6 +90,8 @@ export async function showFacts({root, session, l, file, download}) {
 function renderFigure({figure, session, l, id, option, payload, download}) {
   let chart = factChart(id, option, payload, l);
   const format = v => v.toFixed(chart.digits).replace('.',l(',','.'))+l(' %','%');
+  const integer = n => n.toLocaleString('en-US').replaceAll(',',l(' ', ','));
+  const counts = (s,i) => integer(s.counts[i])+l(' de ',' of ')+integer(s.totals[i]);
   const ci = l('IC del 95 %','95% CI');
   const view = (key, name, active) =>
     `<button data-fact-view="${key}" aria-pressed="${active}">${name}</button>`;
@@ -97,7 +100,7 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
     const {periods, series, title, options, selected, axis, source} = chart;
     const route = '#hechos/'+id+(selected?'/'+selected:'');
     if (location.hash !== route) history.replaceState(null,'',route);
-    const filters = !options.length ? '' : id==='edad' ?
+    const filters = !options.length ? '' : id==='edad' || id==='contratos' ?
       `<label>${l('Año','Year')} <select>${options.map(o=>
         `<option ${o.id===selected?'selected':''} value="${o.id}">${o.label}</option>`).join('')}</select></label>` :
       `<div class="factSwitch">${options.map(o=>
@@ -105,10 +108,10 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
     const table = `<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${axis}</th>
       ${series.map(s=>`<th scope="col">${s.name}${s.low?' ('+ci+')':''}</th>`).join('')}</tr></thead>
       <tbody>${periods.map((p,i)=>`<tr><th scope="row">${p}</th>${series.map(s=>
-        `<td>${format(s.values[i])}${s.low?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
+        `<td>${format(s.values[i])}${s.counts?`<small>${counts(s,i)}</small>`:''}${s.low?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
       ).join('')}</tr>`).join('')}</tbody></table></div>`;
     const plot = `<div class="factReading"><b></b>${series.map((s,j)=>
-        `<div class="fs${j}"><span>${s.name}</span><strong></strong></div>`).join('')}</div>
+        `<div class="fs${j}"><span>${s.name}</span><strong></strong>${s.counts?'<small></small>':''}</div>`).join('')}</div>
       <div class="factCanvas" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${periods.length-1}"
         aria-label="${title}. ${l('Usa las flechas para recorrer los datos.','Use arrow keys to explore the data.')}">
         <svg aria-hidden="true"></svg>
@@ -117,11 +120,12 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
       <div class="factSwitch">${view('chart',l('Gráfico','Chart'),!session.table)}${view('table',l('Tabla','Table'),!!session.table)}</div></div>
       <figcaption>${title}</figcaption>
       <div class="factPlot">${session.table?table:plot}</div>
+      ${chart.note?`<p class="factCI">${chart.note}</p>`:''}
       ${series[0].low&&!session.table?`<p class="factCI">${l('Las líneas verticales muestran el IC del 95 % de la brecha ajustada.','Whiskers show the 95% CI of the adjusted gap.')}</p>`:''}
       <div class="factSource"><span>${source}</span><button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
         ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
     if (!session.table) {
-      drawSeries(figure, session, chart, format, id);
+      drawSeries(figure, session, chart, {format, counts, id, l});
       const png = figure.querySelector('[data-fact-png]');
       png.onclick = async ()=>{
         png.disabled = true;
@@ -131,9 +135,16 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
       };
     }
     figure.querySelector('[data-fact-csv]').onclick = ()=>{
-      const columns = series.flatMap(s=>[s.name+' (%)', ...(!s.low?[]:[ci+' '+l('inferior','lower')+' (%)',ci+' '+l('superior','upper')+' (%)'])]);
-      download(['Yarpuy',id,selected].filter(Boolean).join('-'), [[axis,...columns,l('Fuente','Source')],
-        ...periods.map((p,i)=>[p,...series.flatMap(s=>[s.values[i],...(!s.low?[]:[s.low[i],s.high[i]])]),source])]);
+      const columns = [];
+      for (const s of series) {
+        columns.push({name:(s.countLabel || s.name)+' (%)',values:s.values});
+        if (s.counts) columns.push({name:s.countLabel,values:s.counts},{name:s.name,values:s.totals});
+        if (s.low) columns.push({name:ci+l(' inferior',' lower')+' (%)',values:s.low},
+          {name:ci+l(' superior',' upper')+' (%)',values:s.high});
+      }
+      if (chart.extraColumns) columns.push(...chart.extraColumns);
+      download(['Yarpuy',id,selected].filter(Boolean).join('-'), [[axis,...columns.map(c=>c.name),l('Fuente','Source')],
+        ...periods.map((p,i)=>[p,...columns.map(c=>c.values[i]),source])]);
     };
   }
   function change(value, focus) {
@@ -154,14 +165,20 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
 }
 
 // Use one focusable cursor for mouse, touch and keyboard. Values stay above the plot.
-function drawSeries(figure, session, {periods,series,axis}, format, id) {
+function drawSeries(figure, session, {periods,series,axis}, {format,counts,id,l}) {
   const canvas = figure.querySelector('.factCanvas'), svg = canvas.querySelector('svg');
   const stamp = figure.querySelector('.factReading b'), values = figure.querySelectorAll('.factReading strong');
+  const details = figure.querySelectorAll('.factReading small');
   const bars = id==='subempleo' || id==='ingresos';
   const n = periods.length;
+  const monthly = id==='contratos';
+  const monthName = monthly && new Intl.DateTimeFormat(l('es-PE','en'), {month:'short',timeZone:'UTC'});
+  const months = monthly && periods.map(p=>monthName.format(new Date(p+'-01T00:00:00Z')).replace('.',''));
+  // Keep the same percentage scale when zooming in on a single payroll year.
+  const floor = monthly ? 40 : 0;
   const max = Math.max(...series.flatMap(s=>s.high || s.values));
-  const step = [2,5,10,20,25,50].find(v=>max/v<=5.5);
-  const ceiling = Math.ceil(max/step)*step;
+  const step = monthly ? 10 : [2,5,10,20,25,50].find(v=>max/v<=5.5);
+  const ceiling = monthly ? 90 : Math.ceil(max/step)*step;
   let active = id==='edad'?1:n-1;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -169,17 +186,24 @@ function drawSeries(figure, session, {periods,series,axis}, format, id) {
     const left = 46, right = w-23, top = 12, bottom = h-26;
     const interval = (right-left)/(bars?n:n-1);
     const x = i=>left+interval*(i+(bars ? 0.5 : 0));
-    const y = v=>bottom-(bottom-top)*v/ceiling;
+    const y = v=>bottom-(bottom-top)*(v-floor)/(ceiling-floor);
     const line = (x1,y1,x2,y2,cls)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
     let html = '';
-    for (let v=0;v<=ceiling;v+=step) {
+    for (let v=floor;v<=ceiling;v+=step) {
       html += line(left,y(v),right,y(v),'factGrid')+`<text x="${left-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
     }
-    const stride = Math.ceil(50/interval);
-    const count = bars ? n : Math.max(2, Math.floor((n-1)/stride)+1);
-    for (let k=0;k<count;k++) {
-      const i = Math.round(k*(n-1)/(count-1));
-      html += `<text x="${x(i)}" y="${h-5}" text-anchor="middle">${periods[i]}</text>`;
+    const tick = (i,label)=>`<text x="${x(i)}" y="${h-5}" text-anchor="middle">${label}</text>`;
+    if (monthly && n>12) {
+      periods.forEach((p,i)=>{
+        if (!i || (p.endsWith('-01') && (interval*11>=40 || Number(p.slice(0,4))%2===0))) html += tick(i,p.slice(0,4));
+      });
+    } else {
+      const stride = Math.ceil((monthly?36:50)/interval);
+      const count = bars ? n : Math.max(2, Math.floor((n-1)/stride)+1);
+      for (let k=0;k<count;k++) {
+        const i = Math.round(k*(n-1)/(count-1));
+        html += tick(i,monthly?months[i]:periods[i]);
+      }
     }
     html += '<g class="factFocus"></g>';
     const width = Math.min(45,interval*.31);
@@ -196,7 +220,7 @@ function drawSeries(figure, session, {periods,series,axis}, format, id) {
         });
       } else {
         html += `<polyline points="${s.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
-        html += s.values.map((v,i)=>j===0 ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.4"/>` :
+        if (!monthly || n<=12) html += s.values.map((v,i)=>j===0 ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.4"/>` :
           `<rect class="factSquare" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6"/>`).join('');
       }
       html += '</g>';
@@ -204,11 +228,14 @@ function drawSeries(figure, session, {periods,series,axis}, format, id) {
     svg.innerHTML = html+'<g class="factPoints"></g>';
     function select(i) {
       active = Math.max(0,Math.min(i,n-1));
-      stamp.textContent = periods[active];
-      series.forEach((s,j)=>{values[j].textContent = format(s.values[active])});
+      stamp.textContent = monthly ? months[active]+' '+periods[active].slice(0,4) : periods[active];
+      series.forEach((s,j)=>{
+        values[j].textContent = format(s.values[active]);
+        if (s.counts) details[j].textContent = counts(s,active);
+      });
       canvas.setAttribute('aria-valuenow',active);
-      canvas.setAttribute('aria-valuetext',axis+' '+periods[active]+', '+
-        series.map(s=>s.name+' '+format(s.values[active])).join(', '));
+      canvas.setAttribute('aria-valuetext',axis+' '+stamp.textContent+', '+
+        series.map((s,j)=>s.name+' '+values[j].textContent+(s.counts?', '+details[j].textContent:'')).join(', '));
       const cx = x(active);
       svg.querySelector('.factFocus').innerHTML = bars ?
         `<rect x="${cx-interval*.46}" width="${interval*.92}" y="${top}" height="${bottom-top}"/>` :

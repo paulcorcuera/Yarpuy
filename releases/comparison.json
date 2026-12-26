@@ -1,0 +1,1653 @@
+{
+  "code": {
+    "checks/atlas.py": "b4c3031af79b98bc18fc9ea49c7036b3ba5fc80ef1d120e5977c4e46b4200a75",
+    "checks/browser_inputs.mjs": "ba7d1c22fb4cdd3ffa26fefa8119c74ae0d66b2a12ba629d8b60dd03a2982c12",
+    "checks/browser_tables.mjs": "92494effe69b349900b1fdd791e63bebd6e58afb2796d2dbfeb7535c1184211c",
+    "checks/compare.py": "8c1fba76f2beacf90a075d787937fbaf05bc40c20b37c84a3278f76e3dc6255e",
+    "checks/dashboard.py": "60d942444318bf3919f55b4ee3c91300473238b6e70b43bc8c62eda6e7d66a60",
+    "checks/release.py": "c3a691ad6ae7c1861b0db94c13070b70ac9d4a7355cddba9dabc1313c7f34fc7",
+    "publish/comparisons.py": "820d7caf9354b401af00f6b9c679b23d76407b31f372065c902fa96595db44f1",
+    "publish/earnings.py": "4316ac6b17ba5f450a35ac2118b9027df7ba482eff8c7c7eee165d609c1f5681",
+    "publish/edition.py": "313798ed1f3c77bfa709769dd680e85c2d8e55ca7de81c5ec8a1294f7d74cfb6",
+    "publish/epen.py": "19b4c816eb5b2abac437881abbd7cd860f273a862b1ad54f8feb09f32ed4d1c0",
+    "publish/export_json.py": "9dd2d9ea437ca768d5e9909d61e3655cc3a0125e703c29928b73a869b41aeb80",
+    "publish/imr.py": "b3e756ad8a03a007f8d2ca6411a7c7a25839512d6dfe5a79cad3d594d1624bb9",
+    "publish/income_groups.py": "c747f81d7d1a29cd94500af73b82e4cea46e15f88689a2e368c1f90f36f169af",
+    "publish/market.py": "054e7c66fff3ef2c9be33c28b66fa09f6aa8093822dc9e527986a8acb7dfb3a0",
+    "publish/mobility.py": "1ef0d6024cb745593446b917ddeffd7bfeed99bf4d1b77ec7e22ac1d01fb3a9e",
+    "publish/payroll.py": "0a233e4763dcb41c5a67f1d6ab0e5e79c250981196ddf07940a2f5fdd8925178",
+    "publish/profiles.py": "f6c7e9986da30a1d87866f7ed8343548fd5f2b628b10403ec960ab578d46ad57",
+    "publish/quarterly.py": "194ec5bf13e9bb0579f68bd2cb3105427f30efaac4554258f2de98cf3bb657c9",
+    "publish/series.py": "3dc0e86dbf97d4ecd81969596738a417459f30635dc34de9c1b8572b81e03629",
+    "publish/survey.py": "a0c4434985855960d1b77cb7ea872f48dcaa705801f9bd680bb760502f9a5a66",
+    "publish/survey_contributions.py": "509e242800c321fdd5208e713f112204b325ec80eb8423ed5b74bb1cd6dc4af6",
+    "python/01_prices.py": "44bb6b27755c0164008c30722a2e170a9e5b2343ca93b0325e15fbeb3220df34",
+    "python/02_poverty.py": "c22950be69d7480289b191382f7e47fef836eed0e2ea05978602a5f3333a07aa",
+    "python/03_history.py": "7d4d534f0a3e1a662ffd67be66b16e30d7893a658d59076dceab4177e1187155",
+    "python/03_trends.py": "73cac22f7b87369b2853aba2ce90de014eef856fe3c17421802188bf93b0ce34",
+    "python/04_earnings.py": "000d7d26accc58ec96ade56d9665f6ff18a939b02b9ca82570beddfa00736033",
+    "python/04_underemployment.py": "7efcb1e4e9b4fb96a09afb005f81c21be15b0660e798a791a1417528b2585398",
+    "python/05_deciles.py": "270f1d7f6f15a37cb82ab04f1089090715959f66f17257ad0bdc7d6acb326806",
+    "python/05_employment.py": "404dc929358263a7ecef063f72fb4917d7b2b5ad7a5b46c4758805a12fb9e19b",
+    "python/05_imr.py": "ab56b73906d9a1c909ae8f4bb0c5e422cae8ec0bbd59aea14acdce1db5926165",
+    "python/05_market.py": "daa894a4ecb806f8fcc963b581a957b09df61bd06a9a4c73501ae2e9a50b928e",
+    "python/06_mobility.py": "dd493bbd8887412b80402a7d1b5f89ebf0075616f53943e13186ff7ae7b57600",
+    "python/06_profiles.py": "c27b9d7cd750857173c46b069944a476669858783c11886fca499611311f2eec",
+    "python/07_incomeGroups.py": "0ce17b132f93092d064b559afc534775a46d8b84ed68ae4c7306eefb20279ca2",
+    "python/07_piura.py": "6dc1e3609c4bb31116b2ccc3a069b7325d13d475f44d233f7a7e39cd20ec926c",
+    "python/08_payroll.py": "6575673946b010fc756f2e70c8f0d443538d7324824f1bd8106d27756a8fc8be",
+    "python/09_contributions.py": "88c1b817e49d57198f90665d9e369398b210f376c0e4eac7e9275b3eadb855a1",
+    "python/09_survey_contributions.py": "b921199308d1626bedbb9d21ee46058aba282b5bb7cbadaddc14dcc554a98409",
+    "python/0_master.py": "3d0c2b09c4bb93ea943d38c8561e53dd3c43e4702b4598d36dda31b2808b4beb",
+    "python/10_exposure.py": "86ada745aaba60c21080b5ce652436e507a001f754cf19feb8cc12f1a2613e6d",
+    "python/10_joint_lima.py": "a46b46ff2d7000be1a8e975a4e060de9cd742543e7a8cdc51b62117f7564e68f",
+    "python/11_gender.py": "db21c2202bd7d479e8c9c57297fc3c2936bf86c804dcd85410e4fc6428b75800",
+    "python/11_variance.py": "6597bce6f9b882b880eeb005de4d361e0214f3c2a6e8270d91d1777c4b9cc8bf",
+    "python/12_growth.py": "bf18787433a8b8712de9a3277d3786848a4d3166f190bde9c5800bd1e6604f0f",
+    "python/13_hours.py": "48106a42caea63aa11b92a3a4d7abcdd21a8c57b5726e84d20d371a3b79f81e7",
+    "python/13_surveyGaps.py": "04c06b63a8c51ca476c07aa04bbbc8e02bed16757a616969c253fda955224ace",
+    "python/14_informality.py": "d50728c8e9bfa84c7f5fff89ff2c694e2c86768f5a781426efc73c55aee0b269",
+    "python/14_surveyControls.py": "fae8e196dbc36cc1d2552c2ec863762969f8ee3d665eaa333bdf18eeaa40df23",
+    "python/15_surveyBreakdown.py": "505435c563e3d895cdf7caff23b8d872401669837c534b8eb07257d8c4afcc39",
+    "python/16_benchmark.py": "af0ade7934a3ba1158ee2d6c1252252295cb956bed33b066c8f44b72c65a7525",
+    "python/18_browser.py": "de1727e022e6aa089a4e5a37183a3edb150862c837f57b357ae1caaf5d530adf",
+    "python/FEVC-LICENSE.txt": "47100fd2c51004029814aa82abe009e48e19d1b4596ee33b09433c1b70dff8a9",
+    "python/akm_projection.cpp": "3470fc2da96ca10d1df865fadfcbf76cf593632cff4bcaea56a8d3a9628a6656",
+    "python/browser_tables.py": "a08452ec215b31e8bf004069117bdeddd84355ecfd95f1579da36d5095180363",
+    "python/common.py": "ca6010e05f2a58f638dfcf4374454db036d23d49320eb6f838008ddd9d174f97",
+    "python/compiler.py": "d20d642cc0456286db7f892ed12b7732d2be5cdbf4c0047e9cd460ba81a07400",
+    "python/design.py": "5ef25eae6f701de52ab22daca0b31e864de91aaa38e0963ed276bb711c56020e",
+    "python/enaho_profiles.py": "54e3bbbb26c8514ba7b2dc0a50b55355b3a75f335ef05d10901daed87001cfae",
+    "python/epen_design.py": "85aeca7df19e380446236b5b959e35ebf18ddd0280088f11645b204609b9e2c4",
+    "python/february_panel.py": "6189a338175cf5fb89ece2f72896390d70003dbd6868bb28d5c2551f5af38d7b",
+    "python/fevc.py": "5007d86327bffa96845d746a5e4a7fb6c24941fdc29782cbef219f248a73f984",
+    "python/survey_rif.py": "e0245af0e2cb0a3c8c5963bd19906652388268c65589e909cc32bd2d14a02d91",
+    "python/survey_sample.py": "d2371bb365df22ed34547b7f8e51110d95cb0b4b3f7023b32db20e2ba27f987d",
+    "python/worker_effects.cpp": "12c7cfb103a81b98a899f7a3a60cf0e74b0bb695d5e299f71ba3f7a8d0bd20af",
+    "python/worker_effects.py": "d70f84adf318f8c2e0656790f553c85698bcbc74f0c2eeb2599295c259a4b7db",
+    "python/worker_graph.py": "08d947ec9aeb06c3be5724ab7cc2f2963eba17c4b299d76ac567b5d045fb0d6d",
+    "reference/README.md": "cf58a1e2dd1d00967e70f5c84e42f9107a0a123fa01eb68bc37cb7a4106c2599",
+    "reference/epen_shapes.json": "515f7ef614065140d92ce2a0b2ea26d68ebfc716d8425094b10b97c65ce5b716",
+    "reference/imr_lima.csv": "a0d05d6d8d6c39d01a5b9cf77acd9ca47e5f9c0f6e89b551d99e2aece8193786",
+    "reference/ipc.csv": "89fb40f6d8f8ede88ce3adb931b8989f9569e55564a8276f30b1d290442d1949",
+    "reference/payroll_age.csv": "e90eb4d96bbbc5685a73c9c8b938d230e5055f1fb86ca94cbf501afd5896288c",
+    "reference/payroll_education.csv": "4cebc4460121b78c309e3f494c109f011a3ac2baf5e2efb0dfdc8b1cf59f0480",
+    "reference/payroll_groups.csv": "d55d5aa7477f0ddd15ad75ef19d970adbff863804a4f9c5890f96c847768a6c2",
+    "reference/payroll_industries.csv": "29ba7f077dda505060c2b6aa87c7a1df3dd1e8ef06803b9f58424f98bc80e46a",
+    "reference/rao_wu.csv": "1c5a41870ddf2bd6a095743bd121979707a43ae70a56bb2804d0e4f353016469",
+    "reference/rmv.csv": "5e6fa21f53ffb793680abef762eef55e9cacddf71fbf96603127ae76cdf0cdc7",
+    "requirements.txt": "8b8ab1477005ffa068a77905115badd3274b0e5907d409ae0a06b871c4141215",
+    "spec/coverage.csv": "576b9c033f231b09e7aaaac4583cf9f73ba71e597ac8269ad07714c571c12f93",
+    "spec/keys.csv": "c5703ef331ba737921e3a899d84e78323dac74ef065e47320f109f63fd12709d",
+    "spec/keys_surveys.csv": "579a73097d7c6d33d3cb907f56c0238b3ced1cc05bdfb3b8d7d1cca4cc4a6133",
+    "spec/sources.csv": "2939aa80ae211ad8d444a8c48c33f51d39219991e6d69c1fd0a2d37cfb92efe4",
+    "spec/tolerances.csv": "281b33567011fdb864a8d002fe81573ef199e750bc56bd1df5fdd0510e24f428",
+    "stata/01_prices.do": "92e8f7030ec5ded1c34bceee57e3e1191c432467b118bd1a1c1bd633b6296c7c",
+    "stata/02_poverty.do": "1caf69dd91cbadd24f6018219bc88255a7a09bb273e0e538d75abc38c050a1c0",
+    "stata/03_history.do": "c3d488ada92a36b6b0919dddb5b116a1ee5cec8891ed497904d023b6ff32b743",
+    "stata/03_trends.do": "2bf7f3c873368bb10e92cae520ee74f4e154929137575090f243be4de0f766b6",
+    "stata/04_earnings.do": "b859c4105dd7d442765a8773ecfc04dc44648e18d92512f2248fbe21d15bbabd",
+    "stata/04_underemployment.do": "10101f96359148a4cd0f3c8acba94c98ef986ef533507c39340467006c64e9c4",
+    "stata/05_deciles.do": "1f41050be2cd91507807e55703c85a020571c2384fcad1e8fc7a41fbc50c184c",
+    "stata/05_employment.do": "6b011faf48aec11add712feb668f89d291c6457f8e6c54352655158280e5d709",
+    "stata/05_imr.do": "85e91e8a5aa8483f614597b053dce6e28d371af776cc84be4fe107ea4c51e350",
+    "stata/05_market.do": "43144b515c31bf6d18feb962ed363284ef3fcda3e664136472efebbbcd597d7c",
+    "stata/06_mobility.do": "b1adf28430c190787d19902a0db57b9bc4962fff5e860324e19c797229c2f762",
+    "stata/06_profiles.do": "29dec732d32813732ce7a88fb2b4e1a8c20e4ef94e0591584c19a92430e20c51",
+    "stata/07_incomeGroups.do": "7f5b88caecbd3e5d94b55e8e866c80775aea5d25b23bf25959ab8ffba07f237f",
+    "stata/07_piura.do": "b7656e4f4c3b7d9aebea672a4dd61c78c04c56d57a26d5ea2bddc227e8f159b2",
+    "stata/08_payroll.do": "37ae1043fb9cb0f4481835ed436a2475562da34d830e1ccfa1ea1d31b1f0f46b",
+    "stata/09_contributions.do": "abfe362b0fd0b59d72bdcf5a51d6b5bc958cd18153cf7f2a1faa56b11a7976a3",
+    "stata/09_survey_contributions.do": "3f63584bf645f5175ff8adb94775d0dadb3de550a45123caa2565c6860462ca2",
+    "stata/0_master.do": "e5f9d365be89b2159988b0a8cf37b89a56c58ed5dadc7f2dc2d014e6b3c0f7ab",
+    "stata/10_exposure.do": "795ba10f7a22e1922aa3e5c9412601b648127fddc9f75785f6a488d9b0c27385",
+    "stata/10_exposure_firms.do": "3bbdb9650853bc84949886549695e3a59b7c857bdbe340457f6fefee77a29fa5",
+    "stata/10_exposure_summary.do": "de3785b4c6264f1a0aa4be96a6359db2cee79a1a38981187f747add1271f8b7b",
+    "stata/10_joint_lima.do": "13ce729dc3bf3fc87cf6e198511d29da06796e9152e5f0a7f73b9f1b0bedd410",
+    "stata/11_continuity.do": "8b99e72142920abbfa7e72fc8149b3f648a7ca8ec0600e078702c1781efd2f38",
+    "stata/11_gender.do": "653ac5f23d64d0d3c1daa2b01ebd7fe54d92e9bba85781f8b499154a9f11f34f",
+    "stata/11_panel.do": "9de3a468dae5689ceb609d4d6a406eab4fbebe6cded50b0b7c809513bed350ae",
+    "stata/11_projection.do": "1b0294f21bddfaee298b056ca675a47dbb714f620ca6678b1039f491bbdfe33a",
+    "stata/11_variance.do": "05fd785f3428c05ebb44b0d18332ea787078a6795e898be39e993f02ee8c4299",
+    "stata/12_growth.do": "e01d6a5d96ae722a613261517c4c5e428c44af69dfda1d0cefd6498b753138d5",
+    "stata/13_hours.do": "1ee95c794f907ee58e283af575a67dd058334306351334bbef9ec9baba2ec17b",
+    "stata/13_surveyGaps.do": "52c6a7466a2a8dd9cae05a158c018f2447056c8aba81e653440ef468a1976be2",
+    "stata/14_informality.do": "0e1fb7176a9dae50e66e534fb070feabc82826eda9b6376d07ba140cdb1dfc5d",
+    "stata/14_surveyControls.do": "d6629579f61981dbf356e603a12bd60cac1a5e4f8991a8fd05d0835b8542f4c4",
+    "stata/15_surveyBreakdown.do": "d892088183fa23d304bfd8b600e463e9add296304e537873d87f5dfed6c08abb",
+    "stata/16_benchmark.do": "c4525e47bd83fe798c29e033d61fbc7c7274c1e7f21e6776602f4b7921af3b20",
+    "stata/18_browser.do": "84c10de71a4b3d26131e26d28037ce1d8629d81e69ca508459deb73c83d1bb47",
+    "stata/Projection.java": "7529813b219fe07cc3f428ff8cea0d3e33bfdbf8791f9296e8d44aedde556d83",
+    "stata/benchmark_payroll.do": "c8cd4438da03957b881b4de741e7c27d79e588384a621065123f747ba3c5e41c",
+    "stata/browser_tables.do": "49423d95514359713cb63474c476992a18ad4b28625209867082c182ead942dd",
+    "stata/compiler.do": "f3f5ff0b1d3e3a8f73ae5fe8a6cdea888ae7d3bf7371a6d2237126a73e0240c5",
+    "stata/design.do": "1211b0cc97924bceb7daec440bfea6d236324adcc6ba26e15c0af669f3a44ede",
+    "stata/enaho_profiles.do": "4c02c223e1e657e52651217e3c5888db0d3740cbed921e49107be78004482ffa",
+    "stata/epen_design.do": "debdb24a76eae3fe4c69968290a0347b6c54a9f6771f70d4801dc0b7710f57a9",
+    "stata/mobility_profiles.do": "50ff6089b798b2c9ed526904e4aaab2a128ab224f73e8247d970a38bc18aa177",
+    "stata/surveyControls.cpp": "71e3e5cc7dd494956e7937e107ecf1276eb16459c14ae085aeacb5b002c90c1d",
+    "stata/surveyGaps.cpp": "194327a05deb673e42e44353e06d93ce8c0d9c3db9249f77cc5d4bb5f71ebd49",
+    "stata/survey_bridge.do": "3fec89eb46cca568cb9940552247f5ffbde075ca9012db6fb338ccebd4c04abd",
+    "stata/survey_math.hpp": "deecbdf0fe09fa4cf4d2e5c4ac6d2cf2f03250227f2b74af01ad1efd822d8327",
+    "stata/survey_rif.hpp": "d0d390787a7a7289b1c0e7b874e682bdf4de674ed9c002c41a6b353b9e258278",
+    "stata/x13as.do": "890e6cc9a2d8288032f93df5f2580b1d68e3ae324d5e712da963bf1fbb36486d",
+    "tests/browser.mjs": "67091332a60ae3941678b5eaa775a6c3b34d7d311e522319838c4b1b4b682eb0",
+    "tests/model_fixture.py": "7d0743cab5d4a8fb5527b2b8734d42680cf1665d7333da1c1c5f0b7774038802",
+    "tests/test_checks.py": "4455d7cf15fb8f0ccadca4f2f8fda1906a13fa308b45d4d733506d6e8f4228ea",
+    "tests/test_models.py": "61559bcf55951f7f5d14cc790b9b38ef5587ca713c0ff9b319464ea79537c294",
+    "tests/test_payroll.py": "fbbb1de81c6cc4674f02804bd35f7e6bef3d1f1ccce51f3bb5e24c318b977aa2"
+  },
+  "comparison": {
+    "benchmark": {
+      "keys": "c470847938516918b04178b4cc85e4f9804aac3a7189908521426d919581b9b7",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 5.165929906070232e-09,
+        "flag": 0.0,
+        "lower": 4.6566128730773926e-09,
+        "n": 0.0,
+        "num": 4.889443516731262e-09,
+        "se": 6.621121428906918e-10,
+        "upper": 5.587935447692871e-09
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0004626203301683654,
+        "flag": 0.0,
+        "lower": 0.00018462742445990443,
+        "n": 0.0,
+        "num": 4.1519104192666885e-05,
+        "se": 0.00046247138251326574,
+        "upper": 0.00011199420660572771
+      },
+      "python": "de074e32ec2915d59d579b97dec612620174e24ed053222579f52f77d2e1002c",
+      "rows": 1010,
+      "stata": "3751c91152a24053e1966758ddd387952d4fd181ee4039b858dada6aa923df84"
+    },
+    "browser": {
+      "keys": "250819e173fc1356b1847044744a7c3282ecef817f0649c3f412843fa96a0669",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 5.494803190231323e-07,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.12014061212539673,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "e7a9b2a645d2731d8cf895d8e88e63572743cc2716f3eb51781536b9d9705553",
+      "rows": 455204,
+      "stata": "8b82ef49f7d652122989a9a008159928b93034399f17b12c08d2a90ad687db19"
+    },
+    "contributions": {
+      "keys": "f8a6c336e7f210b67add77c51f3f19170854fe482b6347964767e75215008224",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "55412b2d786de479d1c725ebdfb328b5f2d48b6c24b3e9dcd5c1e4898ba3defd",
+      "rows": 1144,
+      "stata": "59eb3b08d1f26a5c8c077000cb00867045dbbd22f39ebacd34ae92cb067060b0"
+    },
+    "deciles": {
+      "keys": "6b64012d21c5496c1c06cf51cfb87989f1a9273ab13f63289eac47f4991e1a6a",
+      "maximum_difference": {
+        "den": 3.725290298461914e-09,
+        "estimate": 2.842170943040401e-14,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 2.3929021699969545e-06,
+        "estimate": 2.8421709430404007e-08,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "55ffe1814e60543f0e411240210ce4f75eef8121e7848777e20e5d3cdba10ea8",
+      "rows": 108,
+      "stata": "8274aa40085ea321c008f9a92241e76989da6021afca2f5b5934ae367281c375"
+    },
+    "earnings": {
+      "keys": "d95d7e0a863b99da0d2b23fdd46047914196ab7ddd2626a81b969ef2c5ac9aa7",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 1.2278178473934531e-11,
+        "flag": 0.0,
+        "lower": 1.2278178473934531e-11,
+        "n": 0.0,
+        "num": 5.245208740234375e-05,
+        "se": 2.8421709430404007e-13,
+        "upper": 1.2278178473934531e-11
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 8.36273473447536e-05,
+        "flag": 0.0,
+        "lower": 8.674808870051089e-05,
+        "n": 0.0,
+        "num": 8.376683798297919e-05,
+        "se": 1.3509201917555906e-05,
+        "upper": 8.072334468701732e-05
+      },
+      "python": "33c449d2599d475f2627f8f76582d4d5cc26f4bc1b7bdab8a0f8aae89a6248ee",
+      "rows": 1895718,
+      "stata": "e7b3097a8c05f2c33e28523382b5c82e2b91a40e9bb60c56249bb88f6a2505cd"
+    },
+    "employment": {
+      "keys": "a4ec181cab9a574afd0860009849eae109cfe93ef06a114b3fe97bb8b7e91803",
+      "maximum_difference": {
+        "den": 1.0095536708831787e-06,
+        "estimate": 2.5153212845907547e-12,
+        "flag": 0.0,
+        "lower": 2.5011104298755527e-12,
+        "n": 0.0,
+        "num": 7.487833499908447e-07,
+        "se": 1.3211653993039363e-14,
+        "upper": 2.5295321393059567e-12
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0004081846917524028,
+        "estimate": 2.5153212845907547e-06,
+        "flag": 0.0,
+        "lower": 2.5011104298755527e-06,
+        "n": 0.0,
+        "num": 0.0004081846917524028,
+        "se": 1.3211653993039363e-08,
+        "upper": 2.5295321393059567e-06
+      },
+      "python": "2857221c82ef4402fadba7136f44f952b03f6dfaa77300ad8da829051565b20f",
+      "rows": 91,
+      "stata": "6d8326c7fb4e19708e5ec13355e369d6806f307f425a1b727332b30767551814"
+    },
+    "exposure": {
+      "keys": "22bb733319e78bf1ccaba228453cdd901c47eec2c8fb0a49bee5ccdeecc25ec5",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.2883917810977437e-10,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.00032883917810977437,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "4416deebe1eaabfa7de00a1d4c320b07440f8cd11fa03a33c223de157c847d3e",
+      "rows": 181223,
+      "stata": "881ef80d4f306f8a7ea3850e256d2eae007068d809d25881bfac1ec8ff6c84e3"
+    },
+    "gender": {
+      "keys": "15fd82c5cec5a208dc6d6d8650a89f9e928fe519c47e4cb6a84f1d8cfc8efe5d",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.1060442412522704e-11,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 3.1060442412522704e-05,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "f99017bb65531092e409ab9b9d2f5485d8bc5a6ecef0c52c141b8b9c1939d98a",
+      "rows": 178,
+      "stata": "475917216bb96c5690bf2d3be352e319b0b8185c93299cb2c6a05b5b816cc162"
+    },
+    "growth": {
+      "keys": "6e789438d8bc76f74b1cd4ebcbd7092559d56ed4523ec6c653aff6d034746c57",
+      "maximum_difference": {
+        "den": 5.587935447692871e-09,
+        "estimate": 1.8189894035458565e-12,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 5.211510558262993e-06,
+        "estimate": 1.1149425198196884e-05,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "9e59ea9b52983ad3043d78d00f5230c4e6826842a6364035e6839f3131ddd589",
+      "rows": 270,
+      "stata": "6e3b6a84869dc8dbeb290de183d93bc26b6706551fc14623385199f4d425fbb9"
+    },
+    "history": {
+      "keys": "ae75578f227595a14026c385a62ab3cb19c8ba5209290b3797e0550a6c97fb87",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 1.862645149230957e-09,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 5.820766091346741e-11,
+        "upper": 1.862645149230957e-09
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 4.6007941494715965e-06,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 3.1097386291798525e-06,
+        "upper": 2.975801245724043e-06
+      },
+      "python": "f7d42e31a55d4de1b4d44e323c30b06662251baea475212381cd925e0e5b3439",
+      "rows": 51714,
+      "stata": "e117871cd18e929e9a293fdc14f5b4b36316a69c21615812f874689058af7d8c"
+    },
+    "hours": {
+      "keys": "b77befb854c7296398b557da7ef5831299c6315feae2efde093f60d296508e0f",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 2.0463630789890885e-12,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 2.384185791015625e-06,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 2.0463630789890885e-06,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 1.4706535790386531e-05,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "812276f5437715c2561b587d8db704764e1e17e4a375a95331ab2a47be62a07b",
+      "rows": 96,
+      "stata": "0dcdbe6edce66783d3e68f01b138e32cc14f9eb6b85bb0e55c03009c3a6cab82"
+    },
+    "imr": {
+      "keys": "25bd1035d721cbbefb0124607cbd2ce3431cc2886faf87b3e0746ae17301f5cf",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 2.2737367544323206e-13,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 2.2737367544323206e-07,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "f2a488661d64b7bf3a0a0801e11db6aa6bb24b1956f5ae28827885b24900da64",
+      "rows": 2165,
+      "stata": "9370acee5703e02a39f2b2d4c0e7e75294d2d5270a5c8d3debfba182c199be2f"
+    },
+    "incomeGroups": {
+      "keys": "fe8fb709a842f1e0d6c99634c548a22f62c78e4023f516652b7fd3e5872fb24c",
+      "maximum_difference": {
+        "den": 2.2724270820617676e-07,
+        "estimate": 5.729816621169448e-11,
+        "flag": 0.0,
+        "lower": 5.6843418860808015e-11,
+        "n": 0.0,
+        "num": 0.000301361083984375,
+        "se": 7.531752999057062e-13,
+        "upper": 5.775291356258094e-11
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.00016864278441342415,
+        "estimate": 5.729816621169448e-05,
+        "flag": 0.0,
+        "lower": 5.6843418860808015e-05,
+        "n": 0.0,
+        "num": 0.00013095370367471518,
+        "se": 7.531752999057062e-07,
+        "upper": 5.775291356258094e-05
+      },
+      "python": "e3aa15f508961571a02fa9d31183e50fa354141129dcc7f224706c50304b1d98",
+      "rows": 553282,
+      "stata": "c77ca4f42bcfb504f8da9c4f1cd806f767ddf86f76e94040b8a265b275524774"
+    },
+    "informality": {
+      "keys": "0d0fcbbf9ea0880e7008d53f84b5c9b0eaff9f2ea1b921830a2bf80e2a8b6e82",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "6ecf383c7ca8d3360e428f015f7572a26e959aeec34022c100959785b752521a",
+      "rows": 1176,
+      "stata": "df35f78a284ca3474237fb281e2d0b1a4b3eeb1d589412380599403a84d4974f"
+    },
+    "jointLima": {
+      "keys": "86154b7d4f8d4422cd40919e1be5fea00fad84c71c50e1a03d3e44830ad88fc2",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 9.313225746154785e-10,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 1.4551915228366852e-11,
+        "upper": 9.313225746154785e-10
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 1.5796398970847544e-06,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 2.187977667895482e-06,
+        "upper": 2.1210771335859633e-06
+      },
+      "python": "9ee0b34a2b3957ff8ad5c8fbb97d10f499ea8268e4ff5116d85df19f68b83754",
+      "rows": 64,
+      "stata": "bec88083d44df3eca171d309fab7a1596dfdbc6158b8288c73506f9ed09c9df5"
+    },
+    "market": {
+      "keys": "09d3a7b5eaf017f062a506dee0326b2fc052ddb8e28425c51a1327795ef0541a",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 1.4097167877480388e-11,
+        "flag": 0.0,
+        "lower": 1.4097167877480388e-11,
+        "n": 0.0,
+        "num": 0.00018310546875,
+        "se": 2.1316282072803006e-14,
+        "upper": 1.4097167877480388e-11
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 1.4097167877480388e-05,
+        "flag": 0.0,
+        "lower": 1.4097167877480388e-05,
+        "n": 0.0,
+        "num": 9.379014213439843e-05,
+        "se": 2.1316282072803006e-08,
+        "upper": 1.4097167877480388e-05
+      },
+      "python": "175d9bc31e842dafca32c4eab7915d8acec05f4d72e5e2eb9120f3b5e0013c97",
+      "rows": 147025,
+      "stata": "93f695cd5c3cf21bd60d1febd56bbb57137028912e715e03bb072d94d3b50ba0"
+    },
+    "mobility": {
+      "keys": "5def4f6e122c990068392add34fe6119622a421a2c00262c193689e3d5cd99f9",
+      "maximum_difference": {
+        "den": 1.30385160446167e-08,
+        "estimate": 1.30385160446167e-08,
+        "flag": 0.0,
+        "lower": 8.029132914089132e-13,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 7.494005416219807e-16,
+        "upper": 1.1084466677857563e-12
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 7.879208820466182e-05,
+        "estimate": 7.879208820466182e-05,
+        "flag": 0.0,
+        "lower": 8.029132914089132e-07,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 7.494005416219807e-10,
+        "upper": 1.1084466677857563e-06
+      },
+      "python": "7cca2e8fa9c6bbc4cdeec7983275457d0d8635c118b69174dcf01b79459b7af5",
+      "rows": 23772,
+      "stata": "0196db66dbf3ec4e7c629099b6b331240ed95cd5d65e33aeb7914bb2a343c340"
+    },
+    "payroll": {
+      "keys": "7f0ed502e9317f7ab2ad04b7354e73f046f042b87475cc7ef61c026f8335142d",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.762579581234604e-09,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.003762579581234604,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "e5408f6c633237400ab84440f8082f064a61d5c3ff535e38e49555839c32a696",
+      "rows": 44833,
+      "stata": "77b0704027d57cce00c7858fb278af31fc4eab0bf3543ab94c7e429f261af9e5"
+    },
+    "piura": {
+      "keys": "1d22a94987253d3ddddf69a1f4499a06bd0a1cefa33b69f8884245c4763eb819",
+      "maximum_difference": {
+        "den": 1.7462298274040222e-10,
+        "estimate": 7.815970093361102e-14,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 3.637978807091713e-12,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 1.644204321295642e-05,
+        "estimate": 7.815970093361102e-08,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 2.318723520325855e-06,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "515b2b164ec3fb62a55e6c2f462b1c3f5cbdcb4ffdc88459841425cbd2103409",
+      "rows": 23,
+      "stata": "1cfaad154c40a6c0d5b11724ad6b0dac09b78b28e10b97046d190f740e85d780"
+    },
+    "poverty": {
+      "keys": "fbd106417398e2ff6e1b814d1b35f5aabd0e3d2694a2e3e9ea5fa7cd83dcbdc5",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 1.862645149230957e-09,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 5.820766091346741e-11,
+        "upper": 1.862645149230957e-09
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 7.275957614183426e-06,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 3.12244267899676e-06,
+        "upper": 4.2194893518706135e-06
+      },
+      "python": "0d7908ddc554c7629093351f054ab5f349507dc710159a2ff43adfb0c45b8ecf",
+      "rows": 47320,
+      "stata": "ba60685d384278dc5c4e69c05229447063ae5912000e6ab88b3c3b09b136a814"
+    },
+    "prices": {
+      "keys": "1ddddcedc391a2a4cc99075a74ceae3b7bd56a2c04d40ce3391171457d82def3",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 6.821210263296962e-13,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 6.533801385444333e-06,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "bb5028945d21d32518f2ea2c1549eaeba8670d10fafe7e46d585209700b71e9c",
+      "rows": 2231,
+      "stata": "e0f92c443cd7c2ebd0e68544b6545e6e308485c62766536663157d00dbb17ee3"
+    },
+    "profiles": {
+      "keys": "391893bef10c7594b8adc6381d0b0ac01c24a8d0c2ea61a4e03a6a202801b9d2",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 7.105427357601002e-15,
+        "flag": 0.0,
+        "lower": 1.4210854715202004e-14,
+        "n": 0.0,
+        "num": 1.1920928955078125e-07,
+        "se": 3.552713678800501e-15,
+        "upper": 1.4210854715202004e-14
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 7.105427357601002e-09,
+        "flag": 0.0,
+        "lower": 1.4210854715202004e-08,
+        "n": 0.0,
+        "num": 2.0776082517752183e-06,
+        "se": 3.552713678800501e-09,
+        "upper": 1.4210854715202004e-08
+      },
+      "python": "8787fdd9be17993fff82d35f765c3dfa6e33b45aae1517d3231f71172b3d8199",
+      "rows": 2004878,
+      "stata": "95ac0682eb93d5bdb8a0ad1af26800bf0a372be814805311b1b6726930b011cf"
+    },
+    "surveyBreakdown": {
+      "keys": "311a142ff85ef102f5ae46eb3372a817cde8e827104dedd640519ac26dc1e672",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 2.561137080192566e-08,
+        "flag": 0.0,
+        "lower": 2.514570951461792e-08,
+        "n": 0.0,
+        "num": 2.561137080192566e-08,
+        "se": 2.801243681460619e-10,
+        "upper": 2.514570951461792e-08
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 6.108697377405674e-05,
+        "flag": 0.0,
+        "lower": 6.154721582355491e-05,
+        "n": 0.0,
+        "num": 6.108697377405674e-05,
+        "se": 0.0002801243681460619,
+        "upper": 5.848358256099539e-05
+      },
+      "python": "758ff611c260620cf197b48201f628da16094db9d75692dd051cdad178a61b91",
+      "rows": 368,
+      "stata": "b38730a490599f5b4463dccc7463a8a5e5275b94861760541a9fdca531976a6e"
+    },
+    "surveyContributions": {
+      "keys": "c2a884bcd0b8fa9184ccf3cbe0b5f5efbd4a2cec30006289fd38cb9fdb6f10ab",
+      "maximum_difference": {
+        "den": 1.33514404296875e-05,
+        "estimate": 1.33514404296875e-05,
+        "flag": 0.0,
+        "lower": 1.33514404296875e-05,
+        "n": 0.0,
+        "num": 1.33514404296875e-05,
+        "se": 2.9802322387695312e-08,
+        "upper": 1.33514404296875e-05
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 1.2415931740617797e-05,
+        "estimate": 1.2613498968520264e-05,
+        "flag": 0.0,
+        "lower": 1.4038293347976732e-05,
+        "n": 0.0,
+        "num": 1.2613498968520264e-05,
+        "se": 3.04188693328115e-06,
+        "upper": 1.1706320457001217e-05
+      },
+      "python": "b0cc05e5f4c4e07ee0997721c14c448d4bfad815039df9b2d8b06c1542b67c2d",
+      "rows": 402,
+      "stata": "4300b6d0ecd34c55a66d80f7b94e49820c3c8ba14f4eaf1bb01e23bbc56af1d8"
+    },
+    "surveyControls": {
+      "keys": "be20fd12f9e2587abcad930a6fcbd89ab04533e567dc4cdfc617befa398a80a7",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 1.8141044222375058e-13,
+        "flag": 0.0,
+        "lower": 2.756128658631951e-13,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 1.2054593434562832e-14,
+        "upper": 4.209410597866281e-13
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 1.8141044222375058e-07,
+        "flag": 0.0,
+        "lower": 2.756128658631951e-07,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 1.2054593434562832e-08,
+        "upper": 4.209410597866281e-07
+      },
+      "python": "575ae975d1bd55b7e5e2be436bd3c85cc29bd3f008cf40661e7f3125c1a700a7",
+      "rows": 80,
+      "stata": "389cab80f29ac191efdb6378e274d3e85c26a3172771c78c148c27adc30ffed0"
+    },
+    "surveyGaps": {
+      "keys": "f3bf106ea49bf8886af3d4c528399d690f199c25148d0ad7c176965fea9feac5",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 1.471489667892456e-07,
+        "flag": 0.0,
+        "lower": 2.708944180085382e-13,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 9.82329795787933e-14,
+        "upper": 4.9649173661237e-13
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.00017748400603416988,
+        "flag": 0.0,
+        "lower": 2.708944180085382e-07,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 9.823297957879332e-08,
+        "upper": 4.9649173661237e-07
+      },
+      "python": "f5c598ede574f978c052e63723704983062c5a7f4d670debd1e0afd90bd7bf5e",
+      "rows": 1520,
+      "stata": "b88e18fc9f9d58beb8089d15adc5c4f60d01a23e611617da9c9df40200d006d2"
+    },
+    "trends": {
+      "keys": "25f47249853163d6aff79d58116a87c65bf9191bab74319b8090c721fde11ec5",
+      "maximum_difference": {
+        "den": 1.0058283805847168e-06,
+        "estimate": 4.153698682785034e-07,
+        "flag": 0.0,
+        "lower": 4.172325134277344e-07,
+        "n": 0.0,
+        "num": 0.00084686279296875,
+        "se": 3.346940502524376e-10,
+        "upper": 4.1350722312927246e-07
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0004081846917524028,
+        "estimate": 0.000354797175909024,
+        "flag": 0.0,
+        "lower": 0.0003634166287823999,
+        "n": 0.0,
+        "num": 0.0004081846917524028,
+        "se": 3.5547953278059494e-05,
+        "upper": 0.00034649643878226477
+      },
+      "python": "5992a971a468201654acd9972ed06a24264c296c61f206c1816f70daf5d51501",
+      "rows": 86700,
+      "stata": "70f4dc6e855817ebeb803e5c057fd4afc06285e0b441dca1c8efa3eb9922a616"
+    },
+    "underemployment": {
+      "keys": "7da01041ca66d5b453f2e89e0384464065a413d13607e9953cee887a6e33928c",
+      "maximum_difference": {
+        "den": 7.487833499908447e-07,
+        "estimate": 2.6076918402395677e-12,
+        "flag": 0.0,
+        "lower": 2.5792701308091637e-12,
+        "n": 0.0,
+        "num": 1.955777406692505e-07,
+        "se": 3.68594044175552e-14,
+        "upper": 2.6361135496699717e-12
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0004081846917524028,
+        "estimate": 2.6076918402395677e-06,
+        "flag": 0.0,
+        "lower": 2.5792701308091637e-06,
+        "n": 0.0,
+        "num": 0.000219759041019415,
+        "se": 3.68594044175552e-08,
+        "upper": 2.6361135496699717e-06
+      },
+      "python": "79a977dbcbd8dca85300e1b7a90404d5a1ec5a8ff24f2fb847cd9f9ff2aabded",
+      "rows": 1950,
+      "stata": "930d2bf0c7fbedc0701f998d0274bc9e8b518bc1bdf0528e7cd9c2d4d31769a5"
+    },
+    "variance": {
+      "keys": "f596e5bca7fe3d76d54d1bf760f50945be1abf2c056668749e94f40371273aaf",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 2.690995343224145e-11,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 2.690995343224145e-05,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "c6b89b46d6065581b53daff582b9fedef1f70a740395edc3731856b86142bd08",
+      "rows": 432,
+      "stata": "833c4be68b0a395fbc3195bf76415173ae88e9562ab0530bb7c255914f606b18"
+    }
+  },
+  "files": {
+    "ageProfiles.json": "4533567c3ba66b775e8eeb2520f81f4607fb62c4e768fb693f809c7dd4600a43",
+    "app.js": "14ab06b9999ee8697ecd31bb53c272e24b1a745fdac77b06e6a6e20037d6093e",
+    "atlas.js": "3b90a287eb0f64920aaf650142091207e04c2b004889c80ebca545499070cf18",
+    "benchmark.js": "f3f9d719f4f8e4bf2bb961606b5eed42c8f537af47ba3b607a965762cb2fc967",
+    "benchmark.json": "1b93694f898bd376ee56a4704c9fe1b68c27116e176bec74dff7e7507da19c8a",
+    "boundaries.json": "0675fff8561818dae7934c27aebf6eac82b9fd86529586329626892b3db47a02",
+    "changes.js": "519c8e30515fff6fa534503135c1097e77f988f240094d6b33c30a91c581bcc7",
+    "compareSurveys.js": "c0e1d81d48bee1cc40ecafa85760c326657492ac89a2378c5b3348da8ed5f1af",
+    "contributions.js": "60eab10fca5f0b3cf17fe65348a39de8af4fb127cb02415ee95f967eb1b94f0f",
+    "contributions.json": "1e4f4e89b88abc0c026994644576e769a3d07ed1669e2831952d2edf589c795f",
+    "data.json": "7b720118550d7c7c52eab644b650c2d4cb7c2c0e8dc2263868ec87451a85195f",
+    "deciles.json": "5e3217674e3bc74ec93ef35c3503234b16444e20953ce5be85e2a9b78fe23f22",
+    "earnings.json": "f8819106da49e610fb77b4fb513a70188cae685e8a0e2200096af4fb6f9cdc47",
+    "employmentDetails.js": "0df4b67244dbb4e09b58785b15dd630d7240eb0d57b17fcd6998dfba45b5623d",
+    "exposure.js": "decf75f8ce6f0648f646ffc773bff76c1ed10268a6c7b5e7433fab9edcde1aad",
+    "exposure.json": "69c1b0dd751263e3767d790ebd94fc1155cf6b6db474279dc040c1593294c861",
+    "facts.js": "d49987560e707aca3ec2e1e2a59d0a9c56a6b3791c066a9dd706803666bc30a6",
+    "factsData.js": "bffad0748d485f9ff04ddd3c27aa7543fa5e8c12b02399938bfe892176eddd17",
+    "factsMarkdown.js": "76fff5fb98b35cef998045aba339a59434d0d2d57b49bbed3c6a7caa3c138342",
+    "figures.js": "fd6ea1d4b50cb74b4c144fcd8a34baad3fc83c43827722dd40e87fcc2c6f3187",
+    "gender.js": "a57b6bd5609a75a79c78a5e12d089d8d357724f549603a326a182a9588d528bf",
+    "gender.json": "21ac7b05cff6e263cb65146078eb7827f6900f5bd6edc0273f9ad2ac727876ff",
+    "growth.json": "6137ba650edf68c88cc31faf24975297ed7f3563687e659bdfd0676631b42a55",
+    "hechos/en.md": "9705649c3ebd7417e8fea6bd6ea658ffa49fdb8a8514a6285b13d2102b8a615f",
+    "hechos/es.md": "c58aca034b3b8a40b4c79689e6e034f2d1b29f6835a8f2f647c76b158d6d4db5",
+    "history.json": "e743ed4c575fe1bdb76e963fe807e1fc6c50317df833f9c373b73a7cbc6f9f65",
+    "home.js": "230a523b97766eb17f64d7e8d5e86c5557fecfa6755dd3b79da19310fa6a6d86",
+    "imr.json": "15358e0795ac91439b3ea5607a797c461d51f4c65fa65499584d4e5be34ea133",
+    "incomeGroups.json": "7da815252998f5c374e14232ee0fa39227558e7310e49092e699719217f519e2",
+    "index.html": "877f4365a4b4df702fd3c3451ba27a97a585e7710449c34bd616f16dea8d03a6",
+    "jointLima.json": "03cf71f661332b3c1a5847870a971b943fb47260cfac92c516ffe5222a6af055",
+    "labels.js": "72ebaddbfdbb8e423f63795b5f696567f214a05870d7adfd9b1cf3e515c25916",
+    "levels.js": "41d6c67501124de37f4796ed9aaa802a418107fd88c4c50dd52f626f58011b0e",
+    "levels.json": "240eb9a77fc16a291882f4506ce4dbcb9258349c6be06d3d5a0c99df20904772",
+    "market.js": "7ef6c7c0df458bb7616cbd814b82f7e68b1576e0cf5800ff9c6466c5314a9140",
+    "market.json": "093e5ac3d29e221d04e47db16d87215c7dcafdc5f9c171d7f8e747bb6b71f578",
+    "methods.js": "82c645e1d927f4c091d46a28b3dce4c2b6a9d126b12525350a9bc991ccaf975f",
+    "minimumReference.json": "c21d4bf8d3df975bb2da496359043676bd18c07cacc59036acc2e223011ee652",
+    "mobility.js": "7e1c7d07c17c8fb1df4d06c110d4c248f1c36039e63b95eaefb4892e45caf5f0",
+    "mobility.json": "ebe0c45405ecfe5654abff77e058d53b754dcf5d3139f0c71cb1f034c5930f33",
+    "panels.js": "7052f29a34149eb57c8932fe51ac502c2791c2a83f8831d6d8e186569804cb40",
+    "payrollContracts.json": "8cd14b860d773aed4a58f25ec778a9d5f496ae865aa787d4fdf08f8c9cedf4e8",
+    "payrollTrends.json": "6046df14ca898f360c3486f644fe67b06edfab71928a57774feadc1972dd88fb",
+    "perfiles-departamentales.pdf": "3f4800ec5f5157f382b668ddd34f029b6cb45e9dbe76781a163ffaf7ce9440b5",
+    "perspective.js": "136bc8f1d4d9e54ef16deb77ce098a9f0fd3b03835a56a4e56400ea85114daa5",
+    "piura.json": "e950f6a1ff866229e0399d4c088e1a77bbe41af4a4b4847a9ffefcfec6a6af75",
+    "poverty.js": "a5d535ac20fbd260fe3bae935757a0a2914f93ac710ce80ac109c30b06dcdc67",
+    "poverty.json": "f84feea69f3e66feb041bb4257d2b51a000a87d85a0cadd8b6e98250ac0bac11",
+    "profiles.js": "289d7d484198c350aa70071b9a32c21bac171bf2067fab68f4f2cb48a63e97d4",
+    "serviceComparison.js": "0ecf397921c03473813b6e4ad3858c0dfcab0bcee73e5a9f8264017fd0b9bfb1",
+    "surveyBreakdown.json": "49e3795455203ea015e84266e9bd89cefdd547cf4d88e53df1976736afce564c",
+    "surveyContributions.js": "aab7ef0932699ff3c570c58ad020a8f8cdb81440016718f79ce8bbdac4dc5af3",
+    "surveyContributions.json": "b3d67567b5ee324335bb12976812aa1ce4f85e07a0d7d981c0270cd0ac94ec3e",
+    "surveyControls.json": "6bbf24e66deec69ff16ba80efb58e4ee933ad598b0c034efb431d0f75b13dcb9",
+    "surveyGaps.js": "ae4ba83b0f3fa5b6f9430cd8fa6b7c23b7f02bbd261aa59021fa501e37c5ff63",
+    "surveyGaps.json": "80858fe54991c20110d612c0aa86c59b94acc656939cf361bef47c7ea3529aa0",
+    "territories.js": "14ca3f2d03ade30ef67288d31e46ce38feefca83d4fb4990befb2cc5fd42c081",
+    "transitions.json": "4888e962ca21ed8a4b9d824c007bdc74fbaeb4a80152306eb5cad72b60583c1d",
+    "trends.json": "651078a475cb929be1f4c3a96a3f636623e56d3b7012c7ad49eb47397d6c42df",
+    "underemployment.json": "780b94c3dbf7a08a5909356b107de515505353bc74a16e73eb52ce6f0351e7cf",
+    "variance.js": "4063337c77cae2e4f59902862f3713f97d704bf0dec3e6aecbbff322046b6154",
+    "variance.json": "2e78922f33dfbc08ac88969528055344ea20b51c413f9843c026a0b47f2534ff",
+    "workHours.json": "51e015cb2330cc93563ba993ac944c140d820e3f172a017de973fab4b8ff52ee"
+  },
+  "intermediate": {
+    "ENAHO-Peru": [
+      {
+        "command": [
+          "tests/compare.py",
+          "2007",
+          "2025"
+        ],
+        "files": 75,
+        "log_sha256": "be20fb2b317bf9f2df8b0923c68894453c23aed282957e28a3b62583f7ac29db",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/compare.py",
+          "2025",
+          "2025",
+          "--target",
+          "quarterly"
+        ],
+        "files": 4,
+        "log_sha256": "c9fff0b83896424b1f0c16e4da3f7a3ed6c98071e3c0235e13d66a554f930d77",
+        "passed": true
+      }
+    ],
+    "EPEN-Peru": [
+      {
+        "command": [
+          "tests/compare.py"
+        ],
+        "files": 8,
+        "log_sha256": "879a05102a316eee22fc71f43c27d317c0b8a61a9e3bd201a8c72c3506c8f0d3",
+        "passed": true
+      }
+    ],
+    "PLAME-Peru-public": [
+      {
+        "command": [
+          "tests/comparar.py",
+          "202001"
+        ],
+        "log_sha256": "00b76111d62bcfa153556fa3ca4345cece01adc6a6f6d01e24f794e26c3ed46a",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202002"
+        ],
+        "log_sha256": "78f4bc3016c816c62a8e4227c38a9c8bfec5658727eecc9beba229f7acf3abba",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202003"
+        ],
+        "log_sha256": "cd447c11d1fb9cccb130072a0b207ae4eb24ee9abe34ef8b266b21a475d84a8e",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202004"
+        ],
+        "log_sha256": "91749cf83a3089ed72b7ca9847d6f4bbabfab7a73b1c5ff139b70ccf89bed88e",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202005"
+        ],
+        "log_sha256": "9dcacb37ba18aabd196128d82dba44f0dd2ca0b6d5f8bc353f63c497e43846d5",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202006"
+        ],
+        "log_sha256": "7f53eb4417f06267967e9732ea0587cdac9e15ac828d2383dcf2d9a14d394f63",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202007"
+        ],
+        "log_sha256": "902ac1f45848f147ca3656e3375c65f7de4d58c76013d7fa515ec5bdcae5eb96",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202008"
+        ],
+        "log_sha256": "cae34219533ac62ba6252544ddba2c1383d3302278f87f7210fccd1a50d80312",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202009"
+        ],
+        "log_sha256": "c10250aedb83b96da5b37a5d1e7f2a8f70cab16e1010a4ac34e2ff09b3980347",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202010"
+        ],
+        "log_sha256": "46e5ac8c59c76ce3d2482929f2e86959c002f75726b5aa9cbc9ef1023e01ec77",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202011"
+        ],
+        "log_sha256": "1202928a94cc0f131b05f24c0f82d36c25585ccaa7e186ac5cc371972d7e3e3e",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202012"
+        ],
+        "log_sha256": "5a79c8aeb578100f52da82617fce2462ecbb5273d91cafddc239c653b2046378",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202101"
+        ],
+        "log_sha256": "8664b91659232631eb3d9320494212381ca335c40646b3b5374a02f3c08a21b5",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202102"
+        ],
+        "log_sha256": "c56721121fc82c88af8dca1ee58905deab19cdbd379590da4970b10c7cd7c5e0",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202103"
+        ],
+        "log_sha256": "1ba1cca093dada52647b36633605325cbee8e8a93f927e599aa149adca1202c1",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202104"
+        ],
+        "log_sha256": "eea38ddfbb0007d6def034ff15c0ddbbdbd5f2f2b96980d3f6d09ed560131523",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202105"
+        ],
+        "log_sha256": "f26d97cf1b346af18aa3b48d92d6238c1e75af5f8575ae00c923e7103c9fc500",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202106"
+        ],
+        "log_sha256": "4115220b5ac09ab35a47c0bed3fe12f9118c6d2f3b3a48d64491cacca33392d0",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202107"
+        ],
+        "log_sha256": "aed3cfe602a85b3ba39a4fadf93ac45a7aa5be8541fc57a8cc2e51645f182730",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202108"
+        ],
+        "log_sha256": "8bbf910d03132f7a822ec153910dc0c67308dc19582d736a1064effc940a1a6a",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202109"
+        ],
+        "log_sha256": "20bc7f89d865b9fbbe1093289416c34d58f7ec3460035c91447135d5b5735c31",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202110"
+        ],
+        "log_sha256": "40b7c4ee3ea8de8fb0b23f3362a5a1c02186a1c7f21ea2f151ac00c4d383e9aa",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202111"
+        ],
+        "log_sha256": "aafdbe773c26b03414139b8852f71d49ba5b1f46c08d0c1e2c151a0551752463",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202112"
+        ],
+        "log_sha256": "f5a3069e46f9d77d8815a5eaf7ee36f0f8b13373239041d5989c20b7a7d564dd",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202201"
+        ],
+        "log_sha256": "48b5a10b586f10fe5471283a8de1d61c2b942d7f03499f7d6eedd40807567dc1",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202202"
+        ],
+        "log_sha256": "79d4a8db6130699b27376f7461293c6b7342ff88a888e25ccc5a9ebd29d9569c",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202203"
+        ],
+        "log_sha256": "c85a89d4119a77f2f07bb5adef21541601fe60f9fda057c5dbf94fb93fa194e9",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202204"
+        ],
+        "log_sha256": "1753a356b1f39b3e908558a005ae397d8d0430595e14138e239557fbd9dc489c",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202205"
+        ],
+        "log_sha256": "8c9442e5be336549ea140ad1baa343245d55276c4aa0df1ebf33bd4a298cafce",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202206"
+        ],
+        "log_sha256": "df4fae49911307b72f14b66855c060a0aa53a6c228fe9bafb2e936f6e72e0e1c",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202207"
+        ],
+        "log_sha256": "249a9e61541e034d73eabe5f31e51bb7f723e6028d1f4eb93be07acf58414c15",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202208"
+        ],
+        "log_sha256": "844a03d86ce0f9c2829739a3c80ceaff9efea88dbdf74c4db77c50a8fd9cb0f2",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202209"
+        ],
+        "log_sha256": "6d71a897cd63897007fc33d94f440bf3cb4a99f4eb686b0deefb3132c1ebde5e",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202210"
+        ],
+        "log_sha256": "e62164f29b139bb522dbbba7c6fefb1d6cc250cd5be06029324843719fbe992b",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202211"
+        ],
+        "log_sha256": "7a2be9ce1d7b3539a98663438cfb30fcc87a95661c903e384623884e1068fdbf",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202212"
+        ],
+        "log_sha256": "ed873bb06f1f53b07271497a590b265ea0256ecae04463709ee09705312a37a0",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202301"
+        ],
+        "log_sha256": "acd458866adbbab5b3fbdabb6387f93c19d8a14cb70d9806ed5f4195030d5a21",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202302"
+        ],
+        "log_sha256": "f4b7e4278025a58738e6083cc51d269abf30c0f9fad0963a702e414fe01d81bb",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202303"
+        ],
+        "log_sha256": "0f6d26c1a02a63a9f78a34d24db3953f85cb6b17c5a28a5a7d62f1c80b31c218",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202304"
+        ],
+        "log_sha256": "b40f6e195b4c1132ffd3a0bb405e89efa448de66b2e8e16eac1e33c18c8fe178",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202305"
+        ],
+        "log_sha256": "f2030406f58470e1f89ca672158e115eea0a7f89c6c18b7e4ea130460b0d52f3",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202306"
+        ],
+        "log_sha256": "40a1d4481f4096a69badd3fab47c175bc3b182476fd9583a2e08ce916f6f7767",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202307"
+        ],
+        "log_sha256": "0c456a6a759b4e9eac298211401425a8c7bdc3a8e4d27d990723b95764d6099f",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202308"
+        ],
+        "log_sha256": "6300115737f2c1be430b62ce6432d876ad221df715da6526142da45d3c38187a",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202309"
+        ],
+        "log_sha256": "d5933e04c3d5bacd83089315da9ccd3cd9d0022c5288691c4d48348d0086084a",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202310"
+        ],
+        "log_sha256": "2a5864078cc1dfe365d276b542b8e712831a91b80de55bc00b8ad9d0520e01e3",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202311"
+        ],
+        "log_sha256": "bcd55404b24326547ab2f671b151ab101a4b19c869fedecb649408a35d1f666e",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202312"
+        ],
+        "log_sha256": "41360521fe7f388ef5b9c20d549bc9ea3b7d2c2493175ae49a2470c7730beab3",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202401"
+        ],
+        "log_sha256": "75dda719010c9e8789eda157a05cd4408fb3051fe71d3d8d0e8679c6bf974350",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202402"
+        ],
+        "log_sha256": "fd6f135b92055788ed56b97651ce4d41f58512801546d9155f51dd1133861fab",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202403"
+        ],
+        "log_sha256": "ea21c9658542a0ad962518ff0ce8fa663728a217118e455b82778ac168339888",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202404"
+        ],
+        "log_sha256": "542e9335de106b5ef42e95f22506b2db89ad17f8d1c75e2a701be1fa8894d734",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202405"
+        ],
+        "log_sha256": "2924009493be0f6bc68ce99f0953530108e220b90442bf467ded6d58cfaa789b",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202406"
+        ],
+        "log_sha256": "98ff3e2c4c6c58877b4f0586ba1b1d2449fd7f350100d031c21eb9d80e1ccd20",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202407"
+        ],
+        "log_sha256": "98ccbdad00098b01ebc4653f164d3fdee09098b4c0e5db7888e818635e7b20c6",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202408"
+        ],
+        "log_sha256": "ba440e3fc743f3ee123df083a7e9f7a22e646279db96ca131ba0a5cd720180f2",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202409"
+        ],
+        "log_sha256": "98914560654805f15b50bdb3ce2153a63063ed03975c3199151106a8199c54c0",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202410"
+        ],
+        "log_sha256": "91a0b79e7b40fd92cb2642dbf9d0e017107e7e8c53c4ec146b43d2c635ffd689",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202411"
+        ],
+        "log_sha256": "ff524c9b592298806bcc6d17ab759765462856b03c9ef764d2f1fe44b6180e68",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202412"
+        ],
+        "log_sha256": "1fa9657c8f54ef4c9039daeb15eb62706652131133200389b7e5ac17a3b65ffb",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202501"
+        ],
+        "log_sha256": "53fb7df86816e40e6a6d5315aeb61de8e19671e8370717f93be766f2ab173dc6",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202502"
+        ],
+        "log_sha256": "ad054fd3f4c2865f3514537bb30d2896841ef06234f14b7cbb760ba686025c48",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202503"
+        ],
+        "log_sha256": "4cf54ecef63e07027393c7f084596d73dc6a8aa98c9cef092a556d11f7ae8b6f",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202504"
+        ],
+        "log_sha256": "3da6a36a09cf90e2b5b568f06830144052a3fa3652970576da159980800c29fa",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202505"
+        ],
+        "log_sha256": "a5ed94c348c41153232ebb31888082495c35419ad62ea0a0d4c7f2621ac993ef",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202506"
+        ],
+        "log_sha256": "f00fe60dbc276019943fce936c424a7b7df328213c91b6bd8029264e9e7ffcae",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202507"
+        ],
+        "log_sha256": "7c0f22def2f46a8eae04b779f44e4d4154821ba578d3f460562159997abd07e6",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202508"
+        ],
+        "log_sha256": "a9053717bed8df3b763af0eda700001191a2b819b0b83ec358f5197e91cef68d",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202509"
+        ],
+        "log_sha256": "38c9de4aaca0978b5905bb9616ab9ee9ac2537eb72e9c379ee615dd2668d3798",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202510"
+        ],
+        "log_sha256": "27cc10b2cd984044d05f5e5f1d7f3b0028e35ad0c921535779f5e799cb93ef82",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202511"
+        ],
+        "log_sha256": "430cd3357d160c128d7d9ae9430d0bfca43277e9b08d02f23a77438fb72d66de",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "202512"
+        ],
+        "log_sha256": "ee2d79857d9db310dbd8a5162ee454ecf695c22ce99438ca333d12030ea7cfa0",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2020"
+        ],
+        "log_sha256": "e047bdaa4b36e4eba2e4d73f1d48176716ce3a19ad623ede6faf86e914b3c7d5",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2021"
+        ],
+        "log_sha256": "ded2d5bba2a49dedc202737c5e0e0f7f4e6f172e1e0ce30c5b32ecdeb5a52603",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2022"
+        ],
+        "log_sha256": "fd9de305afafac62ceb91e298c4a8ea2f15b5b42a91d1a85f017decf8f89dc56",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2023"
+        ],
+        "log_sha256": "b8b292ae5acb6254c6b774eb91532be064a3fa93c49fcb7ce220a5c11add5054",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2024"
+        ],
+        "log_sha256": "128d75806c51635e6c8389dd98f170fe8238e71527f6dfb56dfc92f712639a02",
+        "passed": true
+      },
+      {
+        "command": [
+          "tests/comparar.py",
+          "--febrero",
+          "2025"
+        ],
+        "log_sha256": "2f8cc85cd9ade279286a9dfb669b082e90928b665c9d79e7b75a44edcdb27a7a",
+        "passed": true
+      }
+    ]
+  },
+  "passed": true,
+  "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
+  "revision": "112f42420a46fdac982c49d76be5751c79225e0b",
+  "scope": "payrollContracts.json",
+  "sources": [
+    {
+      "name": "ENAHO-Peru",
+      "periods": "2007-2025",
+      "revision": "9ff31169ebe6712b683c8088af6594bcc487e999",
+      "url": "https://github.com/paulcorcuera/ENAHO-Peru"
+    },
+    {
+      "name": "EPEN-Peru",
+      "periods": "2022-2025+2026T2",
+      "revision": "2b445405991d8631cca86a7083b9288f5a9da40d",
+      "url": "https://github.com/paulcorcuera/EPEN-Peru"
+    },
+    {
+      "name": "PLAME-Peru-public",
+      "periods": "202001-202512",
+      "revision": "904334e55c1dc2a9fe4035cd462357a259291d2e",
+      "url": "https://github.com/paulcorcuera/PLAME-Peru-public"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ const publicDir = path.join(__dirname,'public');
 const data = require('./public/data.json').datasets;
 const base = 'http://127.0.0.1:18765/';
 const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLima.json','surveyBreakdown.json','compareSurveys.js','serviceComparison.js','minimumReference.json','changes.js','payrollTrends.json','figures.js','methods.js','growth.json','perspective.js','perspective.css','incomeGroups.json','imr.json','deciles.json','home.js','piura.json','yarpuy.css','market.js','market.json','favicon.svg','mobility.js','mobility.json','mobility.css','app.js','atlas.css','atlas.js','data.json','fonts/Montserrat-Regular.ttf','fonts/Montserrat-SemiBold.ttf',
-  'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md',
+  'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
   'gender.js','gender.css','gender.json',
@@ -604,12 +604,32 @@ async function test(){
     await p.click('.brand');
     await p.click('a.factsLink');
     await p.waitForSelector('.factPlot svg');
-    assert.equal(await p.locator('.factNav a').count(),5);
+    assert.equal(await p.locator('.factNav a').count(),6);
     await p.click('[data-option="epen"]');
     await p.locator('.factCanvas').press('Home');
     assert.equal(await p.innerText('.factReading b'),'2023');
     assert(p.url().endsWith('#hechos/movilidad/epen'));
     await csv(3,'[data-fact-csv]');
+    await png('[data-fact-png]');
+    await p.click('.factNav a[href="#hechos/contratos"]');
+    const contractsFact=p.locator('.factArticle[data-id="contratos"]');
+    await contractsFact.locator('.factCanvas svg').waitFor();
+    assert.equal(await text('.factReading .fs0 span'),'Nuevos contratos');
+    assert.deepEqual(await contractsFact.locator('.factReading strong').allTextContents(),['83,8 %','64,3 %']);
+    assert.deepEqual(await contractsFact.locator('.factReading small').allTextContents(),['260 597 de 310 878','2 958 776 de 4 601 595']);
+    assert((await text('.factCI')).includes('43,0 %'));
+    await contractsFact.locator('.factCanvas').press('Home');
+    assert((await text('.factReading')).includes('42,4 %'));
+    const monthlyContracts=await csv(71,'[data-fact-csv]');
+    assert(monthlyContracts.includes('"Nuevos contratos temporales (%)"'));
+    assert(monthlyContracts.includes('"260597","310878"')&&monthlyContracts.includes('"2958776","4601595","562"'));
+    await contractsFact.locator('.factTools select').selectOption('2025');
+    assert(p.url().endsWith('#hechos/contratos/2025'));
+    assert(!(await text('.factCI')).includes('43,0 %'));
+    await contractsFact.locator('[data-fact-view="table"]').click();
+    assert.equal(await contractsFact.locator('tbody tr').count(),12);
+    assert((await contractsFact.locator('tbody tr').first().innerText()).includes('374 446 de 465 187'));
+    await contractsFact.locator('[data-fact-view="chart"]').click();
     await png('[data-fact-png]');
     await p.click('.factNav a[href="#hechos/pobreza"]');
     const povertyFact=p.locator('.factArticle[data-id="pobreza"]');

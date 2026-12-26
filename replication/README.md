@@ -104,3 +104,9 @@ El [informe de las encuestas](../releases/surveys.json) contiene 5 244 769 resul
 El flujo de Pages ejecuta [release.py](checks/release.py) antes de subir `public/`. El [registro inicial](../releases/83316a9.json) permite conservar la edición anterior sin declarar verificadas cifras que aún están en migración. Una modificación estadística exige cobertura completa, identificación de las versiones, comparación de las dos rutas y coincidencia de las huellas de los archivos. Un informe de un solo ejercicio no habilita la publicación.
 
 Una vez cotejados todos los temas con los archivos completos, documenta la revisión en la matriz de cobertura y prepara las fichas en PDF en la carpeta candidata. Ejecuta `python replication/publish/edition.py` para comprobar las versiones, repetir la comparación y construir una edición aislada en `replication/work/edition/`. El programa se detiene si quedan verificaciones pendientes. El directorio `public/` y el informe `releases/comparison.json` de esa edición se revisan y se integran juntos. Ningún programa de estimación cambia el sitio en línea.
+
+### Edición con el sexto hecho
+
+Para reproducir la incorporación de [Contratos](PLAME.md#nuevos-contratos-y-total-de-puestos), usa `python replication/publish/edition.py --contracts-only`. El programa coteja las 29 tablas completas y genera los archivos candidatos. De esos archivos solo incorpora `payrollContracts.json`. Exige que los demás JSON, el atlas y el PDF conserven las huellas de la edición 83316a9. Las diferencias históricas en brechas por sexo y varianza siguen en revisión.
+
+El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

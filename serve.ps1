@@ -119,6 +119,7 @@ $types = @{
     '/style.css' = 'text/css'
     '/changes.js' = 'text/javascript'
     '/payrollTrends.json' = 'application/json'
+    '/payrollContracts.json' = 'application/json'
     '/app.js' = 'text/javascript'
     '/labels.js' = 'text/javascript'
     '/data.json' = 'application/json'

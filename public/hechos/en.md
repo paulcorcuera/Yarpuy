@@ -1,6 +1,6 @@
-# Five facts about employment in Peru
+# Six facts about employment in Peru
 
-Where do informal employees work a year later? How much do poverty and informal employment overlap? We explore these questions using national data from INEI’s ENAHO and EPEN surveys.
+Where do informal employees work a year later? What contracts do new hires have when they join a private payroll? We explore these questions using national data from INEI’s ENAHO and EPEN surveys and MTPE’s electronic payroll.
 
 <!-- movilidad -->
 ## More informal employees move into self-employment than into formal wage work
@@ -59,3 +59,14 @@ Among informal employees in 2024, those who held formal wage jobs in 2025 alread
 *How to read this.* The comparison covers wage employees at both interviews in the same quarter of consecutive years, with positive main-job earnings and complete data for adjustment. The gaps compare geometric means of earnings. The adjustment accounts for hours, schooling, potential experience, sex and area of residence, plus job tenure in ENAHO. The gap predates the move and cannot tell us how much switching to formal work changed earnings.
 
 [ENAHO profiles](#mobility/enaho/2024/total/1/0/quarter/profiles/epen/wageIF) · [EPEN profiles](#mobility/epen/2024/total/1/0/quarter/profiles/epen/wageIF)
+
+<!-- contratos -->
+## Four in five private payroll hires were temporary in 2025
+
+In December 2025, temporary contracts under Legislative Decree 728 accounted for **83.8% of new hires** (260,597 of 310,878) and **64.3% of all private payroll jobs**. The gap was 19.5 percentage points.
+
+In 2025, **3,632,130 of 4,481,529 hires were temporary (81.0%)**. The share exceeded 80% in ten of the twelve months. In all 70 months from March 2020 through December 2025, the temporary share was higher among new hires than among all jobs.
+
+*How to read this.* A job counts as a hire if the worker was absent from that employer’s payroll the previous month. This includes rehires and second jobs. A job lasting twelve consecutive months counts once as a hire and twelve times in the monthly job totals. In December 2025, employers made 310,878 hires while the number of jobs fell by 45,708. Those two figures imply 356,586 separations.
+
+[Temporary workers a year later](#transitions/00/12/T/2024/all/rate)

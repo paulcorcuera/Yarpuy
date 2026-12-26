@@ -1,7 +1,7 @@
 // Small, deliberately limited Markdown dialect for hechos/{es,en}.md.
 // Titles and link labels are plain text. Only intro, lead and body contain HTML.
 const routes = {
-  movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles',
+  movilidad: 'mobility', contratos: 'transitions', pobreza: 'poverty', edad: 'ageProfiles',
   subempleo: 'underemployment', ingresos: 'mobility'
 };
 

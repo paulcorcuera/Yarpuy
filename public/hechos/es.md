@@ -1,6 +1,6 @@
-# Cinco hechos sobre el empleo en el Perú
+# Seis hechos sobre el empleo en el Perú
 
-¿Qué pasa un año después de tener un empleo asalariado informal? ¿Cuánto se superponen la pobreza y la informalidad? Exploramos estas preguntas con datos nacionales de la ENAHO y la EPEN del INEI.
+¿Qué pasa un año después de tener un empleo asalariado informal? ¿Con qué tipo de contrato se ingresa a la planilla privada? Exploramos estas preguntas con datos nacionales de la ENAHO y la EPEN del INEI y de la Planilla Electrónica del MTPE.
 
 <!-- movilidad -->
 ## Más asalariados informales pasan al trabajo independiente que al empleo asalariado formal
@@ -59,3 +59,14 @@ Entre los asalariados informales de 2024, quienes pasaron al empleo asalariado f
 *Cómo leerlo.* Se comparan asalariados en ambas visitas del mismo trimestre, con ingreso principal positivo y datos completos para el ajuste. Las diferencias corresponden a medias geométricas del ingreso. El ajuste considera horas, escolaridad, experiencia potencial, sexo y área, y en la ENAHO también antigüedad. La diferencia se mide antes del cambio y no permite calcular cuánto aumentó el ingreso por formalizarse.
 
 [Perfiles ENAHO](#mobility/enaho/2024/total/1/0/quarter/profiles/epen/wageIF) · [Perfiles EPEN](#mobility/epen/2024/total/1/0/quarter/profiles/epen/wageIF)
+
+<!-- contratos -->
+## En 2025, cuatro de cada cinco nuevos contratos en la planilla privada fueron temporales
+
+En diciembre de 2025, las modalidades temporales del D. Leg. 728 representaron **el 83,8 % de los nuevos contratos** (260 597 de 310 878) y **el 64,3 % del total de puestos** de la planilla privada. La diferencia fue de 19,5 puntos porcentuales.
+
+De los 4 481 529 nuevos contratos de 2025, **3 632 130 fueron temporales (81,0 %)**. La proporción superó el 80 % en diez de los doce meses. Durante los 70 meses que van de marzo de 2020 a diciembre de 2025, la proporción de temporales siempre fue mayor entre los nuevos contratos que en el total de puestos.
+
+*Cómo leerlo.* Contamos un nuevo contrato cuando la persona figura en la planilla de una empresa y no figuraba en ella el mes anterior. Se incluyen los reingresos y los segundos empleos. Si el vínculo se mantiene doce meses seguidos, cuenta una sola vez como nuevo contrato y figura en el total de puestos de cada mes. En diciembre de 2025, pese a los 310 878 nuevos contratos, el total de puestos cayó en 45 708. De estas dos cifras se deducen 356 586 separaciones.
+
+[Trabajadores temporales un año después](#transitions/00/12/T/2024/all/rate)

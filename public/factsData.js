@@ -19,6 +19,43 @@ function mobility(payload, option, l) {
   };
 }
 
+function contracts(payload, option, l) {
+  // A hire is a worker–employer pair absent in the previous month. The stock
+  // includes those hires. Keep all modalities in both denominators.
+  const years = [...new Set(payload.map(r => r.month.slice(0, 4)))].reverse();
+  const selected = years.includes(option) ? option : 'all';
+  const rows = selected === 'all' ? payload : payload.filter(r => r.month.startsWith(selected));
+  const range = years.at(-1) + '–' + years[0];
+  const period = selected === 'all' ? range : selected;
+  const share = (name, countLabel, temporary, total) => ({
+    name, countLabel,
+    counts: rows.map(r => r[temporary]),
+    totals: rows.map(r => r[total]),
+    values: rows.map(r => 100 * r[temporary] / r[total])
+  });
+  const feb = rows.find(r => r.month === '2020-02');
+  const unknown = feb && (100 * feb.undeterminedHires / feb.hires).toFixed(1);
+  return {
+    title: l('Proporción de contratos temporales del D. Leg. 728',
+      'Share of temporary contracts under Legislative Decree 728'),
+    source: l('MTPE, Planilla Electrónica privada ', 'MTPE, private sector electronic payroll ') + period,
+    options: [{id: 'all', label: range}, ...years.map(year => ({id: year, label: year}))],
+    selected,
+    axis: l('Mes', 'Month'),
+    periods: rows.map(r => r.month),
+    series: [
+      share(l('Nuevos contratos', 'New hires'), l('Nuevos contratos temporales', 'Temporary hires'), 'temporaryHires', 'hires'),
+      share(l('Total de puestos', 'All jobs'), l('Puestos temporales', 'Temporary jobs'), 'temporaryJobs', 'jobs')
+    ],
+    extraColumns: [{name: l('Nuevos contratos de tipo no determinado', 'Hires with undetermined contract type'),
+      values: rows.map(r => r.undeterminedHires)}],
+    note: l('Los totales incluyen los contratos sin modalidad determinada.',
+      'The totals include contracts of undetermined type.') +
+      (feb ? l(` En febrero de 2020, estos representaron el ${unknown.replace('.', ',')} % de los nuevos contratos.`,
+        ` These accounted for ${unknown}% of hires in February 2020.`) : '')
+  };
+}
+
 function poverty(payload, l) {
   const periods = payload.years.map(String);
   const rows = periods.map(year => payload.data['00'].total[year].informal);
@@ -104,6 +141,7 @@ export function factChart(id, option, payload, l) {
   const base = {unit: '%', digits: 1, options: [], selected: ''};
   switch (id) {
     case 'movilidad': return {...base, ...mobility(payload, option, l)};
+    case 'contratos': return {...base, ...contracts(payload, option, l)};
     case 'pobreza': return {...base, ...poverty(payload, l)};
     case 'edad': return {...base, ...age(payload, option, l)};
     case 'subempleo': return {...base, ...underemployment(payload, option, l)};

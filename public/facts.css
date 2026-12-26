@@ -3,7 +3,7 @@
 .facts :is(h1,h2,p,figure){margin:0}
 .factsHead h1{font-size:clamp(26px,3.35cqi,38px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
 .factsHead p{margin-top:10px;color:var(--muted);font-size:clamp(14px,1.42cqi,16px);max-width:110ch}
-.factNav{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);margin:19px 0 28px}
+.factNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);border-bottom:1px solid var(--line);margin:19px 0 28px}
 .factNav a{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 3px 12px;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:clamp(13px,1.4cqi,15px);text-decoration:none;color:var(--ink);font-weight:600}
 .factNav a span{font-size:12px;color:var(--muted);letter-spacing:.03em}
 .factNav a:hover,.factNav a[aria-current]{color:var(--teal);background:var(--tint);border-color:var(--teal)}
@@ -11,6 +11,7 @@
 .factNav select{display:none}
 .factArticle{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:25px 4cqi;align-items:start;--a:var(--self);--b:var(--formal)}
 .factArticle[data-id=edad]{--a:var(--informal);--b:var(--self)}
+.factArticle[data-id=contratos]{--a:var(--informal);--b:var(--formal)}
 .factArticle:is([data-id=pobreza],[data-id=subempleo],[data-id=ingresos]){--a:var(--formal);--b:var(--informal)}
 .factStory h2{font-size:clamp(23px,2.65cqi,31px);line-height:1.24;letter-spacing:-.025em;text-wrap:pretty}
 .factLead p{margin:17px 0;font-size:clamp(15px,1.55cqi,17px);line-height:1.72}
@@ -40,6 +41,7 @@
 .factReading span::before{content:"";display:inline-block;background:currentColor;margin:0 6px 1px 0;width:9px;height:9px;border-radius:50%}
 .factReading .fs1 span::before{border-radius:1px}
 .factReading strong{display:block;font-size:clamp(17px,2cqi,22px);margin-top:3px}
+.factReading small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
 .factFigure .fs0{color:var(--a)}
 .factFigure .fs1{color:var(--b)}
 .factCanvas{height:clamp(220px,23cqi,285px);cursor:crosshair;margin:9px 0 0;touch-action:pan-y pinch-zoom}
@@ -80,6 +82,7 @@
   .factLead p{font-size:15px;line-height:1.62}
   .factReading{gap:10px;padding:10px;grid-template-columns:1fr 1fr;align-items:stretch}
   .factReading b{grid-column:1/-1;font-size:15px}
+  .factReading small{font-size:clamp(10px,3.45cqi,11px)}
   .factReading div{display:flex;flex-direction:column;justify-content:space-between}
   .factSwitch button{font-size:12px;min-height:40px;padding:6px 9px}
   .factCanvas{height:215px}

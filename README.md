@@ -1,6 +1,6 @@
 # Yarpuy
 
-Observatorio del Mercado Laboral Peruano. Esta edición reúne el visor, cinco hechos estilizados en español e inglés y los datos agregados necesarios para explorar los gráficos. Funciona sin servicios externos.
+Observatorio del Mercado Laboral Peruano. Esta edición reúne el visor, seis hechos estilizados en español e inglés y los datos agregados necesarios para explorar los gráficos. Funciona sin servicios externos.
 
 ## Reproducir las estadísticas
 
@@ -59,7 +59,7 @@ Un primer párrafo con **la comparación principal**.
 [Matriz ENAHO](#mobility/enaho/2024/total/1/0/quarter/matrix) · [Matriz EPEN](#mobility/epen/2024/total/1/0/quarter/matrix)
 ```
 
-Puedes reordenar bloques completos. Conserva las cinco claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
+Puedes reordenar bloques completos. Conserva las seis claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
 
 | Clave y vista local | Comparación | Control |
 |---|---|---|
@@ -68,10 +68,17 @@ Puedes reordenar bloques completos. Conserva las cinco claves, una vez cada una,
 | [edad](http://127.0.0.1:8766/#hechos/edad) | Asalariados informales e independientes entre los ocupados de cada edad | Año de la ENAHO |
 | [subempleo](http://127.0.0.1:8766/#hechos/subempleo) | Subempleo por ingresos y por horas | Informales o formales |
 | [ingresos](http://127.0.0.1:8766/#hechos/ingresos) | Diferencia de ingresos previa al cambio laboral | Encuesta y brechas con y sin ajuste |
+| [contratos](http://127.0.0.1:8766/#hechos/contratos) | Proporción de temporales entre los nuevos contratos y en el total de puestos de la planilla privada | Serie completa o año |
 
 Mueve el puntero, toca el gráfico o usa las flechas con el gráfico enfocado. **Tabla** muestra todos los valores. **Descargar CSV** guarda los datos y **Descargar PNG** guarda el gráfico. **Copiar enlace** conserva la nota, el filtro, el idioma y la vista elegida. Una dirección en `127.0.0.1` solo funciona donde se ejecuta el visor.
 
 ## Datos y control de calidad
+
+El [sexto hecho](public/hechos/es.md#en-2025-cuatro-de-cada-cinco-nuevos-contratos-en-la-planilla-privada-fueron-temporales) compara la proporción de temporales entre los nuevos contratos y en el total de puestos. Los programas de [Stata](replication/stata/08_payroll.do) y [Python](replication/python/08_payroll.py) calculan los conteos nacionales desde los padrones mensuales de [PLAME-Peru-public](https://github.com/paulcorcuera/PLAME-Peru-public). Solo [Python](replication/publish/payroll.py) genera [payrollContracts.json](public/payrollContracts.json). Consulta los [pasos para reproducir el gráfico](replication/PLAME.md#nuevos-contratos-y-total-de-puestos).
+
+Enero de 2020 sirve de base para la primera comparación, en febrero de 2020. Se cuenta un nuevo contrato cuando el vínculo trabajador–empresa no figuraba el mes anterior. Una renovación o un cambio de modalidad sin interrupción no genera un nuevo contrato en esta serie. Las separaciones se deducen restando a los nuevos contratos la variación mensual del total de puestos.
+
+El numerador incluye las nueve modalidades temporales del D. Leg. 728 y el denominador conserva todos los tipos de contrato. El porcentaje anual divide el número de nuevos contratos temporales del año entre el total de nuevos contratos del año. El enlace a transiciones sigue a personas según su puesto principal y usa otra población.
 
 Las cifras que escribes en el relato son fijas. Cambiar una selección permite contrastarlas con otras poblaciones o períodos. Los gráficos consultan los agregados de `public/` a través de [factsData.js](public/factsData.js). Para renovar la edición, genera y valida los agregados en el proyecto de investigación, traslada los JSON aprobados y verifica ambos textos. Al guardar JSON, CSS, HTML o JavaScript del visor, los lanzadores de Windows recargan la página. Si añades un archivo, registra su ruta en `serve.ps1` y en la lista de archivos de `test.cjs`.
 

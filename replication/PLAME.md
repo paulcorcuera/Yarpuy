@@ -36,16 +36,48 @@ Usa el nombre del tema después de `do replication/stata/0_master.do` o de `pyth
 
 | Tema | Insumos | Cálculo | Código |
 |---|---|---|---|
-| `payroll` | Puestos de 2020 a 2025 | Puestos, medias, medianas, modalidades de contrato, altas y transiciones | [Stata](stata/08_payroll.do) · [Python](python/08_payroll.py) |
+| `payroll` | Puestos de 2020 a 2025 | Puestos, medias, medianas, modalidades de contrato, nuevos contratos y transiciones | [Stata](stata/08_payroll.do) · [Python](python/08_payroll.py) |
 | `contributions` | Puestos de 2024 y 2025 | Aportes simulados por tramo de RMV y cobertura de los regímenes | [Stata](stata/09_contributions.do) · [Python](python/09_contributions.py) |
 | `exposure` | Enero a abril de 2022 y octubre a diciembre de 2024 | Brecha frente a la nueva RMV por empresa, tamaño, ubicación y sector | [Stata](stata/10_exposure.do) · [Python](python/10_exposure.py) |
 | `gender` | Seis selecciones de febrero y 72 padrones | Brecha salarial, distribución entre empresas y continuidad de identificadores | [Stata](stata/11_gender.do) · [Python](python/11_gender.py) |
 | `variance` | Seis selecciones y padrones de febrero | Descomposición de la varianza del logaritmo del pago real | [Stata](stata/11_variance.do) · [Python](python/11_variance.py) |
 | `benchmark` | Puestos de PLAME y encuestas ENAHO y EPEN | Comparaciones del empleo por rama de actividad y ámbito geográfico | [Stata](stata/16_benchmark.do) · [Python](python/16_benchmark.py) |
 
-**Puestos y contratos.** Los niveles cuentan puestos. Las remuneraciones excluyen pagos faltantes y se presentan en soles nominales y de diciembre de 2025. Una alta indica que el par trabajador y empresa no figuró entre los vínculos elegibles del mes anterior. Incluye reingresos. Las transiciones enlazan el puesto principal de una persona a doce meses y separan las salidas de la planilla de los destinos inciertos. Se aplican reservas a celdas pequeñas y a otras celdas que permitirían reconstruirlas por diferencia.
+**Puestos y contratos.** Los niveles cuentan puestos. Las remuneraciones excluyen pagos faltantes y se presentan en soles nominales y de diciembre de 2025. Las transiciones enlazan el puesto principal de una persona a doce meses y separan las salidas de la planilla de los destinos inciertos. Se aplican reservas a celdas pequeñas y a otras celdas que permitirían reconstruirlas por diferencia.
 
 **Aportes y exposición.** Los aportes son simulaciones sobre remuneraciones positivas y regímenes declarados. Los cálculos usan céntimos para pagos y centésimas de céntimo para aportes. La exposición se mide antes de cada cambio de la RMV. En 2022 se comparan también los tres meses inmediatamente anteriores con el trimestre calendario anterior. El análisis de empresas admite una variante que excluye pagos de contratos a tiempo parcial.
+
+## Nuevos contratos y total de puestos
+
+El sexto hecho usa los 72 padrones mensuales de PLAME. Enero de 2020 sirve de referencia para febrero. Desde la raíz de Yarpuy ejecuta el programa de tu lenguaje.
+
+~~~stata
+do replication/stata/0_master.do payroll 2020 2025
+~~~
+
+~~~sh
+python replication/python/0_master.py payroll 2020 2025
+~~~
+
+En `replication/work/stata/payroll.csv` o `replication/work/python/payroll.csv`, selecciona las filas con `group` igual a `contracts`. Hay cinco conteos por mes de febrero de 2020 a diciembre de 2025.
+
+| Medida | Cálculo |
+|---|---|
+| Temporales entre los nuevos contratos | `100 × temporaryHires / hires` |
+| Temporales en el total de puestos | `100 × temporaryJobs / jobs` |
+| Nuevos contratos sin modalidad determinada | `undeterminedHires`, incluidos en el denominador |
+
+Para identificar un nuevo contrato se compara cada vínculo trabajador–empresa con identificadores completos y únicos con los del mes anterior. Se incluyen reingresos y segundos empleos. Un cambio de modalidad sin interrupción mantiene el vínculo. El total de puestos incluye los nuevos contratos. Ambas proporciones cuentan las nueve modalidades temporales del D. Leg. 728 en el numerador y todas las modalidades en el denominador.
+
+El porcentaje anual divide las sumas de los doce meses. En 2025 se obtienen 3 632 130 contratos temporales entre 4 481 529 nuevos contratos (81,0 %). Las separaciones se deducen de la variación de puestos. En diciembre hubo 310 878 nuevos contratos y 45 708 puestos menos que en noviembre, lo que implica 356 586 separaciones.
+
+Los programas del visor en [Stata](stata/18_browser.do) y [Python](python/18_browser.py) reproducen los porcentajes y las diferencias del artículo. Si ejecutaste ambas rutas, estos comandos cotejan la planilla completa, generan el JSON desde Python y lo contrastan con el archivo publicado.
+
+~~~sh
+python replication/checks/compare.py payroll
+python replication/publish/export_json.py payrollContracts
+python replication/checks/dashboard.py payrollContracts.json
+~~~
 
 ## Modelos de trabajador y empresa
 
