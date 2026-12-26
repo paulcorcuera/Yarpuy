@@ -1,10 +1,58 @@
 # De los cuadros a las cifras del visor
 
-El visor toma estimaciones de varios archivos y vuelve a calcular índices,
-variaciones y porcentajes al elegir un período o grupo. Para contrastar
-esta etapa se requieren Node 22.7 o posterior y los mismos entornos de
-Python y Stata de las encuestas. Las pruebas se ejecutan en la raíz de
-Yarpuy y conservan los resultados en `replication/work/`.
+El visor calcula índices, variaciones y porcentajes al elegir un período
+o grupo. Puedes reproducir esas cifras con Stata o con Python. Para
+aprobar una edición se comparan los dos resultados y la web. Ejecuta
+todos los comandos en la raíz de Yarpuy.
+
+## Reproducir con un solo lenguaje
+
+Elige una fila y ejecuta un comando de la columna que te interese. Se
+necesitan los insumos de las encuestas para `surveys` y además los de
+PLAME para `all`. Los años completos son necesarios para los índices.
+
+| Lenguaje | Solo encuestas | Edición completa |
+| --- | --- | --- |
+| Stata | `do replication/stata/0_master.do surveys` | `do replication/stata/0_master.do all` |
+| Python | `python replication/python/0_master.py surveys` | `python replication/python/0_master.py all` |
+
+El último paso organiza las estimaciones del mismo lenguaje y ejecuta
+`18_browser`. El resultado queda en `replication/work/stata/browser.csv`
+o `replication/work/python/browser.csv`. Para esta edición se esperan
+423 816 resultados en encuestas y 455 204 con Planilla. La primera
+opción omite las remuneraciones mensuales de planilla, los contratos,
+la exposición empresarial y la comparación por rama con las encuestas.
+
+Node.js 22.7 o posterior ordena los niveles y registra sus huellas.
+En Windows los programas maestros pueden obtener y verificar el
+ejecutable automáticamente. Para usar otro ejecutable, indica su ruta
+en `YARPUY_NODE`. Los comandos manuales siguientes usan `node` en la
+ruta de la terminal. Las fórmulas se ejecutan en Stata o Python sin
+leer `public/`, los JSON candidatos ni los cuadros del otro lenguaje.
+
+### Repetir únicamente el último paso
+
+Si ya construiste los cuadros completos de un lenguaje, basta con su
+columna. Ejecuta las órdenes `node` en la terminal y `do` dentro de Stata.
+
+| Paso | Stata | Python |
+| --- | --- | --- |
+| Preparar niveles | `node replication/checks/browser_tables.mjs stata` | `node replication/checks/browser_tables.mjs python` |
+| Calcular | `do replication/stata/0_master.do browser 2025 2025` | `python replication/python/0_master.py browser 2025 2025` |
+| Registrar huellas | `node replication/checks/browser_tables.mjs stata --seal` | `node replication/checks/browser_tables.mjs python --seal` |
+
+Para un ejercicio de encuestas añade `--surveys` solo al primer comando.
+En la carpeta de cada lenguaje se leen `mobility`, `poverty`, `profiles`,
+`underemployment`, `trends`, `history`, `prices`, `earnings`, `deciles` e
+`imr` en formato CSV. La edición completa agrega `payroll`, `exposure` y
+`benchmark`. Un período incompleto interrumpe la preparación.
+
+`browser_source.txt` indica qué preparación está activa. El archivo
+`browser_inputs.csv` reúne los niveles, las marcas de reserva y las
+bases necesarias. Cada preparación recibe un identificador nuevo.
+`browser_run.json` registra el cálculo terminado y `browser_proof.json`
+vincula por SHA-256 el resultado con sus cuadros de origen, niveles y
+programas. Si cambias un cuadro vuelve a ejecutar los tres pasos.
 
 ## Revisar la edición publicada
 
@@ -22,20 +70,18 @@ acredita una nueva edición.
 
 ## Revisar una edición candidata
 
-Primero completa y coteja en ambos lenguajes los cuadros que sirven de
-base. Luego genera los agregados candidatos en `replication/work/candidate/`.
-Ejecuta los mismos pasos sin `--archive` y sin `--partial`. Al terminar,
-ejecuta la comparación integral que incluye todos los temas. La carpeta
-candidata debe contener todos los agregados de la nueva edición y los
-textos en `public/hechos/` deben corresponder a ella.
+1. Ejecuta `all` en ambos lenguajes. Si acabas de cotejar el archivo público, repite el último paso independiente de cada lenguaje con sus cuadros completos.
+2. Compara las dos rutas completas con `python replication/checks/compare.py`.
+3. Exporta los agregados de Python con `python replication/publish/export_json.py`.
+4. Ejecuta `node replication/checks/browser_inputs.mjs` para preparar la referencia de la web y registrar las huellas de los archivos candidatos y los artículos.
+5. Ejecuta `node replication/tests/browser.mjs` para contrastar ambas tablas independientes con la web.
 
-El programa de preparación transpone los niveles del visor a una tabla
-común de entrada. Guarda huellas de los agregados y de los textos para
-detectar cambios entre la preparación y la comprobación. Los programas
-`18_browser` de Stata y Python calculan las transformaciones de forma
-independiente. Una discrepancia, una referencia ausente o una edición
-incompleta interrumpe la revisión. La comprobación de esta etapa por sí
-sola no valida los microdatos de origen.
+La prueba exige dos cálculos completos en modo `tables`. Verifica las
+huellas de los CSV locales y de cada resultado antes de cotejar sus
+niveles y fórmulas con los del visor. Rechaza una ejecución parcial, la
+referencia histórica, una tabla modificada o un cálculo anterior a la
+preparación actual. El cotejo de la web por sí solo no valida los
+microdatos de origen.
 
 ## Qué se comprueba
 

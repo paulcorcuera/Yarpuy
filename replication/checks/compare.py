@@ -46,6 +46,9 @@ def read(path):
 def compare(topic, python, stata, expected=None):
     tolerances = rules()
     maxima = dict.fromkeys(FIELDS, 0.0)
+    # Una diferencia absoluta grande puede ser admisible en un total expandido.
+    # Conservar también su proporción respecto del límite de esa misma celda.
+    ratios = dict.fromkeys(FIELDS, 0.0)
     keys = hashlib.sha256()
     count = 0
     # Ordenar en disco permite comparar millones de celdas en distinto orden.
@@ -80,8 +83,11 @@ def compare(topic, python, stata, expected=None):
                     else:
                         kind = "amount" if topic in ("prices", "growth", "earnings") else "rate"
                     atol, rtol = tolerances[kind]
-                    require(math.isclose(x, y, abs_tol=atol, rel_tol=rtol), message)
-                    maxima[field] = max(maxima[field], abs(x-y))
+                    limit = max(atol, rtol * max(abs(x), abs(y)))
+                    difference = abs(x-y)
+                    require(difference <= limit, message)
+                    maxima[field] = max(maxima[field], difference)
+                    ratios[field] = max(ratios[field], difference / limit)
         finally:
             left.close()
             right.close()
@@ -91,7 +97,7 @@ def compare(topic, python, stata, expected=None):
         require(count == int(expected["rows"]) and keys.hexdigest() == expected["keys"],
                 f"{topic}: las claves no cubren todos los resultados previstos")
     return dict(rows=count, keys=keys.hexdigest(), python=sha(python), stata=sha(stata),
-                maximum_difference=maxima)
+                maximum_difference=maxima, maximum_fraction_of_tolerance=ratios)
 
 
 def main():
@@ -105,6 +111,9 @@ def main():
     if args.surveys:
         require(not args.topics and not args.partial, "Seleccione encuestas o temas concretos")
         expected = {k: v for k, v in expected.items() if k not in ADMIN}
+        # Los índices del visor solo incluyen las series de encuestas en este modo.
+        with (SPEC / "keys_surveys.csv").open(encoding="utf-8") as f:
+            expected.update({r["topic"]: r for r in csv.DictReader(f)})
     target = WORK / ("partial.json" if args.partial else "surveys.json" if args.surveys else "comparison.json")
     target.unlink(missing_ok=True)
     result = {}

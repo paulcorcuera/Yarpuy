@@ -1,0 +1,60 @@
+{
+  "comparison": {
+    "contributions": {
+      "keys": "f8a6c336e7f210b67add77c51f3f19170854fe482b6347964767e75215008224",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "55412b2d786de479d1c725ebdfb328b5f2d48b6c24b3e9dcd5c1e4898ba3defd",
+      "rows": 1144,
+      "stata": "59eb3b08d1f26a5c8c077000cb00867045dbbd22f39ebacd34ae92cb067060b0"
+    },
+    "payroll": {
+      "keys": "7f0ed502e9317f7ab2ad04b7354e73f046f042b87475cc7ef61c026f8335142d",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.815330273937434e-09,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.003815330273937434,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "159ac3595e28857f87f287aeea490e1ad0e98129c3861c6c32d784a481917269",
+      "rows": 44833,
+      "stata": "02f1378e8c7371d48bcef923fdc07939c5825609fd32a31ab16f8795b88b2a15"
+    }
+  },
+  "jobs": 279637571,
+  "periods": 72,
+  "published": false,
+  "scope": "archived-payroll-projection"
+}

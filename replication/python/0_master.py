@@ -4,10 +4,6 @@ import importlib
 from common import save
 
 # Tema, programa, primer y último año disponibles.
-# Tema, programa, primer y último año disponibles.
-# Tema, programa, primer y último año disponibles.
-# Tema, programa, primer y último año disponibles.
-# Tema, programa, primer y último año disponibles.
 TOPICS = {
     "prices": ("01_prices", 2007, 2025),
     "poverty": ("02_poverty", 2013, 2025),
@@ -31,13 +27,13 @@ TOPICS = {
     "informality": ("14_informality", 2012, 2025),
     "surveyControls": ("14_surveyControls", 2025, 2025),
     "surveyBreakdown": ("15_surveyBreakdown", 2022, 2025),
-    "browser": ("18_browser", 2025, 2025),
     "payroll": ("08_payroll", 2020, 2025),
     "contributions": ("09_contributions", 2024, 2025),
     "exposure": ("10_exposure", 2022, 2025),
     "gender": ("11_gender", 2020, 2025),
     "variance": ("11_variance", 2020, 2025),
     "benchmark": ("16_benchmark", 2022, 2025),
+    "browser": ("18_browser", 2025, 2025),
 }
 PAYROLL = {"payroll", "contributions", "exposure", "gender", "variance", "levels", "benchmark"}
 PRICES = {"market", "growth", "earnings", "trends", "surveyContributions"} | PAYROLL
@@ -51,18 +47,25 @@ def main():
     args = parser.parse_args()
     if not 2007 <= args.first <= args.last <= 2025:
         parser.error("Indique años entre 2007 y 2025")
+    complete = args.topic in ("all", "surveys") and args.first == 2007 and args.last == 2025
     for name, (module, start, end) in TOPICS.items():
-        if name == "browser" and args.topic != name:
-            continue  # Se comprueba después de exportar los resultados candidatos.
+        if name == "browser" and args.topic != name and not complete:
+            continue
         include = args.topic in ("all", name) or (args.topic == "surveys" and name not in PAYROLL)
         if not include and not (name == "prices" and args.topic in PRICES):
             continue
         years = range(max(start, args.first), min(end, args.last) + 1)
         if years:
+            if name == "browser" and complete:
+                import browser_tables
+                options = ["--surveys"] if args.topic == "surveys" else []
+                browser_tables.prepare(*options)
             if name in ("variance", "gender"):
                 import compiler
                 compiler.configure()
             save(name, importlib.import_module(module).results(years))
+            if name == "browser" and complete:
+                browser_tables.prepare("--seal")
         elif args.topic == name:
             parser.error(f"{name} requiere un año entre {start} y {end}")
 

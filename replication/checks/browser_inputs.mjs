@@ -12,9 +12,14 @@ export const candidate = resolve(WORK,'candidate');
 export const read = name => readFileSync(name, 'utf8');
 export const digest = text => createHash('sha256').update(text).digest('hex');
 
-export function inputs(folder){
+// Con niveles de un lenguaje, no leer ni los JSON ni los artículos del sitio.
+export function inputs(folder, tables=null){
   const hashes = {}, data = {};
   function load(name){
+    if (tables) {
+      assert(Object.hasOwn(tables, name), 'Faltan los niveles de ' + name);
+      return data[name] = tables[name];
+    }
     const text = read(resolve(folder,name+'.json'));
     hashes[name] = digest(text);
     return data[name] = JSON.parse(text);
@@ -41,9 +46,10 @@ export function inputs(folder){
   // La edición histórica contiene cinco artículos. Una actualización completa
   // requiere también todos los agregados de contratos.
   const archived=folder===site;
-  const hasContracts=existsSync(resolve(folder,'payrollContracts.json'));
-  const hires=archived && !hasContracts ? [] : load('payrollContracts');
-  for(const lang of ['es','en']) {
+  const surveysOnly=tables?.surveysOnly===true;
+  const hasContracts=tables ? !surveysOnly : existsSync(resolve(folder,'payrollContracts.json'));
+  const hires=surveysOnly || (archived && !hasContracts) ? [] : load('payrollContracts');
+  if(!tables) for(const lang of ['es','en']) {
     const article=read(resolve(site,'hechos/'+lang+'.md'));
     hashes[lang]=digest(article);
     const count=article.match(/<!--\s*[\w-]+\s*-->/g)?.length;
@@ -70,7 +76,7 @@ export function inputs(folder){
   }
 
   // Índices y cambios. Se transfiere la serie completa, previa a recortar fechas.
-  const trends=load('trends'), history=load('history'), payroll=load('payrollTrends');
+  const trends=load('trends'), history=load('history');
   const series=(periods,points,region,area,source,id)=>{
     for(let i=0;i<periods.length;i++){
       const point=points[i];
@@ -83,8 +89,11 @@ export function inputs(folder){
         for (const [indicator,points] of Object.entries(metrics))
           series(d.periods,points,code,scope,name,id+'.'+indicator);
   }
-  for(const key of ['mean','median','meanReal','medianReal'])
-    series(payroll.periods,payroll.groups.nacional[key].map(v=>[v]),'00','total','month',key);
+  if(!surveysOnly) {
+    const payroll=load('payrollTrends');
+    for(const key of ['mean','median','meanReal','medianReal'])
+      series(payroll.periods,payroll.groups.nacional[key].map(v=>[v]),'00','total','month',key);
+  }
   const minimum=load('minimumReference');
   for(const [year,base] of Object.entries(minimum.survey.national)){
     const block=year.includes('Q') ? trends.quarter : trends.annual;
@@ -110,7 +119,7 @@ export function inputs(folder){
     for(const [zone,series] of Object.entries(year.levels))
       series.forEach((v,i)=>nat(year.year+'Q'+(i+1),'imr',zone,v,Number(zone==='g')));
   }
-  const exposure=load('exposure');
+  const exposure=surveysOnly ? {events:[]} : load('exposure');
   for (const e of exposure.events) {
     for(const [code,parts] of Object.entries(e.bySector)) for(const [i,part] of parts.entries())
       for (const coverage of ['all','noPart']) {
@@ -125,7 +134,7 @@ export function inputs(folder){
       }
   }
   // Puntajes sobre ramas comparables. Los totales se evalúan aparte.
-  const bm=load('benchmark');
+  const bm=surveysOnly ? {data:{}} : load('benchmark');
   for(const [code,years] of Object.entries(bm.data)) {
     for(const from of Object.keys(years)) for(const to of Object.keys(years)) {
       if (+from>=+to) continue;
@@ -145,11 +154,21 @@ export function inputs(folder){
   return {hashes,data,text,rows};
 }
 
-if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+// Solo cambian al preparar insumos. Un cálculo independiente puede convivir
+// con los cuadros del otro lenguaje sin cambiar su selección.
+export function selectSource(language,mode){
+  const path=resolve(WORK,language,'browser_source.txt');
+  if(mode==='edition'&&!existsSync(path))return;
+  writeFileSync(path,mode+'\n');
+}
+
+if (process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const folder=process.argv.includes('--archive') ? site : candidate;
   const {rows,text,hashes}=inputs(folder);
   mkdirSync(WORK,{recursive:true});
   writeFileSync(resolve(WORK,'browser_inputs.csv'),text);
   writeFileSync(resolve(WORK,'browser_inputs.json'),JSON.stringify({hashes,sha256:digest(text),archive:folder===site}));
+  // Una candidata se coteja con los dos cálculos independientes ya terminados.
+  if(folder===site)for(const lang of ['python','stata'])selectSource(lang,'edition');
   console.log(rows.length-1,'filas de entrada',folder);
 }

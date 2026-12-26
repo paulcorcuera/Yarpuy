@@ -36,7 +36,19 @@ class Agreement(unittest.TestCase):
 
     def test_precision(self):
         self.write(self.b, [self.rows[0].replace(",25,1,", ",25.0000001,1,"), self.rows[1]])
-        self.check()
+        pair = compare.compare("poverty", self.a, self.b, self.coverage)
+        release.check_differences("poverty", pair)
+        self.assertAlmostEqual(pair["maximum_fraction_of_tolerance"]["estimate"], 0.1)
+
+    def test_report_beyond_tolerance(self):
+        for value in (1.1, -1, float("nan"), 0.0):
+            self.coverage["maximum_difference"]["estimate"] = 0.00001
+            self.coverage["maximum_fraction_of_tolerance"]["estimate"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                release.check_differences("poverty", self.coverage)
+        del self.coverage["maximum_fraction_of_tolerance"]["estimate"]
+        with self.assertRaisesRegex(ValueError, "incompleto"):
+            release.check_differences("poverty", self.coverage)
 
     def test_denominator_sample_flags_and_missing(self):
         for column, value in [(5, "41"), (7, "100.05"), (8, "24.9999"), (9, ""), (12, "1"), (8, "nan")]:
@@ -58,6 +70,17 @@ class Agreement(unittest.TestCase):
         for report in (None, {"files": old}):
             with self.assertRaises(ValueError):
                 release.verify(new, old, report)
+
+    def test_incomplete_sources(self):
+        records = {name: [dict(command=c, passed=True, log_sha256="a" * 64) for c in commands]
+                   for name, commands in release.SOURCE_CHECKS.items()}
+        release.check_inputs(records)
+        records["ENAHO-Peru"].pop()
+        with self.assertRaisesRegex(ValueError, "ENAHO"):
+            release.check_inputs(records)
+        del records["PLAME-Peru-public"]
+        with self.assertRaisesRegex(ValueError, "intermedias"):
+            release.check_inputs(records)
 
     def test_edition_coverage(self):
         base = json.loads((release.RELEASES / "83316a9.json").read_text("utf8"))["files"]

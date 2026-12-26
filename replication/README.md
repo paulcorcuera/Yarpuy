@@ -76,6 +76,15 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `surveyBreakdown`, `surveyGaps` y `surveyControls` | Empleo en servicios, brechas salariales y controles con 499 réplicas |
 | `payroll`, `contributions` y `exposure` | Puestos, altas, transiciones, aportes y exposición a cambios de RMV |
 | `benchmark`, `gender` y `variance` | Comparaciones sectoriales, brechas por sexo y componentes de varianza |
+| `browser` | [Cálculos que realiza el visor](VERIFICACION.md), incluidos índices, variaciones y comparaciones sectoriales |
+
+Los modos `surveys` y `all` incluyen los cálculos del visor al final si usas el período completo. Stata lee sus cuadros y Python lee los suyos. Los dos usan Node.js para ordenar los datos del mismo lenguaje y registrar las huellas de los archivos. En Windows de 64 bits se obtiene una copia local verificada de [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt). Para usar una instalación propia, define `YARPUY_NODE` con la ruta del ejecutable.
+
+### Recursos para las encuestas
+
+En una prueba local en Windows, las 79 bases de ENAHO y las 8 de EPEN ocuparon 2,21 GB en Stata o 2,85 GB en Python. Reserva espacio adicional para los originales, las herramientas y los temporales. Las tablas de resultados de Yarpuy ocuparon unos 440 MB en cada ruta.
+
+Con las bases ya preparadas, los 22 cuadros principales tardaron unos 13 minutos en Stata 17 MP y 7 minutos en Python 3.12. Los índices del visor se probaron por separado. La comparación completa tardó unos dos minutos. Estos tiempos excluyen descargas, preparación de fuentes y estimación de la planilla.
 
 Consulta los [requisitos de los modelos de empresas](PLAME.md) para instalar `fereg` y `fevc` en Stata. Los [detalles sobre las encuestas](EPEN.md) incluyen las brechas salariales. En Windows x64 se descargan y verifican el compilador portátil [WinLibs](https://github.com/brechtsanders/winlibs_mingw/releases/tag/16.2.0posix-23.1.3-14.0.0-ucrt-r3) para los modelos que lo usan y [X-13ARIMA-SEATS](https://www.census.gov/data/software/x13as.X-13ARIMA-SEATS.html) para el ajuste trimestral. Puedes definir `CXX` en Stata para usar tu propio compilador y `X13AS` para identificar el ejecutable ASCII 1.1 Build 62. El ajuste solo se estima para la ventana completa 2012–25. La tabla de `imr` emplea las entrevistas de 2024 y los hogares trimestrales de 2025.
 
@@ -85,10 +94,12 @@ Los archivos se guardan en `replication/work/stata/` o `replication/work/python/
 
 Para verificar el bloque de encuestas de principio a fin, ejecuta los dos maestros con el argumento `surveys`. Luego ejecuta `python replication/checks/compare.py --surveys`, `python replication/publish/export_json.py --surveys` y `python replication/checks/dashboard.py`. La comparación de la [edición del visor, las descargas y el atlas](VERIFICACION.md) es una segunda etapa. La opción `--archive` evalúa la edición ya publicada.
 
-1. Comprueba los archivos intermedios siguiendo las pruebas de cada repositorio. El orden de las verificaciones importa. Una coincidencia de agregados no demuestra que se haya elegido la misma muestra.
+1. Comprueba los archivos intermedios siguiendo las pruebas de cada repositorio. En PLAME, `python tests/comparar.py` verifica por bloques los 72 archivos mensuales y las seis selecciones de febrero. Una coincidencia de agregados no demuestra que se haya elegido la misma muestra.
 2. Ejecuta `python replication/checks/compare.py poverty` o indica varios temas separados por espacios. Sin argumentos se cotejan todas las series registradas en [keys.csv](spec/keys.csv). Se exige el mismo conjunto de claves, incluidos los períodos y dominios. Los conteos de muestra, marcas y faltantes deben ser idénticos. En las demás columnas se aplica el mayor entre el [límite absoluto y el relativo](spec/tolerances.csv) multiplicado este último por la magnitud mayor. Las discrepancias identifican el tema, la clave y el campo.
 3. Genera una copia de prueba con `python replication/publish/export_json.py poverty` y compárala con `python replication/checks/dashboard.py poverty.json`. El exportador solo lee las tablas de Python. Guarda los archivos en `replication/work/candidate/` y las piezas de la portada en `replication/work/fragments/`. Una diferencia con la edición anterior requiere revisar las fuentes o documentar la corrección.
 4. Ejecuta `python -m unittest discover -s replication/tests`, `node test_hechos.mjs` y `node test.cjs --assets-only`. Para las pruebas del navegador en Windows instala las dependencias del sitio y ejecuta `npm test` con Chrome disponible.
+
+El [informe de las encuestas](../releases/surveys.json) contiene 5 244 769 resultados en 23 cuadros, incluidos los 423 816 cálculos del visor que dependen solo de las encuestas. Para ese subconjunto se usan [claves propias](spec/keys_surveys.csv). El campo `maximum_fraction_of_tolerance` registra, por columna, la mayor diferencia como fracción del límite admitido en la celda correspondiente. Un valor mayor que uno impide la publicación.
 
 El flujo de Pages ejecuta [release.py](checks/release.py) antes de subir `public/`. El [registro inicial](../releases/83316a9.json) permite conservar la edición anterior sin declarar verificadas cifras que aún están en migración. Una modificación estadística exige cobertura completa, identificación de las versiones, comparación de las dos rutas y coincidencia de las huellas de los archivos. Un informe de un solo ejercicio no habilita la publicación.
 

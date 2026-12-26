@@ -2,12 +2,21 @@
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "replication/spec"
 RELEASES = ROOT / "releases"
+SOURCE_CHECKS = {
+    "ENAHO-Peru": [
+        ["tests/compare.py", "2007", "2025"],
+        ["tests/compare.py", "2025", "2025", "--target", "quarterly"],
+    ],
+    "EPEN-Peru": [["tests/compare.py"]],
+    "PLAME-Peru-public": [["tests/comparar.py"]],
+}
 
 
 def require(ok, message):
@@ -43,14 +52,38 @@ def inventory(public):
 
 def implementation():
     base = ROOT / "replication"
-    return {p.relative_to(base).as_posix(): digest(p.name, p.read_bytes())
-            for folder in ("spec", "reference", "python", "stata", "publish", "checks")
+    files = {p.relative_to(base).as_posix(): digest(p.name, p.read_bytes())
+            for folder in ("spec", "reference", "python", "stata", "publish", "checks", "tests")
             for p in (base / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    files["requirements.txt"] = digest("requirements.txt", (base / "requirements.txt").read_bytes())
+    return files
 
 
 def read(name):
     with (SPEC / name).open(encoding="utf8") as f:
         return list(csv.DictReader(f))
+
+
+def check_differences(topic, pair):
+    fields = {"n", "num", "den", "estimate", "se", "lower", "upper", "flag"}
+    absolute = pair.get("maximum_difference", {})
+    fraction = pair.get("maximum_fraction_of_tolerance", {})
+    require(set(absolute) == set(fraction) == fields, f"Informe incompleto en {topic}")
+    for field in fields:
+        a, f = absolute[field], fraction[field]
+        require(math.isfinite(a) and a >= 0 and 0 <= f <= 1 and (a == 0) == (f == 0),
+                f"Diferencia inadmisible en {topic}.{field}")
+    require(absolute["n"] == absolute["flag"] == 0, f"Muestras o marcas distintas en {topic}")
+
+
+def check_inputs(records):
+    require(set(records) == set(SOURCE_CHECKS), "Falta el cotejo de las bases intermedias")
+    for name, commands in SOURCE_CHECKS.items():
+        require([entry["command"] for entry in records[name]] == commands,
+                f"Cotejo incompleto en {name}")
+        for entry in records[name]:
+            require(entry["passed"] is True and re.fullmatch("[0-9a-f]{64}", entry["log_sha256"]),
+                    f"Falta la constancia del cotejo en {name}")
 
 
 def verify(actual, baseline, report=None):
@@ -60,6 +93,7 @@ def verify(actual, baseline, report=None):
     require(report, "Falta comparación integral para " + ", ".join(changed))
     require(actual == report["files"], "El informe corresponde a otros archivos del visor")
     require(implementation() == report["code"], "Cambiaron programas, fuentes o reglas")
+    check_inputs(report.get("intermediate", {}))
     coverage = read("coverage.csv")
     require({r["asset"] for r in coverage if r["asset"].endswith(".json")} ==
             {name for name in actual if name.endswith(".json")}, "Inventario de series incompleto")
@@ -74,8 +108,7 @@ def verify(actual, baseline, report=None):
                 f"Cobertura incompleta en {topic}")
         require(all(re.fullmatch("[0-9a-f]{64}", pair[k]) for k in ("python", "stata")),
                 f"Falta una tabla en {topic}")
-        require(pair["maximum_difference"]["n"] == pair["maximum_difference"]["flag"] == 0,
-                f"Muestras o marcas distintas en {topic}")
+        check_differences(topic, pair)
     require(report["sources"] == read("sources.csv") and report["passed"] is True, "Revisar versiones y pruebas")
     return "Comparación integral vigente"
 

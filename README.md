@@ -10,7 +10,7 @@ Empieza por la [guía de replicación](replication/README.md). Incluye un ejempl
 |---|---|---|
 | Encuesta Nacional de Hogares del INEI | [ENAHO-Peru](https://github.com/paulcorcuera/ENAHO-Peru) | [9ff3116](https://github.com/paulcorcuera/ENAHO-Peru/tree/9ff31169ebe6712b683c8088af6594bcc487e999) |
 | Encuesta Permanente de Empleo Nacional del INEI | [EPEN-Peru](https://github.com/paulcorcuera/EPEN-Peru) | [2b44540](https://github.com/paulcorcuera/EPEN-Peru/tree/2b445405991d8631cca86a7083b9288f5a9da40d) |
-| Planilla Electrónica del MTPE | [PLAME-Peru-public](https://github.com/paulcorcuera/PLAME-Peru-public) | [c1deb61](https://github.com/paulcorcuera/PLAME-Peru-public/tree/c1deb617c2e76089eaa5db68595e8e0861407b22) |
+| Planilla Electrónica del MTPE | [PLAME-Peru-public](https://github.com/paulcorcuera/PLAME-Peru-public) | [904334e](https://github.com/paulcorcuera/PLAME-Peru-public/tree/904334e55c1dc2a9fe4035cd462357a259291d2e) |
 
 Cada repositorio descarga y prepara bases nominales locales. Yarpuy calcula los indicadores, aplica el IPC y compara los ingresos con la RMV. Ambas rutas generan cuadros para consulta. Solo Python prepara los archivos JSON del visor. Para publicar cifras nuevas se exige que ambas rutas coincidan dentro de las [tolerancias documentadas](replication/spec/tolerances.csv).
 

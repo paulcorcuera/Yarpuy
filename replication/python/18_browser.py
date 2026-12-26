@@ -16,8 +16,13 @@ def emit(key, **measures):
 def results(years):
     if 2025 not in years:
         return
-    path = WORK.parent / "browser_inputs.csv"
-    require(path.is_file(), "Ejecute node replication/checks/browser_inputs.mjs")
+    selection = WORK / "browser_source.txt"
+    mode = selection.read_text(encoding="utf8").strip() if selection.exists() else "edition"
+    require(mode in ("edition", "tables", "surveys"), "Termine de preparar los niveles de Python")
+    path = (WORK.parent if mode == "edition" else WORK) / "browser_inputs.csv"
+    require(path.is_file(), "Ejecute node replication/checks/browser_tables.mjs python")
+    print(f"Visor ({mode}) {path}")
+    manifest = None if mode == "edition" else (WORK / "browser_inputs.json").read_bytes()
     levels = {}
     scores = defaultdict(list)
     contracts = defaultdict(list)
@@ -102,3 +107,5 @@ def results(years):
         yield from emit((date, *series), index=ratio(value, levels[series, base]),
                         growth=yoy-100 if yoy is not None else None,
                         points=value-prior if value is not None and prior is not None else None)
+    if manifest is not None:
+        (WORK / "browser_run.json").write_bytes(manifest)

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {WORK,site,candidate,inputs,read,digest} from '../checks/browser_inputs.mjs';
+import {checkPublication} from '../checks/browser_tables.mjs';
 import {factChart} from '../../public/factsData.js';
 import {parseFacts} from '../../public/factsMarkdown.js';
 import {payrollComparison,benchmarkRoute,industries} from '../../public/benchmark.js';
@@ -17,6 +18,7 @@ assert.equal(digest(read(resolve(WORK,'browser_inputs.csv'))),digest(text),'Camb
 
 const results=new Map();
 for(const lang of ['python','stata']){
+  if(!archive)await checkPublication(lang,rows);
   const csv=read(resolve(WORK,lang,'browser.csv')).trim().split(/\r?\n/);
   assert.equal(csv.shift(),'period,region,area,group,metric,n,num,den,estimate,se,lower,upper,flag');
   const keys=new Set();

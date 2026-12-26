@@ -1,9 +1,25 @@
-* Cálculos del visor. Preparar primero los niveles de la edición que se evalúa
-* con node replication/checks/browser_inputs.mjs desde la raíz de Yarpuy.
+* Cálculos del visor. Preparar los niveles desde la raíz con
+* node replication/checks/browser_tables.mjs stata (o browser_inputs.mjs para cotejar la web).
 version 17
 args first last
 if `last'!=2025 exit 198
-import delimited "replication/work/browser_inputs.csv", clear asdouble varnames(1) stringcols(1/5)
+local modo edition
+if fileexists("$out/browser_source.txt") {
+    tempname selector
+    file open `selector' using "$out/browser_source.txt", read text
+    file read `selector' modo
+    file close `selector'
+}
+if !inlist("`modo'","edition","tables","surveys") {
+    display as error "Termine de preparar los niveles de Stata"
+    exit 459
+}
+local tabla "$out/browser_inputs.csv"
+if "`modo'"=="edition" local tabla "replication/work/browser_inputs.csv"
+display as text "Visor (`modo') `tabla'"
+tempfile manifiesto
+if "`modo'"!="edition" copy "$out/browser_inputs.json" "`manifiesto'", replace
+import delimited "`tabla'", clear asdouble varnames(1) stringcols(1/5)
 isid period region area group item
 gen str4 fecha = substr(period,1,4)
 gen int anio = real(fecha)
@@ -130,3 +146,4 @@ mata: web_tabla(salida)
 mata: fclose(salida)
 copy "$out/browser.tmp" "$out/browser.csv", replace
 erase "$out/browser.tmp"
+if "`modo'"!="edition" copy "`manifiesto'" "$out/browser_run.json", replace

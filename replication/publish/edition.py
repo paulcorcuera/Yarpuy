@@ -34,6 +34,26 @@ def sources():
     return versions
 
 
+def verify_inputs():
+    # Las comprobaciones se ejecutan en los repositorios fijados por sources.csv.
+    # Los registros detallados quedan fuera de Git.
+    records = {}
+    logs = WORK / "checks"
+    logs.mkdir(parents=True, exist_ok=True)
+    for name, commands in release.SOURCE_CHECKS.items():
+        records[name] = []
+        for i, command in enumerate(commands, 1):
+            path = logs / f"{name}-{i}.log"
+            print(f"Comprobando bases de {name}. Registro en {path}", flush=True)
+            with path.open("wb") as log:
+                subprocess.run([sys.executable, "-u", *command], cwd=SOURCES / name,
+                               stdout=log, stderr=subprocess.STDOUT, check=True)
+            require(path.stat().st_size, f"Registro vacío en {name}")
+            records[name].append(dict(command=command, passed=True, log_sha256=compare.sha(path)))
+    release.check_inputs(records)
+    return records
+
+
 def assemble():
     proof = EDITION / "releases/comparison.json"
     require(not EDITION.exists(), "Ya existe work/edition. Conserve o retire la copia anterior antes de continuar.")
@@ -41,6 +61,7 @@ def assemble():
     coverage = release.read("coverage.csv")
     blocked = [r["asset"] for r in coverage if r["status"] not in ("paired", "geometry")]
     require(not blocked, "Falta verificar " + ", ".join(blocked))
+    intermediate = verify_inputs()
     expected = {r["topic"]: r for r in release.read("keys.csv")}
     results = {}
     for topic, spec in expected.items():
@@ -48,6 +69,7 @@ def assemble():
         results[topic] = compare.compare(topic, *files, spec)
     # Volver a construir los JSON desde las tablas de Python que acaban de compararse.
     run(sys.executable, "replication/publish/export_json.py")
+    run("node", "replication/checks/browser_inputs.mjs")
     run("node", "replication/tests/browser.mjs")
     run(sys.executable, "replication/checks/atlas.py")
     for topic, result in results.items():
@@ -69,7 +91,7 @@ def assemble():
     run("node", "test.cjs", cwd=EDITION)
     assets = release.inventory(public)
     report = dict(revision=git(ROOT, "rev-parse", "HEAD"), files=assets, code=release.implementation(),
-                  sources=versions, comparison=results, passed=True)
+                  sources=versions, intermediate=intermediate, comparison=results, passed=True)
     release.verify(assets, {}, report)
     proof.parent.mkdir(exist_ok=True)
     proof.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

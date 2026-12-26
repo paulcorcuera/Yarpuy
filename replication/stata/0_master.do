@@ -264,17 +264,6 @@ if inlist("`topic'","all","surveys","surveyBreakdown") {
     else if "`topic'"=="surveyBreakdown" exit 198
 }
 
-if "`topic'"=="browser" {
-    local desde = max(`first',2025)
-    local hasta = min(`last',2025)
-    if `desde'<=`hasta' {
-        clear all
-        do replication/stata/design.do
-        do replication/stata/18_browser.do `desde' `hasta'
-    }
-    else if "`topic'"=="browser" exit 198
-}
-
 if inlist("`topic'","all","payroll") {
     local desde = max(`first',2020)
     local hasta = min(`last',2025)
@@ -339,4 +328,20 @@ if inlist("`topic'","all","benchmark") {
         do replication/stata/16_benchmark.do `desde' `hasta'
     }
     else if "`topic'"=="benchmark" exit 198
+}
+
+* El visor calcula porcentajes e índices con los resultados del mismo lenguaje.
+* El tema browser también permite cotejar una edición archivada por separado.
+local completa = inlist("`topic'","all","surveys") & `first'==2007 & `last'==2025
+if `completa' | "`topic'"=="browser" {
+    if `last'<2025 exit 198
+    clear all
+    if `completa' {
+        local opcion ""
+        if "`topic'"=="surveys" local opcion "--surveys"
+        do replication/stata/browser_tables.do `opcion'
+    }
+    do replication/stata/design.do
+    do replication/stata/18_browser.do 2025 2025
+    if `completa' do replication/stata/browser_tables.do --seal
 }

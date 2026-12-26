@@ -77,4 +77,12 @@ python replication/tests/test_models.py --stata "RUTA_AL_EJECUTABLE_DE_STATA"
 
 La segunda prueba incluye 4 800 trayectorias, una clave duplicada fuera del panel y 360 empresas en las estimaciones. Contrasta las 178 celdas de brechas y las 432 de varianza, incluidos los errores numéricos. Solo [el exportador de Python](publish/payroll.py) prepara los objetos del tablero a partir de resultados agregados.
 
+### Qué se verificó con datos reales
+
+Se probó la preparación de las fuentes con 5 000 filas de cada mes y las líneas irregulares del MTPE. Se cotejaron también los archivos mensuales completos de enero y febrero de 2020 y enero de 2021.
+
+En otra prueba se usaron las columnas necesarias de los 72 archivos mensuales de una preparación anterior. Los 279 637 571 puestos permitieron [cotejar 44 833 resultados de planilla y 1 144 de aportes](../releases/plame-archive.json). La mayor diferencia fue de 0,00000000382. Los archivos reconstruidos de tendencias, transiciones, aportes y portada coincidieron con el visor dentro de las tolerancias.
+
+Esa segunda prueba reutilizó las marcas de trabajo principal. Falta reconstruir los 72 meses desde los CSV del MTPE con los dos programas públicos, comparar los 78 pares de bases con `python tests/comparar.py` en PLAME y ejecutar los modelos sobre esas bases. La evidencia histórica no permite aprobar una nueva edición.
+
 **Empates históricos.** Un cotejo anterior identificó cuatro elecciones de empleador sensibles al orden de suma entre 18 038 251 observaciones, una en 2021 y tres en 2022. El pago de febrero fue el mismo. PLAME ahora suma en millonésimas de sol y desempata por el código textual de empresa. Las dos rutas aplican esa regla sin incorporar excepciones de archivos históricos. Antes de actualizar el tablero, hay que cotejar el panel completo y revisar cualquier cambio frente a la edición anterior.
