@@ -35,6 +35,13 @@ export function about(l){
     <p>${l('En quechua norteño, <em>yarpuy</em> significa «idea» o «pensamiento». En la variedad Inkawasi-Kañaris, hablada en zonas de Lambayeque y Piura, también significa «pensar». El nombre une la vocación de investigación del observatorio con sus raíces en el norte del Perú.',
       'In northern Quechua, <em>yarpuy</em> means “idea” or “thought”. In the Inkawasi-Kañaris variety spoken in parts of Lambayeque and Piura, it also means “to think”. The name connects the observatory’s research mission to its roots in northern Peru.')}</p>
     <p>${l('Las estimaciones son propias y no expresan posiciones oficiales.','The estimates are the authors’ own and do not represent official positions.')}</p>
+    <h2>${l('Cómo reutilizar y citar','Reuse and attribution')}</h2>
+    <p>${l('Puedes compartir y adaptar los artículos originales de Yarpuy y el diseño de sus gráficos bajo','You can share and adapt Yarpuy’s original articles and chart designs under')} <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noreferrer" target="_blank">CC BY 4.0</a>.
+      ${l('Da crédito a Paul J. Corcuera y a Yarpuy, enlaza la vista original y la licencia e indica los cambios que hagas.',
+        'Credit Paul J. Corcuera and Yarpuy, link to the original view and license, and describe any changes.')}</p>
+    <p>${l('El código original de Yarpuy, incluido el que genera los gráficos, se distribuye bajo la','Yarpuy’s original code, including the charting code, is available under the')} <a href="./LICENSE.txt" target="_blank" rel="noreferrer">${l('licencia MIT','MIT License')}</a>.</p>
+    <p>${l('Estas licencias excluyen los datos, el PDF de perfiles departamentales, la marca, los logotipos, los iconos, las tipografías y el material de terceros. La tipografía Montserrat conserva su',
+      'These licenses exclude data, the regional profiles PDF, branding, logos, icons, fonts and third-party materials. Montserrat retains its')} <a href="./fonts/OFL.txt" target="_blank" rel="noreferrer">SIL Open Font License 1.1</a>.</p>
     <h2>${l('Fuentes lingüísticas','Language references')}</h2>
     <p>Ministerio de Educación (2024). <a href="https://repositorio.minedu.gob.pe/handle/20.500.12799/11159" target="_blank" rel="noreferrer">Vocabulario Pedagógico Quechua Norteño</a>, p. 41.</p>
     <p>Ministerio de Cultura. <a href="https://bdpi.cultura.gob.pe/pueblos/quechuas" target="_blank" rel="noreferrer">Quechuas</a>, Base de Datos Oficial de Pueblos Indígenas u Originarios.</p></article>`;

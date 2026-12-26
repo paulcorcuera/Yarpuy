@@ -13,19 +13,29 @@ const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLi
   'gender.js','gender.css','gender.json',
   'profiles.js','profiles.css','ageProfiles.json','workHours.json',
   'contributions.js','contributions.css','contributions.json','surveyContributions.js','surveyContributions.json',
-  'fonts/OFL.txt','index.html','labels.js','marca.svg','perfiles-departamentales.pdf','style.css','territories.js',
+  'LICENSE.txt','fonts/OFL.txt','index.html','labels.js','marca.svg','perfiles-departamentales.pdf','style.css','territories.js',
   'panels.js','panels.css','trends.json','earnings.json','boundaries.json','exposure.json','exposure.js','exposure.css','history.json',
   'employmentDetails.js','employmentDetails.css','poverty.js','poverty.css','underemployment.json','poverty.json','transitions.json'].sort();
 const payrollSourceUrl='https://www.datosabiertos.gob.pe/dataset/puestos-de-trabajo-registrados-en-el-sector-formal-asalariado-privado-periodo-primer-0';
 const packaged=fs.readdirSync(publicDir,{recursive:true,withFileTypes:true})
   .filter(f=>!f.isDirectory()).map(f=>{ assert(f.isFile(), 'Expected a regular file: '+f.name); return path.relative(publicDir,path.join(f.parentPath,f.name)).replaceAll('\\','/'); });
 assert.deepEqual(packaged.sort(),assets);
+const ccBy='https://creativecommons.org/licenses/by/4.0/';
+const mitText=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+assert.equal(mitText(path.join(publicDir,'LICENSE.txt')),mitText(path.join(__dirname,'LICENSE')));
+assert.match(mitText(path.join(publicDir,'LICENSE.txt')),/^MIT License\n\nCopyright \(c\) 2026 Paul J\. Corcuera\n/);
+const {about}=require('./public/market.js');
+for(const language of [0,1]){
+  const html=about((...variants)=>variants[language]);
+  for(const url of [ccBy,'./LICENSE.txt','./fonts/OFL.txt'])assert(html.includes('href="'+url+'"'),url);
+  assert(html.includes(language?'Reuse and attribution':'Cómo reutilizar y citar'));
+}
 for (const asset of assets) {
   if(!/\.(js|css|html|svg|json|md)$/.test(asset))continue;
   let content=fs.readFileSync(path.join(publicDir,asset),'utf8');
   if(asset.endsWith('.svg'))content=content.replace('xmlns="http://www.w3.org/2000/svg"','');
   if(asset==='methods.js')content=content.replace(payrollSourceUrl,'');
-  if(asset==='market.js')content=content.replace('https://repositorio.minedu.gob.pe/handle/20.500.12799/11159','').replace('https://bdpi.cultura.gob.pe/pueblos/quechuas','');
+  if(asset==='market.js')content=content.replace(ccBy,'').replace('https://repositorio.minedu.gob.pe/handle/20.500.12799/11159','').replace('https://bdpi.cultura.gob.pe/pueblos/quechuas','');
   assert(!/Dropbox|Users[\\/]|\.dta|Comisi[oó]n|UUID_|codperso|conglome,|https?:\/\/|api[_-]?key|password/i.test(content),asset);
 }
 // Reconcile packaged aggregates independently of the external survey and payroll files.
@@ -1455,7 +1465,9 @@ async function test(){
         if(width<976)await p.click('[data-action="menu"]');
         await click('nav','about');
         await p.waitForSelector('.about');
-        assert.equal(await p.locator('.about a').count(),2);
+        assert.equal(await p.locator('.about a').count(),5);
+        assert.equal(await p.locator('.about a[rel~="license"]').getAttribute('href'),ccBy);
+        assert((await text('.about')).includes(lang?'Reuse and attribution':'Cómo reutilizar y citar'));
         assert((await text('.about')).includes('Inkawasi-Kañaris'));
         assert((await p.locator('.brand small').textContent()).includes(lang?'Peruvian':'Peruano'));
         await fits();

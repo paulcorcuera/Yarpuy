@@ -51,3 +51,11 @@ El repositorio de trabajo se mantiene privado. El sitio en GitHub Pages es públ
 Los cambios de `public/` en la rama `main` pasan por `node test_hechos.mjs` y `node test.cjs --assets-only`. Si las pruebas pasan, GitHub publica el sitio. Puedes consultar la dirección activa y el último despliegue en [Actions](https://github.com/paulcorcuera/Yarpuy/actions/workflows/pages.yml). También se puede publicar manualmente desde ese flujo.
 
 El dominio previsto es `yarpuy.pe`. La dirección de producción se configura en Settings → Pages. Se usan rutas relativas para conservar las vistas y los enlaces con filtros tanto en un subdirectorio como en la raíz del dominio.
+
+## Licencias y atribución
+
+- **Código.** La [licencia MIT](LICENSE) cubre el código original de Yarpuy, incluido el que genera los gráficos. Al distribuir el código o una parte sustancial, conserva el aviso de autoría y la licencia.
+- **Artículos y diseño de los gráficos.** Los artículos originales de Yarpuy en español e inglés y el diseño original de los gráficos se ofrecen bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Puedes compartirlos y adaptarlos, incluso con fines comerciales. Atribuye la obra a Paul J. Corcuera y a Yarpuy, enlaza el original y la licencia, e indica los cambios que hagas.
+- **Otros materiales.** Ambas licencias excluyen los datos (incluidos los agregados, los mapas de límites y las descargas CSV), el PDF de perfiles departamentales, la marca, los logotipos, los iconos, las tipografías y los materiales de terceros. Consulta las condiciones de cada fuente. Montserrat conserva su [SIL Open Font License 1.1](public/fonts/OFL.txt).
+
+El alcance depende del tipo de material, incluso si un archivo JavaScript o HTML contiene tanto código como datos o texto. Para citar un gráfico, usa el enlace de la vista correspondiente. Por ejemplo, «Paul J. Corcuera, Yarpuy, [Movilidad laboral](https://yarpuy.pe/#hechos/movilidad/enaho), diseño del gráfico bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)». Si lo adaptas, describe brevemente los cambios.

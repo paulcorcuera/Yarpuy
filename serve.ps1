@@ -97,6 +97,7 @@ $types = @{
     '/marca.svg' = 'image/svg+xml'
     '/fonts/Montserrat-Regular.ttf' = 'font/ttf'
     '/fonts/Montserrat-SemiBold.ttf' = 'font/ttf'
+    '/LICENSE.txt' = 'text/plain'
     '/fonts/OFL.txt' = 'text/plain'
     '/perfiles-departamentales.pdf' = 'application/pdf'
 }
