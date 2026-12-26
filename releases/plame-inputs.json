@@ -1,0 +1,326 @@
+{
+  "by_file": {
+    "2020": {
+      "max_difference": 0.0,
+      "rows": 3169687
+    },
+    "202001": {
+      "max_difference": 0.0,
+      "rows": 3713437
+    },
+    "202002": {
+      "max_difference": 0.0,
+      "rows": 3618953
+    },
+    "202003": {
+      "max_difference": 0.0,
+      "rows": 3546080
+    },
+    "202004": {
+      "max_difference": 0.0,
+      "rows": 3067637
+    },
+    "202005": {
+      "max_difference": 0.0,
+      "rows": 2810882
+    },
+    "202006": {
+      "max_difference": 0.0,
+      "rows": 2911205
+    },
+    "202007": {
+      "max_difference": 0.0,
+      "rows": 3119739
+    },
+    "202008": {
+      "max_difference": 0.0,
+      "rows": 3235962
+    },
+    "202009": {
+      "max_difference": 0.0,
+      "rows": 3334084
+    },
+    "202010": {
+      "max_difference": 0.0,
+      "rows": 3466418
+    },
+    "202011": {
+      "max_difference": 0.0,
+      "rows": 3530164
+    },
+    "202012": {
+      "max_difference": 0.0,
+      "rows": 3518640
+    },
+    "2021": {
+      "max_difference": 0.0,
+      "rows": 2776393
+    },
+    "202101": {
+      "max_difference": 0.0,
+      "rows": 3389832
+    },
+    "202102": {
+      "max_difference": 0.0,
+      "rows": 3280275
+    },
+    "202103": {
+      "max_difference": 0.0,
+      "rows": 3349465
+    },
+    "202104": {
+      "max_difference": 0.0,
+      "rows": 3393208
+    },
+    "202105": {
+      "max_difference": 0.0,
+      "rows": 3434452
+    },
+    "202106": {
+      "max_difference": 0.0,
+      "rows": 3480417
+    },
+    "202107": {
+      "max_difference": 0.0,
+      "rows": 3550532
+    },
+    "202108": {
+      "max_difference": 0.0,
+      "rows": 3676716
+    },
+    "202109": {
+      "max_difference": 0.0,
+      "rows": 3674618
+    },
+    "202110": {
+      "max_difference": 0.0,
+      "rows": 3868718
+    },
+    "202111": {
+      "max_difference": 0.0,
+      "rows": 3923421
+    },
+    "202112": {
+      "max_difference": 0.0,
+      "rows": 3855237
+    },
+    "2022": {
+      "max_difference": 0.0,
+      "rows": 3186228
+    },
+    "202201": {
+      "max_difference": 0.0,
+      "rows": 3770677
+    },
+    "202202": {
+      "max_difference": 0.0,
+      "rows": 3687887
+    },
+    "202203": {
+      "max_difference": 0.0,
+      "rows": 3709024
+    },
+    "202204": {
+      "max_difference": 0.0,
+      "rows": 3721802
+    },
+    "202205": {
+      "max_difference": 0.0,
+      "rows": 3758181
+    },
+    "202206": {
+      "max_difference": 0.0,
+      "rows": 3689771
+    },
+    "202207": {
+      "max_difference": 0.0,
+      "rows": 3850614
+    },
+    "202208": {
+      "max_difference": 0.0,
+      "rows": 3967367
+    },
+    "202209": {
+      "max_difference": 0.0,
+      "rows": 4063342
+    },
+    "202210": {
+      "max_difference": 0.0,
+      "rows": 4094343
+    },
+    "202211": {
+      "max_difference": 0.0,
+      "rows": 4243656
+    },
+    "202212": {
+      "max_difference": 0.0,
+      "rows": 4095061
+    },
+    "2023": {
+      "max_difference": 0.0,
+      "rows": 3315995
+    },
+    "202301": {
+      "max_difference": 0.0,
+      "rows": 3947637
+    },
+    "202302": {
+      "max_difference": 0.0,
+      "rows": 3854935
+    },
+    "202303": {
+      "max_difference": 0.0,
+      "rows": 3888030
+    },
+    "202304": {
+      "max_difference": 0.0,
+      "rows": 3870218
+    },
+    "202305": {
+      "max_difference": 0.0,
+      "rows": 3898960
+    },
+    "202306": {
+      "max_difference": 0.0,
+      "rows": 3956304
+    },
+    "202307": {
+      "max_difference": 0.0,
+      "rows": 3988617
+    },
+    "202308": {
+      "max_difference": 0.0,
+      "rows": 4057199
+    },
+    "202309": {
+      "max_difference": 0.0,
+      "rows": 4104450
+    },
+    "202310": {
+      "max_difference": 0.0,
+      "rows": 4148270
+    },
+    "202311": {
+      "max_difference": 0.0,
+      "rows": 4244749
+    },
+    "202312": {
+      "max_difference": 0.0,
+      "rows": 4124614
+    },
+    "2024": {
+      "max_difference": 0.0,
+      "rows": 3402257
+    },
+    "202401": {
+      "max_difference": 0.0,
+      "rows": 3970665
+    },
+    "202402": {
+      "max_difference": 0.0,
+      "rows": 3872440
+    },
+    "202403": {
+      "max_difference": 0.0,
+      "rows": 3912772
+    },
+    "202404": {
+      "max_difference": 0.0,
+      "rows": 3950032
+    },
+    "202405": {
+      "max_difference": 0.0,
+      "rows": 3986804
+    },
+    "202406": {
+      "max_difference": 0.0,
+      "rows": 4028637
+    },
+    "202407": {
+      "max_difference": 0.0,
+      "rows": 4115222
+    },
+    "202408": {
+      "max_difference": 0.0,
+      "rows": 4156453
+    },
+    "202409": {
+      "max_difference": 0.0,
+      "rows": 4302988
+    },
+    "202410": {
+      "max_difference": 0.0,
+      "rows": 4417069
+    },
+    "202411": {
+      "max_difference": 0.0,
+      "rows": 4444761
+    },
+    "202412": {
+      "max_difference": 0.0,
+      "rows": 4391815
+    },
+    "2025": {
+      "max_difference": 0.0,
+      "rows": 3606724
+    },
+    "202501": {
+      "max_difference": 0.0,
+      "rows": 4325077
+    },
+    "202502": {
+      "max_difference": 0.0,
+      "rows": 4136828
+    },
+    "202503": {
+      "max_difference": 0.0,
+      "rows": 4184649
+    },
+    "202504": {
+      "max_difference": 0.0,
+      "rows": 4184493
+    },
+    "202505": {
+      "max_difference": 0.0,
+      "rows": 4223810
+    },
+    "202506": {
+      "max_difference": 0.0,
+      "rows": 4282658
+    },
+    "202507": {
+      "max_difference": 0.0,
+      "rows": 4373463
+    },
+    "202508": {
+      "max_difference": 0.0,
+      "rows": 4454406
+    },
+    "202509": {
+      "max_difference": 0.0,
+      "rows": 4571682
+    },
+    "202510": {
+      "max_difference": 0.0,
+      "rows": 4616149
+    },
+    "202511": {
+      "max_difference": 0.0,
+      "rows": 4647303
+    },
+    "202512": {
+      "max_difference": 0.0,
+      "rows": 4601595
+    }
+  },
+  "bytes": 116286862246,
+  "catalog": "https://www.datosabiertos.gob.pe/api/3/action/package_show?id=7d7fe267-9fdd-4800-b98c-07c124baade3",
+  "files_compared": 78,
+  "manifest_sha256": "48c65dfa146641d5c4e6a01bb15d317bd746db06431981836ca4978f96b6b307",
+  "max_difference": 0.0,
+  "monthly_rows": 279637571,
+  "reported_payments": 245530730,
+  "revision": "904334e55c1dc2a9fe4035cd462357a259291d2e",
+  "source": "PLAME-Peru-public",
+  "verified_originals": 72
+}

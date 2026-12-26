@@ -69,6 +69,37 @@ class Columns(C.Structure):
     ]
 
 
+class PrepareInterrupt(Prepare):
+    """VckssEnginePrepareRequestInterruptV3. Las opciones V4 amplían el prefijo V3."""
+    _fields_ = [
+        ("implicit_match", C.c_uint32),
+        ("reserved_3", C.c_uint32),
+        ("interrupt_poll", C.c_void_p),
+        ("interrupt_context", C.c_void_p),
+        ("checkpoint_interval", C.c_uint32),
+        ("reserved_4", C.c_uint32),
+    ]
+
+
+class ColumnsV3(Columns):
+    _fields_ = [
+        ("probe_order", C.c_void_p),
+        ("probeorder_supplied", C.c_uint32),
+        ("reserved_3", C.c_uint32),
+    ]
+
+
+class MemoryPolicy(C.Structure):
+    """VckssMemoryPolicyV1, según memory_api.rs de fevc 0.6.0."""
+    _fields_ = [
+        ("struct_size", C.c_uint32),
+        ("schema_version", C.c_uint32),
+        ("budget_present", C.c_uint32),
+        ("check_mode", C.c_uint32),
+        ("budget_bytes", C.c_uint64),
+    ]
+
+
 class Stayers(C.Structure):
     _fields_ = [
         ("abi_version", C.c_uint32),
@@ -349,17 +380,22 @@ def kss(w, f, y, year):
     moving = (np.bincount(distinct // (int(f.max()) + 1)) > 1)[w]
     deletion = np.searchsorted(distinct, link[moving]).astype("float64") + 1
     worker, firm, outcome, ones, controls, pointers = sample(w, f, y, year, moving)
-    req = Prepare()
-    call(lib, "default_prepare_request_v3", C.byref(req), C.sizeof(req))
+    # La interfaz de memoria de fevc mide el uso durante la preparación. La
+    # antigua prepare_v3 aplicaba otra previsión a las redes grandes.
+    req = PrepareInterrupt()
+    call(lib, "default_prepare_request_interrupt_v3", C.byref(req), C.sizeof(req))
     req.rows = len(worker)
     req.controls_count = len(controls)
     req.caller_copy_bytes = (6 + len(controls)) * 8 * len(worker)
     req.memory_limit_bytes = (9 if year.max() == 1 else 32) * 1024**3
-    cols = Columns(C.sizeof(Columns), 0, len(worker), worker.ctypes.data, firm.ctypes.data,
-                   deletion.ctypes.data, outcome.ctypes.data, ones.ctypes.data, ones.ctypes.data,
-                   pointers.ctypes.data, len(controls), 0)
+    # Esquema 1, presupuesto explícito y control estricto (memorycheck(error)).
+    policy = MemoryPolicy(C.sizeof(MemoryPolicy), 1, 1, 1, req.memory_limit_bytes)
+    cols = ColumnsV3(C.sizeof(ColumnsV3), 0, len(worker), worker.ctypes.data, firm.ctypes.data,
+                     deletion.ctypes.data, outcome.ctypes.data, ones.ctypes.data, ones.ctypes.data,
+                     pointers.ctypes.data, len(controls), 0)
     handle = C.c_uint64()
-    call(lib, "prepare_v3", C.byref(req), C.byref(cols), C.byref(handle), C.sizeof(handle))
+    call(lib, "prepare_memory_interrupt_v1", C.byref(req), C.byref(cols), C.byref(policy),
+         C.byref(handle), C.sizeof(handle))
     try:
         # Los permanentes contribuyen con observaciones individuales.
         worker, firm, outcome, ones, controls, pointers = sample(w, f, y, year, ~moving)
@@ -381,7 +417,9 @@ def kss(w, f, y, year):
         solve.algorithm = 2  # JLA
         solve.nuisance_mode = 2  # efecto de año fijo
         solve.stayers_mode = 2 if len(worker) else 1
-        solve.solver_route = 3  # CMG
+        # Como en Stata, fevc elige el precondicionador y el tamaño de lote.
+        solve.solver_route = 0
+        solve.allow_automatic_cmg_setup_fallback = 1
         solve.full_cmg_v2 = 1
         solve.batch_mode = solve.leverage_batch_mode = solve.target_batch_mode = 0
         solve.leverage_batch_width = solve.target_batch_width = 0

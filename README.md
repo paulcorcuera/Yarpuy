@@ -4,7 +4,7 @@ Observatorio del Mercado Laboral Peruano. Esta edición reúne el visor, cinco h
 
 ## Reproducir las estadísticas
 
-Empieza por la [guía de replicación](replication/README.md). Incluye un ejemplo de pobreza laboral con la ENAHO 2025, los pasos en Stata y Python y el [estado de cada serie](replication/spec/coverage.csv). La migración está en curso. El visor conserva las cifras de la edición publicada mientras se completa la comparación entre lenguajes.
+Empieza por la [guía de replicación](replication/README.md). Incluye un ejemplo de pobreza laboral con la ENAHO 2025, los pasos en Stata y Python y el [estado de cada serie](replication/spec/coverage.csv). La [reconstrucción de PLAME 2020–2025](replication/PLAME.md#qué-se-verificó-con-datos-reales) reproduce los resultados en ambos lenguajes. El visor conserva la edición anterior mientras se revisan las diferencias en las brechas salariales y la descomposición de varianza.
 
 | Fuente | Repositorio de datos | Versión de referencia |
 |---|---|---|

@@ -1,0 +1,243 @@
+{
+  "baseline": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
+  "comparison": {
+    "benchmark": {
+      "keys": "c470847938516918b04178b4cc85e4f9804aac3a7189908521426d919581b9b7",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 5.165929906070232e-09,
+        "flag": 0.0,
+        "lower": 4.6566128730773926e-09,
+        "n": 0.0,
+        "num": 4.889443516731262e-09,
+        "se": 6.621121428906918e-10,
+        "upper": 5.587935447692871e-09
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0004626203301683654,
+        "flag": 0.0,
+        "lower": 0.00018462742445990443,
+        "n": 0.0,
+        "num": 4.1519104192666885e-05,
+        "se": 0.00046247138251326574,
+        "upper": 0.00011199420660572771
+      },
+      "python": "de074e32ec2915d59d579b97dec612620174e24ed053222579f52f77d2e1002c",
+      "rows": 1010,
+      "stata": "3751c91152a24053e1966758ddd387952d4fd181ee4039b858dada6aa923df84"
+    },
+    "browser": {
+      "keys": "250819e173fc1356b1847044744a7c3282ecef817f0649c3f412843fa96a0669",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 5.494803190231323e-07,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.12014061212539673,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "e7a9b2a645d2731d8cf895d8e88e63572743cc2716f3eb51781536b9d9705553",
+      "rows": 455204,
+      "stata": "8b82ef49f7d652122989a9a008159928b93034399f17b12c08d2a90ad687db19"
+    },
+    "contributions": {
+      "keys": "f8a6c336e7f210b67add77c51f3f19170854fe482b6347964767e75215008224",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.0,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "55412b2d786de479d1c725ebdfb328b5f2d48b6c24b3e9dcd5c1e4898ba3defd",
+      "rows": 1144,
+      "stata": "59eb3b08d1f26a5c8c077000cb00867045dbbd22f39ebacd34ae92cb067060b0"
+    },
+    "exposure": {
+      "keys": "22bb733319e78bf1ccaba228453cdd901c47eec2c8fb0a49bee5ccdeecc25ec5",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.2883917810977437e-10,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.00032883917810977437,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "4416deebe1eaabfa7de00a1d4c320b07440f8cd11fa03a33c223de157c847d3e",
+      "rows": 181223,
+      "stata": "881ef80d4f306f8a7ea3850e256d2eae007068d809d25881bfac1ec8ff6c84e3"
+    },
+    "gender": {
+      "keys": "15fd82c5cec5a208dc6d6d8650a89f9e928fe519c47e4cb6a84f1d8cfc8efe5d",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.1060442412522704e-11,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 3.1060442412522704e-05,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "f99017bb65531092e409ab9b9d2f5485d8bc5a6ecef0c52c141b8b9c1939d98a",
+      "rows": 178,
+      "stata": "475917216bb96c5690bf2d3be352e319b0b8185c93299cb2c6a05b5b816cc162"
+    },
+    "payroll": {
+      "keys": "7f0ed502e9317f7ab2ad04b7354e73f046f042b87475cc7ef61c026f8335142d",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 3.762579581234604e-09,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 0.003762579581234604,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "e5408f6c633237400ab84440f8082f064a61d5c3ff535e38e49555839c32a696",
+      "rows": 44833,
+      "stata": "77b0704027d57cce00c7858fb278af31fc4eab0bf3543ab94c7e429f261af9e5"
+    },
+    "variance": {
+      "keys": "f596e5bca7fe3d76d54d1bf760f50945be1abf2c056668749e94f40371273aaf",
+      "maximum_difference": {
+        "den": 0.0,
+        "estimate": 2.690995343224145e-11,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "maximum_fraction_of_tolerance": {
+        "den": 0.0,
+        "estimate": 2.690995343224145e-05,
+        "flag": 0.0,
+        "lower": 0.0,
+        "n": 0.0,
+        "num": 0.0,
+        "se": 0.0,
+        "upper": 0.0
+      },
+      "python": "c6b89b46d6065581b53daff582b9fedef1f70a740395edc3731856b86142bd08",
+      "rows": 432,
+      "stata": "833c4be68b0a395fbc3195bf76415173ae88e9562ab0530bb7c255914f606b18"
+    }
+  },
+  "differences_from_baseline": {
+    "benchmark.json": 0,
+    "contributions.json": 0,
+    "data.json": 0,
+    "exposure.json": 0,
+    "gender.json": 29,
+    "levels.json": 0,
+    "payrollTrends.json": 0,
+    "transitions.json": 0,
+    "variance.json": 103
+  },
+  "inputs": "plame-inputs.json",
+  "kss": {
+    "engine": "fevc",
+    "maximum_absolute_difference": {
+      "2020-2021": 1.0580425424677742e-13,
+      "2020-2025": 4.883871085326064e-13,
+      "2021-2022": 4.518607710224387e-14,
+      "2022-2023": 4.118927421359331e-14,
+      "2023-2024": 1.9839685450051547e-13,
+      "2024-2025": 3.241851231905457e-14
+    },
+    "reference": "Stata"
+  },
+  "published": false,
+  "scope": "PLAME 2020-2025 and dashboard calculations",
+  "sources": [
+    {
+      "name": "ENAHO-Peru",
+      "periods": "2007-2025",
+      "revision": "9ff31169ebe6712b683c8088af6594bcc487e999",
+      "url": "https://github.com/paulcorcuera/ENAHO-Peru"
+    },
+    {
+      "name": "EPEN-Peru",
+      "periods": "2022-2025+2026T2",
+      "revision": "2b445405991d8631cca86a7083b9288f5a9da40d",
+      "url": "https://github.com/paulcorcuera/EPEN-Peru"
+    },
+    {
+      "name": "PLAME-Peru-public",
+      "periods": "202001-202512",
+      "revision": "904334e55c1dc2a9fe4035cd462357a259291d2e",
+      "url": "https://github.com/paulcorcuera/PLAME-Peru-public"
+    }
+  ],
+  "versions": {
+    "Node.js": "24.24.0",
+    "Python": "3.12.14",
+    "Stata": "17 MP",
+    "X13": "1.1 Build 62",
+    "fereg": "0.5.0",
+    "fevc": "0.6.0",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1"
+  }
+}

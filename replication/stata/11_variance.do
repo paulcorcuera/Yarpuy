@@ -1,8 +1,9 @@
 * Varianza del logaritmo del pago real de febrero. Modelos de trabajador, empresa y año.
 version 17
-args first last
+args first last scope
 local first = max(`first',2020)
 assert `first'<`last'
+assert "`scope'"=="" | ("`scope'"=="pooled" & `first'==2020 & `last'==2025)
 which fevc
 do replication/stata/11_panel.do `first' `last'
 tempfile panel
@@ -52,6 +53,8 @@ capture erase "$out/variance.tmp"
 mata: var_f = fopen("$out/variance.tmp","w")
 mata: fput(var_f,"$header")
 forvalues inicio=`first'/`last' {
+    * Permite repetir solo el panel largo tras ejecutar los cinco pares.
+    if "`scope'"=="pooled" & `inicio'!=`last' continue
     local fin = `inicio'+1
     if `inicio'==`last' {
         if `first'!=2020 | `last'!=2025 continue

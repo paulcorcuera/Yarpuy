@@ -86,10 +86,13 @@ def unfiltered(years):
     return result
 
 
-def results(years):
+def results(years, *, pooled_only=False):
     years = list(years)
     require(len(years) >= 2, "La varianza necesita dos febreros consecutivos")
-    dates = list(zip(years, years[1:]))
+    # Permite repetir solo el panel largo tras ejecutar los cinco pares.
+    if pooled_only:
+        require(years == list(range(2020, 2026)), "El panel completo requiere los seis febreros")
+    dates = [] if pooled_only else list(zip(years, years[1:]))
     if years == list(range(2020, 2026)):
         dates.append((2020, 2025))
     full = panel(years)
