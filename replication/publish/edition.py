@@ -1,0 +1,80 @@
+"""Armar una edición local completa. Ningún paso modifica public/ ni publica en la red."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "replication/checks"))
+sys.path.insert(0, str(ROOT / "replication/python"))
+from common import SOURCES, require
+import release
+import compare
+
+WORK = ROOT / "replication/work"
+CANDIDATE = WORK / "candidate"
+EDITION = WORK / "edition"
+
+
+def run(*command, cwd=ROOT):
+    subprocess.run(command, cwd=cwd, check=True)
+
+
+def git(folder, *args):
+    return subprocess.check_output(["git", "-C", str(folder), *args], text=True).strip()
+
+
+def sources():
+    versions = release.read("sources.csv")
+    for r in versions:
+        repo = SOURCES / r["name"]
+        require(git(repo, "rev-parse", "HEAD") == r["revision"], f"Revisar versión de {repo.name}")
+        require(not git(repo, "status", "--porcelain", "--untracked-files=no"), f"Cambios en {repo.name}")
+    return versions
+
+
+def assemble():
+    proof = EDITION / "releases/comparison.json"
+    require(not EDITION.exists(), "Ya existe work/edition. Conserve o retire la copia anterior antes de continuar.")
+    versions = sources()
+    coverage = release.read("coverage.csv")
+    blocked = [r["asset"] for r in coverage if r["status"] not in ("paired", "geometry")]
+    require(not blocked, "Falta verificar " + ", ".join(blocked))
+    expected = {r["topic"]: r for r in release.read("keys.csv")}
+    results = {}
+    for topic, spec in expected.items():
+        files = [WORK / lang / (topic + ".csv") for lang in ("python", "stata")]
+        results[topic] = compare.compare(topic, *files, spec)
+    # Volver a construir los JSON desde las tablas de Python que acaban de compararse.
+    run(sys.executable, "replication/publish/export_json.py")
+    run("node", "replication/tests/browser.mjs")
+    run(sys.executable, "replication/checks/atlas.py")
+    for topic, result in results.items():
+        for language in ("python", "stata"):
+            require(compare.sha(WORK / language / (topic + ".csv")) == result[language],
+                    f"La tabla {topic} cambió durante la prueba")
+
+    public = EDITION / "public"
+    shutil.copytree(ROOT / "public", public)
+    for row in coverage:
+        asset = row["asset"]
+        if asset in ("browser", "articles") or row["status"] == "geometry":
+            continue
+        shutil.copyfile(CANDIDATE / asset, public / asset)
+    for name in ("test_hechos.mjs", "test.cjs", "serve.ps1", "LICENSE", "README.md", "package.json", "preview.js"):
+        shutil.copyfile(ROOT / name, EDITION / name)
+    run("node", "test_hechos.mjs", cwd=EDITION)
+    run("node", "test.cjs", "--assets-only", cwd=EDITION)
+    run("node", "test.cjs", cwd=EDITION)
+    assets = release.inventory(public)
+    report = dict(revision=git(ROOT, "rev-parse", "HEAD"), files=assets, code=release.implementation(),
+                  sources=versions, comparison=results, passed=True)
+    release.verify(assets, {}, report)
+    proof.parent.mkdir(exist_ok=True)
+    proof.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"Edición para revisión: {EDITION}")
+
+
+if __name__ == "__main__":
+    assemble()

@@ -1,0 +1,73 @@
+"""Pruebas con observaciones inventadas. No requieren microdatos ni bibliotecas externas."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "checks"))
+import compare
+import release
+
+
+class Agreement(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.a, self.b = [Path(tmp.name) / f for f in ("python.csv", "stata.csv")]
+        self.rows = ["2024,00,total,informal,poorRate,40,25,100,25,1,23,27,0",
+                     "2025,00,total,informal,poorRate,45,30,120,25,1,23,27,0"]
+        self.write(self.a, self.rows)
+        self.write(self.b, self.rows[::-1])
+        self.coverage = compare.compare("poverty", self.a, self.b)
+
+    def write(self, path, rows):
+        path.write_text(compare.HEADER + "\n" + "\n".join(rows) + "\n", encoding="utf8")
+
+    def check(self):
+        compare.compare("poverty", self.a, self.b, self.coverage)
+
+    def test_missing_year_in_both(self):
+        for p in (self.a, self.b):
+            self.write(p, self.rows[1:])
+        with self.assertRaisesRegex(ValueError, "claves"):
+            self.check()
+
+    def test_precision(self):
+        self.write(self.b, [self.rows[0].replace(",25,1,", ",25.0000001,1,"), self.rows[1]])
+        self.check()
+
+    def test_denominator_sample_flags_and_missing(self):
+        for column, value in [(5, "41"), (7, "100.05"), (8, "24.9999"), (9, ""), (12, "1"), (8, "nan")]:
+            row = self.rows[0].split(",")
+            row[column] = value
+            self.write(self.b, [",".join(row), self.rows[1]])
+            with self.subTest(column=column), self.assertRaises(ValueError):
+                self.check()
+
+    def test_duplicate(self):
+        self.write(self.b, self.rows * 2)
+        with self.assertRaisesRegex(ValueError, "duplicada"):
+            self.check()
+
+    def test_changed_browser_or_stale_report(self):
+        old = {"chart.js": release.digest("chart.js", b"100*a/b")}
+        new = {"chart.js": release.digest("chart.js", b"100*b/a")}
+        self.assertTrue(release.verify(old, old))
+        for report in (None, {"files": old}):
+            with self.assertRaises(ValueError):
+                release.verify(new, old, report)
+
+    def test_edition_coverage(self):
+        base = json.loads((release.RELEASES / "83316a9.json").read_text("utf8"))["files"]
+        inventory = release.read("coverage.csv")
+        expected = {k for k in base if k.endswith(".json")} | {"payrollContracts.json"}
+        names = [r["asset"] for r in inventory if r["asset"].endswith(".json")]
+        self.assertEqual(len(names), len(expected))
+        self.assertEqual(set(names), expected)
+        self.assertTrue(all(set(r) == set(inventory[0]) and None not in r.values() for r in inventory))
+
+
+if __name__ == "__main__":
+    unittest.main()

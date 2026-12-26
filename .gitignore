@@ -1,2 +1,14 @@
 node_modules/
 public/data.tmp
+/.sources/
+/replication/work/
+/replication/.tools/
+/replication/local.*
+__pycache__/
+.venv/
+*.log
+*.dta
+*.csv
+!replication/spec/*.csv
+!replication/reference/*.csv
+!replication/tests/fixtures/*.csv

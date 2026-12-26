@@ -6,6 +6,8 @@ on:
       - 'public/**'
       - 'test_hechos.mjs'
       - 'test.cjs'
+      - 'releases/**'
+      - 'replication/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,6 +29,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - run: python3 -m unittest discover -s replication/tests -p test_checks.py
+      - run: python3 replication/checks/release.py
       - run: node test_hechos.mjs
       - run: node test.cjs --assets-only
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

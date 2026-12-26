@@ -1,0 +1,50 @@
+grupo,region,dimension,categoria
+nacional,00,total,Nacional
+women,00,sexo,MUJER
+men,00,sexo,HOMBRE
+Amazonas,01,departamento,AMAZONAS
+Áncash,02,departamento,ÁNCASH
+Apurímac,03,departamento,APURÍMAC
+Arequipa,04,departamento,AREQUIPA
+Ayacucho,05,departamento,AYACUCHO
+Cajamarca,06,departamento,CAJAMARCA
+Callao,07,departamento,CALLAO
+Cusco,08,departamento,CUSCO
+Huancavelica,09,departamento,HUANCAVELICA
+Huánuco,10,departamento,HUÁNUCO
+Ica,11,departamento,ICA
+Junín,12,departamento,JUNÍN
+La Libertad,13,departamento,LA LIBERTAD
+Lambayeque,14,departamento,LAMBAYEQUE
+Lima,15,departamento,LIMA
+Loreto,16,departamento,LORETO
+Madre de Dios,17,departamento,MADRE DE DIOS
+Moquegua,18,departamento,MOQUEGUA
+Pasco,19,departamento,PASCO
+Piura,20,departamento,PIURA
+Puno,21,departamento,PUNO
+San Martín,22,departamento,SAN MARTÍN
+Tacna,23,departamento,TACNA
+Tumbes,24,departamento,TUMBES
+Ucayali,25,departamento,UCAYALI
+agri,00,sector_economico,"AGRICULTURA, GANADERÍA, CAZA Y SILVICULTURA"
+mining,00,sector_economico,EXPLOTACIÓN DE MINAS Y CANTERAS
+manufacture,00,sector_economico,INDUSTRIAS MANUFACTURERAS
+construction,00,sector_economico,CONSTRUCCIÓN
+fish,00,sector_economico,PESCA
+commerce,00,sector_economico,"COMERCIO AL POR MAYOR Y AL POR MENOR, REP. VEHÍC. AUTOM."
+hotels,00,sector_economico,HOTELES Y RESTAURANTES
+education,00,sector_economico,ENSEÑANZA
+health,00,sector_economico,SERVICIOS SOCIALES Y DE SALUD
+finance,00,sector_economico,INTERMEDIACIÓN FINANCIERA
+transport,00,sector_economico,"TRANSPORTE, ALMACENAMIENTO Y COMUNICACIONES"
+services,00,sector_economico,"ACTIVIDADES INMOBILIARIAS, EMPRESARIALES Y DE ALQUILER"
+energy,00,sector_economico,"SUMINISTRO DE ELECTRICIDAD, GAS Y AGUA"
+public,00,sector_economico,ADMINISTRACIÓN PÚBLICA Y DEFENSA
+other,00,sector_economico,"OTRAS ACTIV. SERV. COMUNITARIOS, SOCIALES Y PERSONALES"
+international,00,sector_economico,ORGANIZACIONES Y ÓRGANOS EXTRATERRITORIALES
+size1,00,tamano_empresa,DE 1 A 10 TRABAJADORES
+size2,00,tamano_empresa,DE 11 A 50 TRABAJADORES
+size3,00,tamano_empresa,DE 51 A 100 TRABAJADORES
+size4,00,tamano_empresa,DE 101 A 500 TRABAJADORES
+size5,00,tamano_empresa,DE 501 A MÁS TRABAJADORES

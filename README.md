@@ -2,6 +2,18 @@
 
 Observatorio del Mercado Laboral Peruano. Esta edición reúne el visor, cinco hechos estilizados en español e inglés y los datos agregados necesarios para explorar los gráficos. Funciona sin servicios externos.
 
+## Reproducir las estadísticas
+
+Empieza por la [guía de replicación](replication/README.md). Incluye un ejemplo de pobreza laboral con la ENAHO 2025, los pasos en Stata y Python y el [estado de cada serie](replication/spec/coverage.csv). La migración está en curso. El visor conserva las cifras de la edición publicada mientras se completa la comparación entre lenguajes.
+
+| Fuente | Repositorio de datos | Versión de referencia |
+|---|---|---|
+| Encuesta Nacional de Hogares del INEI | [ENAHO-Peru](https://github.com/paulcorcuera/ENAHO-Peru) | [9ff3116](https://github.com/paulcorcuera/ENAHO-Peru/tree/9ff31169ebe6712b683c8088af6594bcc487e999) |
+| Encuesta Permanente de Empleo Nacional del INEI | [EPEN-Peru](https://github.com/paulcorcuera/EPEN-Peru) | [2b44540](https://github.com/paulcorcuera/EPEN-Peru/tree/2b445405991d8631cca86a7083b9288f5a9da40d) |
+| Planilla Electrónica del MTPE | [PLAME-Peru-public](https://github.com/paulcorcuera/PLAME-Peru-public) | [c1deb61](https://github.com/paulcorcuera/PLAME-Peru-public/tree/c1deb617c2e76089eaa5db68595e8e0861407b22) |
+
+Cada repositorio descarga y prepara bases nominales locales. Yarpuy calcula los indicadores, aplica el IPC y compara los ingresos con la RMV. Ambas rutas generan cuadros para consulta. Solo Python prepara los archivos JSON del visor. Para publicar cifras nuevas se exige que ambas rutas coincidan dentro de las [tolerancias documentadas](replication/spec/tolerances.csv).
+
 ## Vista previa en Windows
 
 Con una copia del repositorio, elige cómo ver tus cambios. No necesitas instalar dependencias ni esperar a que funcione el dominio.
@@ -17,11 +29,11 @@ Usa la vista en red solo en una red de confianza. Cualquier equipo de la misma s
 
 ## Editar desde otro PC
 
-1. Inicia sesión con una cuenta que tenga acceso al [repositorio privado](https://github.com/paulcorcuera/Yarpuy). Clónalo con GitHub Desktop o con `git clone https://github.com/paulcorcuera/Yarpuy.git`. Si ya tienes una copia, selecciona tu rama y actualízala con **Pull origin** o `git pull --ff-only`.
+1. Clona el [repositorio](https://github.com/paulcorcuera/Yarpuy) con GitHub Desktop o con `git clone https://github.com/paulcorcuera/Yarpuy.git`. Si ya tienes una copia, selecciona tu rama y actualízala con **Pull origin** o `git pull --ff-only`.
 2. Para trabajar en un borrador, crea una rama, por ejemplo con `git switch -c borrador`. Abre la carpeta en tu editor e inicia la vista previa que prefieras. Para editar desde el navegador también puedes usar [github.dev](https://github.dev/paulcorcuera/Yarpuy) con esa rama.
 3. Para continuar en otro PC, guarda los cambios en un commit y sube la rama a GitHub. En el otro equipo, selecciona y actualiza esa rama antes de editar. Cada visor lee su propia copia. Los cambios hechos en GitHub aparecen al actualizarla.
 
-**Publicación.** Al integrar cambios de `public/` en `main` se activa la publicación de GitHub Pages. Las herramientas de vista previa se guardan en la raíz del repositorio privado y quedan fuera del sitio publicado.
+**Publicación.** Al integrar cambios de `public/` en `main` se activa la publicación de GitHub Pages. Las herramientas de vista previa se guardan en la raíz del repositorio y quedan fuera del sitio publicado.
 
 ## Editar una nota y ver el resultado
 
@@ -69,7 +81,7 @@ Con Node 22.7 o posterior, `node test_hechos.mjs` contrasta cifras, rangos y fil
 
 ## Publicación en GitHub Pages
 
-El repositorio de trabajo se mantiene privado. El sitio en GitHub Pages es público. El flujo de publicación sube únicamente la carpeta `public/`, incluida la totalidad de los datos agregados, los archivos Markdown y el PDF. Mantén fuera de esa carpeta los borradores, los microdatos y las credenciales.
+El código y el sitio en GitHub Pages son públicos. El flujo de publicación sube únicamente la carpeta `public/`, incluida la totalidad de los datos agregados, los archivos Markdown y el PDF. Mantén fuera de esa carpeta los borradores, los microdatos y las credenciales.
 
 Los cambios de `public/` en la rama `main` pasan por `node test_hechos.mjs` y `node test.cjs --assets-only`. Si las pruebas pasan, GitHub publica el sitio. Puedes consultar la dirección activa y el último despliegue en [Actions](https://github.com/paulcorcuera/Yarpuy/actions/workflows/pages.yml). También se puede publicar manualmente desde ese flujo.
 
