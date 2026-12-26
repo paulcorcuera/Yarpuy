@@ -24,8 +24,9 @@ button,select{border:0;background:none}
 #sidebar footer{margin-top:auto;gap:11px;align-items:flex-start;padding:16px 10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 #sidebar footer small{display:block;margin-top:3px;font-size:12px}
 #app{margin-left:var(--side)}
-#main,#header{padding-inline:30px;max-width:1240px;margin:auto}
-#header{height:62px;gap:16px;background:white;font-size:13px}
+#main,.siteHeader{padding-inline:30px;max-width:1240px;margin:auto}
+.siteHeader{display:flex;align-items:center;gap:16px;background:white;font-size:13px}
+#header{flex:1;gap:inherit}
 .crumb{gap:11px;color:var(--muted)}
 .crumb b{color:#899aaf;font-weight:400}
 .crumb strong{color:var(--ink);font-weight:600}
@@ -110,7 +111,7 @@ button,select{border:0;background:none}
  #sidebar{padding-inline:9px}
  .brand{font-size:17px}
  #sidebar nav button{font-size:13px;gap:9px}
- #main,#header{padding-inline:22px}
+ #main,.siteHeader{padding-inline:22px}
  #controls{gap:12px}
  #panel{padding-inline:20px}
  #controls .group select{min-width:125px;max-width:210px}
@@ -124,7 +125,7 @@ button,select{border:0;background:none}
  .brand,.crumb{display:none}
  #sidebar nav{margin:0}
  #sidebar h3{margin-top:18px}
- #header{height:58px;padding-inline:14px;justify-content:flex-start;gap:10px;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+ .siteHeader{padding-inline:14px;position:sticky;top:0;z-index:3}
  #header [data-action=menu]{display:flex;padding:9px}
  .compactBrand{display:flex;gap:7px;padding:0;font-size:17px}
  .compactBrand .logo{width:30px;height:30px}
@@ -132,7 +133,7 @@ button,select{border:0;background:none}
 }
 @media(max-width:735px){
  #main{padding:21px 16px}
- #header{padding-inline:8px;gap:5px;font-size:12px}
+ .siteHeader{padding-inline:8px;gap:5px;font-size:12px}
  .privateMode{display:none}
  .language{margin-left:auto;gap:1px}
  .compactBrand{font-size:15px}
@@ -171,7 +172,7 @@ button,select{border:0;background:none}
 }
 @media print{
  body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- #sidebar,#header,#csv,#method,.view{display:none!important}
+ #sidebar,.siteHeader,#csv,#method,.view{display:none!important}
  #app,#main{margin:0;max-width:none;padding:0}
  #atlas,#series{container-type:normal}
  #controls{margin:10px 0}

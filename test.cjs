@@ -13,7 +13,7 @@ const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLi
   'gender.js','gender.css','gender.json',
   'profiles.js','profiles.css','ageProfiles.json','workHours.json',
   'contributions.js','contributions.css','contributions.json','surveyContributions.js','surveyContributions.json',
-  'LICENSE.txt','fonts/OFL.txt','index.html','labels.js','marca.svg','perfiles-departamentales.pdf','style.css','territories.js',
+  'LICENSE.txt','fonts/OFL.txt','github.svg','index.html','labels.js','marca.svg','perfiles-departamentales.pdf','style.css','territories.js',
   'panels.js','panels.css','trends.json','earnings.json','boundaries.json','exposure.json','exposure.js','exposure.css','history.json',
   'employmentDetails.js','employmentDetails.css','poverty.js','poverty.css','underemployment.json','poverty.json','transitions.json'].sort();
 const payrollSourceUrl='https://www.datosabiertos.gob.pe/dataset/puestos-de-trabajo-registrados-en-el-sector-formal-asalariado-privado-periodo-primer-0';
@@ -21,6 +21,7 @@ const packaged=fs.readdirSync(publicDir,{recursive:true,withFileTypes:true})
   .filter(f=>!f.isDirectory()).map(f=>{ assert(f.isFile(), 'Expected a regular file: '+f.name); return path.relative(publicDir,path.join(f.parentPath,f.name)).replaceAll('\\','/'); });
 assert.deepEqual(packaged.sort(),assets);
 const ccBy='https://creativecommons.org/licenses/by/4.0/';
+const repository='https://github.com/paulcorcuera/Yarpuy';
 const mitText=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 assert.equal(mitText(path.join(publicDir,'LICENSE.txt')),mitText(path.join(__dirname,'LICENSE')));
 assert.match(mitText(path.join(publicDir,'LICENSE.txt')),/^MIT License\n\nCopyright \(c\) 2026 Paul J\. Corcuera\n/);
@@ -34,6 +35,10 @@ for (const asset of assets) {
   if(!/\.(js|css|html|svg|json|md)$/.test(asset))continue;
   let content=fs.readFileSync(path.join(publicDir,asset),'utf8');
   if(asset.endsWith('.svg'))content=content.replace('xmlns="http://www.w3.org/2000/svg"','');
+  if(asset==='index.html'){
+    assert(content.includes('href="'+repository+'"'));
+    content=content.replace('href="'+repository+'"','');
+  }
   if(asset==='methods.js')content=content.replace(payrollSourceUrl,'');
   if(asset==='market.js')content=content.replace(ccBy,'').replace('https://repositorio.minedu.gob.pe/handle/20.500.12799/11159','').replace('https://bdpi.cultura.gob.pe/pueblos/quechuas','');
   assert(!/Dropbox|Users[\\/]|\.dta|Comisi[oó]n|UUID_|codperso|conglome,|https?:\/\/|api[_-]?key|password/i.test(content),asset);
@@ -557,6 +562,11 @@ async function test(){
     assert.deepEqual(await p.locator('.statChange span').allTextContents(),['vs. 2024','vs. 2024','vs. dic. 2024']);
     assert.equal(await p.locator('.miniPeru a').count(),24);
     assert.equal(await p.locator('#sidebar details').count(),4);
+    const github=p.locator('.siteHeader .githubLink');
+    assert.equal(await github.getAttribute('href'),repository);
+    assert.equal(await github.getAttribute('target'),'_blank');
+    assert.match(await github.getAttribute('rel'),/\bnoopener\b/);
+    assert(await github.locator('img').evaluate(img=>img.naturalWidth>0));
     const menuPages=await p.locator('#sidebar [data-action="nav"]').evaluateAll(items=>items.map(item=>item.dataset.id));
     assert.equal(new Set(menuPages).size,menuPages.length);
     assert.equal(menuPages.length,30);
@@ -1396,6 +1406,9 @@ async function test(){
       await p.setViewportSize({width,height:820});
       for(const lang of [0,1]){
         await click('lang',lang);
+        assert(await p.getByRole('link',{name:lang?'Yarpuy repository on GitHub':'Repositorio de Yarpuy en GitHub'}).isVisible());
+        const box=await github.boundingBox();
+        assert(box.width>=44 && box.height>=44 && box.x+box.width<=width);
         for(const id of ['mapa','perfil',...Object.keys(data),...panels]){
           if(width<976)await p.click('[data-action="menu"]');
           await click('nav',id);

@@ -88,6 +88,7 @@ $types = @{
     '/mobility.css' = 'text/css'
     '/mobility.json' = 'application/json'
     '/favicon.svg' = 'image/svg+xml'
+    '/github.svg' = 'image/svg+xml'
     '/yarpuy.css' = 'text/css'
     '/gender.js' = 'text/javascript'
     '/gender.css' = 'text/css'

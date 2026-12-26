@@ -25,7 +25,12 @@
 #sidebar footer{padding:10px 8px 0;display:block}
 #sidebar footer button{padding:5px 0;font-size:13px;color:var(--teal);font-weight:600}
 #sidebar footer small{font-size:11px}
-#header{border-bottom:1px solid var(--line);height:56px}
+.siteHeader{border-bottom:1px solid var(--line);height:56px}
+.githubLink{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:4px}
+.githubLink:is(:hover,:focus-visible){background:var(--tint)}
+.githubLink img{width:21px;height:21px}
+.githubLink span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:none}
 #header .language button{min-width:40px;min-height:44px}
 #main{padding-top:23px}
 .privateMode{background:none;padding:0;color:var(--muted);font-weight:500}
@@ -74,7 +79,7 @@
  .brand small{font-size:10px}
 }
 @media(max-width:975px){
- #header{height:70px;gap:8px}
+ .siteHeader{height:70px;gap:8px}
  #sidebar{top:70px;padding-top:3px;width:min(285px,93vw)}
  #sidebar nav button,#sidebar footer button{min-height:44px}
  #header [data-action=menu]{min-width:42px;min-height:44px}
@@ -105,15 +110,17 @@
  #main .findings p{font-size:13px}
 }
 @media(max-width:465px){
- #header{gap:3px;padding-inline:5px}
+ .siteHeader{gap:3px;padding-inline:5px}
  .compactBrand{font-size:18px;gap:5px}
  .compactBrand small{font-size:10px;max-width:175px}
  .compactBrand .logo{width:36px;height:36px}
  #header [data-action=menu]{padding:7px}
  #header .language button{padding-inline:6px}
 }
+@media(max-width:405px){
+ .compactBrand small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media(max-width:360px){
- .compactBrand small{font-size:9.5px}
  .compactBrand .logo{width:32px;height:32px}
  #header .language button{min-width:34px}
 }
@@ -258,7 +265,6 @@
 }
 @media(max-width:375px){
  #header .compactBrand{padding-inline:0;font-size:16px}
- #header .compactBrand small{font-size:9px}
  #header #share{min-width:32px}
 }
 @media print{
