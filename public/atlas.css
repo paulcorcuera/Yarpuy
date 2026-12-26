@@ -1,0 +1,323 @@
+/* El ancho disponible depende del menú lateral y del tamaño de la ventana. */
+.territorial {
+  color: var(--ink);
+  line-height: 1.45;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.territorial [hidden] { display: none !important }
+.territorial :is(p, h1, h2) { margin: 0 }
+.territorial h2 { font-size: 17px; line-height: 1.3; font-weight: 600 }
+.territorial .pageTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.territorial .pageTitle h1 {
+  font: 600 clamp(24px, 3cqi, 34px)/1.22 Montserrat, sans-serif;
+  letter-spacing: -.7px;
+}
+.territorial #context { color: var(--teal); font-size: 15px; font-weight: 600 }
+.territorial footer {
+  display: block;
+  margin-top: 20px;
+  padding: 13px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  border-top: 1px solid var(--line);
+}
+.territorial footer :is(b, strong) { color: var(--ink) }
+.territorial details { border: 0; font-size: 14px; margin-top: 12px }
+.territorial summary {
+  display: list-item;
+  list-style: disclosure-closed inside;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--teal);
+  padding: 7px 0;
+}
+.territorial details[open] summary { list-style-type: disclosure-open }
+.territorial summary::-webkit-details-marker { display: inline-block }
+.territorial summary:hover { background: none; text-decoration: underline }
+.territorial .tools {
+  margin: 17px 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+.territorial .tools label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.territorial #territoryLabel, .territorial #compareLabel { width: 195px }
+.territorial #metricLabel { width: 345px }
+.territorial #areaLabel { width: 150px }
+.territorial .tools select {
+  appearance: auto;
+  width: 100%;
+  height: 42px;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+}
+.territorial #atlasTools { display: flex; margin-left: auto; gap: 8px; flex-wrap: wrap }
+.territorial .tools select, .territorial .tools button, .territorial .profileLink {
+  border: 1px solid #bdcddc;
+  background: white;
+  border-radius: 5px;
+}
+.territorial .tools button, .territorial .profileLink {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.territorial .tools select:hover, .territorial .tools button:hover, .territorial .profileLink:hover {
+  background: #eff8f6;
+  border-color: var(--teal);
+}
+.territorial .tools [data-tool=csv] { background: var(--ink); color: white; border-color: var(--ink) }
+.territorial .tools [data-tool=csv]:hover { background: #1b4c70; border-color: #1b4c70 }
+.territorial .panel { border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0 }
+.territorial .lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.territorial .lead :is(p, h2, b, strong) { color: inherit }
+.territorial .lead h2 { font-size: 19px }
+.territorial .lead .small { padding-top: 12px; border-top: 1px solid #ffffff44; font-size: 14px }
+.territorial .lead summary { color: #bff1e8; font-weight: 500 }
+.territorial .big { font-size: clamp(30px, 4cqi, 46px); line-height: 1.15; letter-spacing: -1px; font-weight: 600; margin: 10px 0 }
+.territorial .atlasScroll .onPaper { display: none }
+
+/* Mapa, escala y selección. */
+.territorial .atlasGrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px }
+.territorial .carto { display: flex; flex-direction: column }
+.territorial .carto h2 { font-size: 15px; font-weight: 500 }
+.territorial .mapbox { position: relative; margin: auto 0 }
+.territorial .mapbox svg { display: block; width: 100%; height: auto; margin: auto }
+.territorial .district, .territorial .guide { cursor: pointer; stroke: none; stroke-dasharray: none }
+.territorial .district path { stroke: white; stroke-width: 1.4; stroke-linejoin: round }
+.territorial .district[aria-pressed=true] path { stroke: #cc6205; stroke-width: 3.3 }
+.territorial .district.hovered path, .territorial .district:focus-visible path { stroke: #ed8d24; stroke-width: 3.6 }
+.territorial .district:focus-visible { outline: none }
+.territorial .guide path { fill: none; stroke: #465d76; stroke-width: .85; opacity: .8; pointer-events: none }
+.territorial .guide circle { fill: var(--ink); stroke: white; stroke-width: 1 }
+.territorial .guide text { fill: var(--ink); font: 500 14px Montserrat, sans-serif }
+.territorial .guide:hover text, .territorial .guide.selected text { font-weight: 600; fill: #a44604 }
+.territorial .guide.selected path { stroke: #c65c05; stroke-width: 1.6 }
+.territorial .guide.selected circle { fill: #d1680d }
+.territorial #mapTip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ink);
+  color: white;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #16294228;
+}
+.territorial .scaleTitle { margin: 6px 0; font-size: 13px; font-weight: 600; color: var(--muted) }
+.territorial .scale { display: flex; gap: 2px }
+.territorial .scale div { flex: 1; text-align: center; font-size: 12px; min-width: 0 }
+.territorial .scale span { width: 100%; height: 12px; display: block; margin-bottom: 4px }
+.territorial #preview { display: flex; gap: 16px; flex-direction: column; min-width: 0 }
+.territorial #preview .lead { gap: 14px; flex: 1 }
+.territorial #preview .lead h2 { font-size: clamp(21px, 2.5cqi, 26px) }
+.territorial .previewGap { border-top: 1px solid #ffffff44; padding-top: 12px; font-size: 14px }
+.territorial .previewGap div { display: flex; justify-content: space-between; gap: 5px 10px; flex-wrap: wrap }
+.territorial .previewGap div + div { margin-top: 5px }
+.territorial .previewGap b { color: #a4e5d9; white-space: nowrap }
+.territorial .focusRates button {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  min-height: 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.territorial .focusRates button:hover { background: #eff8f6 }
+.territorial .focusRates button[aria-pressed=true] { color: var(--teal); font-weight: 600 }
+.territorial .focusRates button b { white-space: nowrap }
+.territorial .bookLink { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 14px }
+
+/* Ficha departamental y barras comparables. */
+.territorial .profileTop { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 16px }
+.territorial.profile .big { font-size: clamp(37px, 4.8cqi, 48px) }
+.territorial .rows { display: grid; gap: 12px; margin-top: 22px }
+.territorial .barline { display: flex; align-items: center; gap: 12px; line-height: 1.25; font-size: 14px }
+.territorial .bl { width: 42%; overflow-wrap: anywhere }
+.territorial .track { min-width: 0; flex: 1; height: 11px; border-radius: 3px; overflow: hidden; background: #eaf0f5 }
+.territorial .val { height: 100%; background: #8398b5; border-radius: 3px }
+.territorial .num { min-width: 68px; text-align: right; font-weight: 600; white-space: nowrap }
+.territorial .barline.active { color: var(--teal); font-weight: 600 }
+.territorial .active .val { background: var(--teal) }
+.territorial .statistics { padding: 0; border: none; margin-top: 24px }
+.territorial .statistics h2 { font-size: 18px }
+.territorial .precision { margin: 8px 0; color: var(--muted); font-size: 14px }
+.territorial .atlasScroll { margin: 12px 0; width: 100%; max-width: 100%; overflow: auto; color: var(--ink) }
+.territorial .atlasScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.territorial .atlasScroll :is(th, td) {
+  text-align: right;
+  vertical-align: middle;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.territorial .atlasScroll th:first-child { text-align: left; white-space: normal }
+.territorial .atlasScroll th { font-weight: 600 }
+.territorial .atlasScroll td { white-space: nowrap }
+.territorial .atlasScroll thead th { background: white; border-bottom: 1px solid var(--ink) }
+.territorial .atlasScroll tbody tr:last-child > * { border-bottom: 0 }
+.territorial .atlasScroll th button { color: var(--blue); padding: 0; background: none; text-align: inherit; min-height: 30px }
+.territorial .atlasScroll th:not(:first-child) button { margin-left: auto }
+.territorial .atlasScroll th button:hover { text-decoration: underline }
+.territorial .atlasScroll small { display: block; font-weight: 400; color: var(--muted); font-size: 13px }
+.territorial .atlasScroll .highlight { background: #eaf7f5 }
+.territorial.profile .statistics th:first-child { width: 43% }
+.territorial.profile .statistics :is(td, th):not(:first-child) { width: 19% }
+.territorial.profile .statistics th[scope=row] { font-weight: 400 }
+
+@media screen {
+  .territorial { container: atlasarea / inline-size }
+  @container atlasarea (max-width: 960px) {
+    .territorial .panel:not(.statistics) { padding: 16px }
+    .territorial .atlasGrid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px }
+    .territorial .tools { gap: 10px }
+    .territorial .tools button { padding: 8px 10px; font-size: 13px }
+    .territorial #territoryLabel, .territorial #compareLabel { width: 176px }
+    .territorial #areaLabel { width: 132px }
+    .territorial #metricLabel { width: 320px }
+    .territorial .scale div { font-size: 11px }
+    .territorial .guide text { font-size: 15px }
+    .territorial .mapbox { margin: auto -8px }
+    .territorial .big { font-size: 32px }
+    .territorial .bl { width: 45% }
+    .territorial .barline { font-size: 13px; gap: 7px }
+    .territorial #preview { gap: 12px }
+  }
+  @container atlasarea (max-width: 844px) {
+    .territorial .atlasGrid { grid-template-columns: minmax(0, 1fr) }
+    .territorial #preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .territorial.profile .tools label { flex: 1 1 0 }
+    .territorial.profile #areaLabel { flex-grow: .75 }
+    .territorial.profile #atlasTools { width: 100% }
+    .territorial .mapbox { width: 100%; max-width: 660px; margin: 6px auto }
+    .territorial .guide text { font-size: 14px }
+    .territorial .barline { font-size: 13px }
+    .territorial .atlasScroll :is(th, td) { padding: 9px 7px }
+  }
+  @container atlasarea (max-width: 748px) {
+    .territorial:not(.profile) #atlasTools { width: 100% }
+    .territorial:not(.profile) #territoryLabel { flex: 1 1 0 }
+    .territorial:not(.profile) #metricLabel { flex: 1.65 1 0 }
+    .territorial .profileTop { grid-template-columns: minmax(0, 1fr) }
+    .territorial .lead { gap: 12px }
+    .territorial .rows { margin-top: 14px }
+    .territorial .barline { font-size: 14px }
+    .territorial .atlasScroll tr th:first-child { position: sticky; left: 0; background: white; min-width: 128px }
+    .territorial .atlasScroll tr.highlight th { background: #eaf7f5 }
+    .territorial .atlasScroll :is(th, td) { font-size: 13px }
+  }
+  @container atlasarea (max-width: 570px) {
+    .territorial .pageTitle h1 { font-size: 23px }
+    .territorial #context { font-size: 14px }
+    .territorial .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+    .territorial .tools :is(#territoryLabel, #areaLabel, #compareLabel, #metricLabel) { width: 100%; grid-column: 1 / -1 }
+    .territorial.profile .tools #territoryLabel { grid-column: 1; grid-row: 1 }
+    .territorial.profile .tools #compareLabel { grid-column: 2; grid-row: 1 }
+    .territorial #atlasTools { grid-column: 1 / -1; gap: 6px }
+    .territorial .tools button { font-size: 13px; padding: 8px; flex: 1 0 auto }
+    .territorial .tools select { font-size: 13px; padding: 0 4px }
+    .territorial #preview { grid-template-columns: minmax(0, 1fr) }
+    .territorial .mapbox { width: auto; margin: 10px -12px }
+    .territorial .guide text { font-size: 16px }
+    .territorial .carto h2 { font-size: 14px }
+    .territorial .scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 2px }
+    .territorial .scale span { height: 9px }
+    .territorial .barline { font-size: 13px }
+    .territorial .num { min-width: 58px }
+    .territorial .statistics h2, .territorial .lead h2 { font-size: 17px }
+
+    /* Un rótulo de fila y tres cifras alineadas bajo sus encabezados. */
+    .territorial.profile .statistics .atlasScroll { overflow: visible }
+    .territorial.profile .statistics .atlasScroll :is(th, td) { padding: 5px 3px; width: auto; min-width: 0 }
+    .territorial.profile .statistics :is(table, thead, tbody) { display: block }
+    .territorial.profile .statistics tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    .territorial.profile .statistics .atlasScroll thead th:first-child { position: absolute; clip-path: inset(100%) }
+    .territorial.profile .statistics .atlasScroll tbody th {
+      grid-column: 1 / -1;
+      border-bottom: 0;
+      padding: 8px 3px 0;
+      font-weight: 600;
+      position: static;
+    }
+    .territorial.profile .statistics .atlasScroll td { white-space: normal; border: 0; padding-bottom: 8px }
+    .territorial.profile .statistics .atlasScroll thead th { align-content: end; font-size: 12px }
+    .territorial.profile .statistics .atlasScroll thead { position: sticky; top: 0; background: white; z-index: 1 }
+  }
+}
+
+@page atlas-sheet { size: A4 portrait; margin: 11mm }
+@media print {
+  .territorial { page: atlas-sheet; width: 100%; print-color-adjust: exact; font-size: 10pt }
+  .territorial :is(.tools, .profileLink, .profileActions, details, #mapTip) { display: none !important }
+  .territorial .atlasScroll .onPaper { display: block }
+  .territorial .pageTitle { margin: 0 0 12px; padding-bottom: 6px }
+  .territorial .pageTitle h1 { font-size: 21pt }
+  .territorial #context, .territorial h2, .territorial .lead h2 { font-size: 11pt }
+  .territorial .panel:not(.statistics) { padding: 10px }
+  .territorial .profileTop { grid-template-columns: 1fr 1.35fr }
+  .territorial.profile .big { font-size: 27pt }
+  .territorial .rows { gap: 6px; margin-top: 12px }
+  .territorial .barline { font-size: 9pt; gap: 7px }
+  .territorial .lead { gap: 6px }
+  .territorial .lead .small { padding-top: 6px; font-size: 9pt }
+  .territorial .statistics { margin: 13px 0 0 }
+  .territorial .statistics h2 { font-size: 11pt }
+  .territorial .precision { font-size: 8pt }
+  .territorial .atlasScroll { margin: 6px 0; overflow: visible }
+  .territorial .atlasScroll :is(th, td) { font-size: 9pt; padding: 3px 4px; line-height: 1.2 }
+  .territorial .atlasScroll small { font-size: 7.4pt; line-height: 1.3 }
+  .territorial .atlasScroll thead { position: static }
+  .territorial .atlasScroll thead th { font-size: 8pt }
+  .territorial .atlasScroll th button { min-height: 0 }
+  .territorial footer { margin-top: 12px; padding: 6px 0; font-size: 8.5pt }
+  .territorial .atlasGrid { display: block }
+  .territorial #preview { display: none }
+  .territorial .mapbox { width: 100%; margin: 12px auto }
+  .territorial :is(tr, .panel) { break-inside: avoid }
+}

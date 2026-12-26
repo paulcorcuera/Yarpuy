@@ -1,0 +1,81 @@
+.study .contributionTools button { margin-left:auto }
+.study .contributionTools #contributionYear { min-width:88px }
+.study .contributionTools #contributionSource { width:min(100%,320px) }
+.study .contributionIntro { max-width:92ch; margin:0 0 20px; line-height:1.55 }
+.study .contributionTable p { margin-top:6px; color:var(--muted); font-size:13px }
+.study .contributionTable table { table-layout:fixed }
+.study .contributionTable .atlasScroll { margin-bottom:8px }
+.study .contributionTable thead th { vertical-align:bottom }
+.study .contributionTable th:first-child { width:15% }
+.study .contributionTable th:nth-child(2) { width:17% }
+.study .contributionTable th:nth-child(3) { width:15% }
+.study .contributionTable .atlasScroll tbody tr:first-child > * {
+  background:var(--tint);
+  font-weight:600;
+  border-bottom:1px solid #b0cacc;
+}
+.study .contributionTable tbody tr:first-child span { font-size:17px }
+.study .contributionTable tbody tr:not(:first-child) th { font-weight:500 }
+.study .contributionTable tbody tr:hover > * { background:var(--surface) }
+.contributionMeter {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 76px;
+  gap:8px;
+  align-items:center;
+  font-weight:600;
+}
+.contributionMeter.health { color:var(--self) }
+.contributionMeter.pension { color:var(--formal) }
+.contributionMeter svg { width:100%; height:8px; grid-column:1; grid-row:1 }
+.study .contributionReading {
+  padding:10px 14px;
+  border-left:3px solid var(--self);
+  background:var(--surface);
+  font-size:14px;
+  line-height:1.55;
+  margin-top:16px;
+}
+@container (max-width:840px) {
+  .contributionMeter { grid-template-columns:1fr; gap:3px }
+  .contributionMeter svg { grid-row:2; height:5px }
+  .study .contributionTable .atlasScroll tr :is(th,td) { min-width:0; position:static; padding:8px 5px; font-size:13px }
+  .study .contributionTable th:first-child { width:16% }
+  .study .contributionTable th:nth-child(2) { width:19% }
+  .study .contributionTable tbody tr:first-child span { font-size:15px }
+}
+@container (max-width:580px) {
+  .study .contributionTools label:has(#contributionSource) { grid-column:1/-1 }
+  .study .contributionTools #contributionSource, .study .contributionTools button { width:100%; margin:0 }
+  .study .contributionTools label:has(#contributionFloor) { grid-column:1/-1 }
+  .study .contributionTools:not(:has(#contributionMonth)) button { grid-column:2; grid-row:2 }
+  .study .contributionTools:has(#contributionMonth) button { grid-column:1/-1 }
+  .study .contributionTools button { padding-inline:6px }
+  .study .contributionIntro { font-size:14px }
+  .study .contributionTable tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:6px; gap:3px 12px; border-bottom:1px solid var(--line) }
+  .study .contributionTable thead { position:absolute; clip-path:inset(100%); max-width:1px; max-height:1px; overflow:hidden }
+  .study .contributionTable :is(table,tbody) { display:block }
+  .study .contributionTable .atlasScroll tbody tr > :is(th,td) {
+    border:0;
+    width:auto;
+    padding:2px 0;
+    background:transparent;
+    text-align:left;
+    white-space:normal;
+  }
+  .study .contributionTable .atlasScroll tbody tr:first-child { background:var(--tint) }
+  .study .contributionTable .atlasScroll tbody tr:first-child > * { background:transparent; border:0 }
+  .study .contributionTable .atlasScroll tbody tr th[scope=row] { grid-column:1/-1; font-weight:600; font-size:15px }
+  .study .contributionTable th[scope=row]::after { content:' RMV' }
+  .study .contributionTable tbody tr:first-child th[scope=row]::after { content:'' }
+  .study .contributionTable td::before { content:attr(data-label); display:block; color:var(--muted); font-size:12px; line-height:1.35; font-weight:500 }
+  .study .contributionTable td:nth-last-child(-n+2) { display:flex; flex-direction:column; justify-content:space-between }
+  .study .contributionTable :is(.contributionMeter span,tbody tr:first-child span) { font-size:16px }
+  .study .contributionTable tr:hover { background:var(--surface) }
+}
+@media print {
+  .study .contributionTools { display:none!important }
+  .study .contributionTable tr { break-inside:avoid }
+  .study .contributionTable .contributionMeter { grid-template-columns:1fr }
+  .study .contributionTable .contributionMeter svg { grid-row:2 }
+  .study .contributionTable tbody tr:first-child span { font-size:11pt }
+}

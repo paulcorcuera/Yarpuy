@@ -1,0 +1,31 @@
+.study .groupGuide,.study .cdfGuide{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.study .cdfGuide{margin-top:10px}
+.groupProfiles .studyLine.c3{color:var(--unpaid)}
+.groupProfiles .studyLine.c4{color:#a54052}
+.groupProfiles .studyLine.c5{color:#556679}
+.groupProfiles .studyLine.c6{color:#856106}
+.groupProfiles .studyHint{line-height:1.55}
+.groupProfiles .studyTip{font-variant-numeric:tabular-nums}
+.groupProfiles .studyTip small{display:block;font-size:11px;color:#dbe4ef;margin:2px 0 5px}
+.groupProfiles .atlasScroll small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.ageProfiles .lineLegend{gap:6px 10px;margin:12px 0 16px}
+.ageProfiles .lineLegend button{font-size:13px;text-align:left;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font-weight:600}
+.ageProfiles .lineLegend [aria-pressed=true]{background:var(--surface);border-color:currentColor}
+#main .ageProfiles .lineLegend button:disabled{opacity:1}
+#main .ageProfiles .lineLegend [aria-pressed=false]{color:var(--muted);font-weight:400}
+.ageProfiles .lineLegend [aria-pressed=false] span:before{background:transparent;border:1px solid var(--line);height:8px}
+.ageProfiles .lineLegend .restoreGroups{color:var(--teal);border:none}
+.ageProfiles .lineLegend button:enabled:hover{background:var(--tint)}
+.ageProfiles .studyChart{height:clamp(290px,33cqi,415px)}
+@container(max-width:630px){
+  .study .tools label:has(#profileCut,#profileBands,#profileJobs,#study-age){grid-column:1/-1}
+  .ageProfiles .lineLegend{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .ageProfiles .lineLegend button{padding:6px;font-size:12px;min-height:40px}
+  .ageProfiles .studyLine span{gap:5px}
+  .ageProfiles .studyLine span:before{width:12px}
+  .groupProfiles .studyTip{font-size:11px;padding:9px}
+  .groupProfiles .studyTip div{gap:5px}
+}
+@media print{
+  .groupGuide,.ageProfiles .lineLegend :is([aria-pressed=false],.restoreGroups){display:none}
+}

@@ -1,0 +1,95 @@
+/* Keep the complete menu accessible on laptops. */
+@media(min-width:976px) and (max-height:980px){
+  #sidebar{padding-block:14px}
+  #sidebar nav{margin:4px 0 10px}
+  #sidebar h3{margin-block:13px 4px}
+  #sidebar nav button{min-height:35px;padding-block:6px}
+  #sidebar footer{padding-top:11px}
+}
+.study .detailTools{gap:12px}
+.study .detailTools label{min-width:0}
+.study .detailTools label:has(#transitionFocus){flex:1 1 186px}
+.study .detailTools #transitionRegion{min-width:0;max-width:165px}
+.study .contractPlot .studyLine.c3{color:#704d91}
+.study .contractPlot .studyLine.c4{color:#a54052}
+.study .contractPlot .studyLine.c5{color:#586a82}
+.study .allDestinations .lineLegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px;margin-bottom:18px}
+.study .allDestinations .studyLine{font-size:13px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.study .allDestinations .studyLine b{font-size:16px;white-space:nowrap}
+.study .allDestinations .studyLine span::before{width:16px}
+.study .contractPlot .studyTip{font-size:12px}
+.study .contractPlot .studyTip div{margin-top:7px}
+.study .contractMatrix .tools{align-items:center;margin-bottom:8px}
+.study .contractMatrix label{display:flex;align-items:center;gap:8px}
+.study .contractMatrix .atlasScroll tbody tr:last-child,
+.study .underMatrix .atlasScroll tbody tr:first-child{background:#f1f6fa;font-weight:600}
+.study :is(.contractMatrix,.underMatrix) .atlasScroll tbody th{font-weight:500}
+.study :is(.contractMatrix,.underMatrix) .atlasScroll b{font-weight:600;color:var(--ink)}
+.study .underGrid{margin:12px 0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.study .underStat{border-radius:7px;padding:16px 19px;background:#f1f6fa;display:grid;gap:4px}
+.study .underStat.c0{background:var(--ink);color:white}
+.study .underStat.c1{color:#a54d21}
+.study .underStat.c2{color:var(--teal)}
+.study .underStat h3{font-weight:600;margin:0;font-size:15px}
+.study .underStat strong{font-weight:600;font-size:clamp(24px,3.1cqi,35px)}
+.study .underStat span{font-size:14px}
+.study .underStat:not(.c0) span{color:var(--muted)}
+.study .underHistory{align-items:center;margin:22px 0 12px}
+.study .underMatrix .atlasScroll :is(th,td){padding:8px 10px}
+.study .underMatrix tr:nth-child(3) th,.study .underMatrix tr:nth-child(4) th{padding-left:28px;color:var(--muted)}
+@container(max-width:960px){
+  .study .allDestinations .lineLegend{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:720px){
+  .study .allDestinations .lineLegend{grid-template-columns:1fr;gap:6px}
+  .study .underGrid{gap:7px}
+  .study .underStat{padding:12px}
+  .study .underStat strong{font-size:21px}
+  .study .underStat :is(h3,span){font-size:13px}
+  .study .contractPlot .studyTip{top:0}
+}
+@container(max-width:580px){
+  .study .detailTools label:has(#transitionFocus){grid-column:1/-1;grid-row:3}
+  .study .detailTools #transitionRegion{max-width:none}
+  .study .contractMatrix .tools,.study .underHistory{display:flex;justify-content:space-between}
+  .study .contractMatrix label{width:auto}
+  .study .contractMatrix label select{width:auto}
+  .study .contractMatrix .atlasScroll :is(th,td){font-size:12px;padding:7px 3px;min-width:0}
+  .study .contractMatrix .atlasScroll tr th:first-child{min-width:80px}
+  .study .contractMatrix .atlasScroll small{font-size:11px}
+  .study .underGrid{grid-template-columns:1fr}
+  .study .underStat{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}
+  .study .underStat h3{grid-row:1 / span 2}
+  .study .underStat :is(strong,span){text-align:right}
+  .study .underMatrix .atlasScroll :is(table,thead,tbody){display:block}
+  .study .underMatrix .atlasScroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .study .underMatrix .atlasScroll tr :is(th,td){font-size:12px;min-width:0;padding:5px 2px;position:static;text-align:center;white-space:normal;border:0}
+  .study .underMatrix .atlasScroll thead th{align-content:end}
+  .study .underMatrix .atlasScroll thead th:first-child{position:absolute;clip-path:inset(100%);width:1px}
+  .study .underMatrix .atlasScroll tbody th{grid-column:1/-1;text-align:left;background:inherit;padding:7px 4px 1px}
+  .study .underMatrix .atlasScroll small{font-size:11px}
+  .study .contractPlot .studyTip{font-size:11px;padding:8px 10px}
+  .study .contractPlot .studyTip div{gap:4px;margin-top:4px}
+}
+@media print{
+  .study .detailTools,.study .contractMatrix .tools{display:flex!important}
+  .study .contractPlot .studyChart{height:195px}
+  .study .allDestinations .lineLegend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .study .contractMatrix .atlasScroll :is(td,th){padding:4px;font-size:9pt}
+  .study .underMatrix .atlasScroll :is(td,th){padding:4px}
+}
+.study .contractPlot button.studyLine{text-align:left;padding:3px 0;min-width:0}
+.study .contractPlot button.studyLine:hover span{text-decoration:underline;text-underline-offset:3px}
+.study .contractPlot button.studyLine:is(.c1,.c3) span:before{background:repeating-linear-gradient(to right,currentColor 0 6px,transparent 6px 9px)}
+.study .contractPlot button.studyLine.c4 span:before{background:repeating-linear-gradient(to right,currentColor 0 3px,transparent 3px 6px)}
+.study .contractPlot button.studyLine.c5 span:before{background:repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 7px)}
+.study .contractPlot .lineLegend button:focus-visible{outline-offset:1px}
+@media(min-width:976px) and (max-height:835px){
+  #sidebar nav button{min-height:31px;padding-block:5px}
+  #sidebar h3{margin-block:9px 4px}
+}
+.study .contractFact{color:var(--ink);margin:12px 0 16px;font-size:14px}
+.study .contractFact b{color:var(--teal)}
+.study .studyTip small{display:block;color:#d8e9fd;font-size:11px;margin-bottom:7px}
+.study .studyTip small:last-child{margin-bottom:0}
+.study .contractMatrix tr:last-child > th{background:inherit}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Yarpuy</title>
+  <rect width="32" height="32" rx="4" fill="#fff"/>
+  <defs>
+    <g id="climber">
+      <circle cx="5.2" cy="1.7" r="1.6" fill="currentColor"/>
+      <path d="M1 7.3 2 5.1 4.4 4.2 6.5 6 8.1 6.5M4.4 4.2 3.6 7.6 2.3 12M3.6 7.6 6.4 8.5 6.2 10.6" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/>
+    </g>
+  </defs>
+  <g fill="#172c41" color="#172c41">
+    <use href="#climber" x="1.7" y="15"/>
+    <path d="M1 31l1.5-4.4h4L7.6 25H19l2-2.5H31V31z"/>
+  </g>
+  <g fill="#bf4e36" color="#bf4e36">
+    <use href="#climber" x="9.5" y="8.2"/>
+    <path d="M9.7 23.8l1.5-4h3.5l1-1.6H26l1.8-2H31v5.1H20.5l-2 2.5z"/>
+  </g>
+  <g fill="#d98b2b" color="#d98b2b">
+    <use href="#climber" x="20" y=".9"/>
+    <path d="M19.2 17l1.5-4.4h3.7l1-1.6H31v4h-3.8l-1.8 2z"/>
+  </g>
+</svg>

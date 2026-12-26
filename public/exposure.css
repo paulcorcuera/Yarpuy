@@ -1,0 +1,313 @@
+.territorial .rmvActions { display: flex; gap: 16px; margin-bottom: 17px; border-bottom: 1px solid var(--line) }
+.territorial .rmvActions button {
+  padding: 8px 4px;
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.territorial .rmvActions button:hover { color: var(--teal) }
+.territorial .rmvActions button[aria-pressed=true] { color: var(--teal); border-color: currentColor }
+.territorial .tools button[data-rmv="csv"] { margin-left: auto; background: var(--ink); color: white; border-color: var(--ink) }
+.territorial .tools button[data-rmv="csv"]:hover { background: var(--blue) }
+.territorial .rmvRule { margin: 0 0 10px }
+.territorial .rmvRule [role=group] {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(140px, 19%);
+  gap: 12px;
+  margin: 10px 0 7px;
+}
+.territorial .rmvRule button, .territorial .rmvDelta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.territorial .rmvRule button { border: 1px solid var(--line) }
+.territorial .rmvRule button:hover { border-color: var(--teal) }
+.territorial .rmvRule button[aria-pressed=true] {
+  color: var(--teal);
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+  background: #eaf7f5;
+}
+.territorial .rmvRule small, .territorial .rmvRule p {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 500;
+}
+.territorial .rmvRule small { margin-top: 3px }
+.territorial .rmvRule b { font-size: 22px; white-space: nowrap; font-weight: 600 }
+.territorial .rmvDelta { flex-direction: column; gap: 2px; justify-content: center; background: #f3f7fa }
+.territorial .rmvDelta b { font-size: 19px }
+@container atlasarea (max-width: 875px) {
+  .territorial .rmvRule [role=group] { grid-template-columns: 1fr 1fr; gap: 8px }
+  .territorial .rmvDelta { grid-column: 1 / -1; flex-direction: row; gap: 14px; padding: 6px 10px }
+  .territorial .rmvRule button { padding: 10px 12px }
+}
+@container atlasarea (max-width: 660px) {
+  .territorial .rmvRule [role=group] { grid-template-columns: minmax(0, 1fr) }
+  .territorial .rmvRule b { font-size: 18px }
+  .territorial .rmvDelta { justify-content: space-between }
+}
+.territorial .lead .rmvChange { font-size: 14px; margin-top: 3px; color: #a4e5d9; font-weight: 600 }
+.territorial .lead .rmvBasis { font-size: 14px; margin-top: 9px; color: #cbe6ee; line-height: 1.5 }
+.territorial .lead .rmvBasis b { color: #a4e5d9; white-space: nowrap }
+.territorial .rmvReading > p { max-width: 95ch; margin-top: 8px; font-size: 14px; line-height: 1.65 }
+.territorial .rmvReading > .atlasScroll th:first-child { width: 55% }
+.territorial .rmvReading .atlasScroll tbody th:first-child { background: inherit }
+.territorial .rmvReading > .atlasScroll tbody tr:first-child,
+.territorial .rmvReading details tbody tr.highlight { background: #eaf7f5 }
+.territorial .rmvReading > .atlasScroll tbody tr:first-child td,
+.territorial .rmvReading details tbody tr.highlight td { font-weight: 600 }
+.territorial .rmvReading small { margin-top: 3px }
+.territorial .rmvSensitivity h2 { font-size: 16px }
+.territorial .rmvSensitivity dl { margin: 10px 0 0; font-size: 14px }
+.territorial .rmvSensitivity dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.territorial .rmvSensitivity dl div:last-child { padding-bottom: 0 }
+.territorial .rmvSensitivity dd { font-weight: 600; color: var(--teal); white-space: nowrap; margin: 0 }
+.territorial .rmvProfileHeader {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.territorial .rmvProfileHeader h2 { padding-bottom: 7px; scroll-margin-top: 24px }
+.territorial .rmvProfileHeader .tools { margin: 0; gap: 8px }
+.territorial .rmvProfiles tbody th { font-weight: 400 }
+.territorial .rmvProfiles tr.highlight > * { font-weight: 600 }
+.territorial .rmvProfiles :is(td, th):not(:first-child) { width: 15% }
+.territorial .rmvSummary th button { font-weight: 600 }
+.territorial .rmvSummary .rmvSmall { display: none }
+.territorial .rmvSummary tr > :nth-child(5) { border-left: 1px solid var(--line) }
+.territorial .rmvSummary .atlasScroll { max-height: min(75vh, 760px) }
+.territorial .rmvSummary thead { position: sticky; top: 0; z-index: 1 }
+
+@container atlasarea (max-width: 844px) {
+  .territorial .rmvTools label { flex-grow: 1 }
+  .territorial .rmvProfileHeader h2 { padding-bottom: 0 }
+}
+@container atlasarea (max-width: 570px) {
+  .territorial .rmvReading > .atlasScroll th:first-child { width: 39% }
+  .territorial .rmvReading .atlasScroll :is(th,td) { padding: 7px 3px; font-size: 12px }
+  .territorial .rmvReading .atlasScroll small { font-size: 12px }
+  .territorial .rmvReading details .atlasScroll th:first-child { width: 30% }
+  .territorial .rmvReading .atlasScroll tr th:first-child { min-width: 0; position: static }
+  .territorial .rmvReading .atlasScroll th { overflow-wrap: break-word }
+  .territorial .rmvActions { justify-content: space-between; gap: 4px }
+  .territorial .rmvActions button { padding: 8px 3px; font-size: 13px }
+  .territorial .tools button[data-rmv="csv"] { grid-column: 1 / -1; width: 100% }
+  .territorial .rmvTools label:has(#rmvMetric),
+  .territorial .rmvTools:has(#rmvWindow) label:has(#rmvRegion) { grid-column: 1 / -1 }
+  .territorial .rmvProfileHeader .tools { display: flex; width: 100% }
+  .territorial .rmvProfileHeader label { flex: 1 0 212px }
+  .territorial .rmvProfiles .atlasScroll :is(table, thead, tbody) { display: block }
+  .territorial .rmvProfiles .atlasScroll tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+  .territorial .rmvProfiles .atlasScroll :is(th, td) {
+    padding: 5px 2px;
+    width: auto;
+    min-width: 0;
+    border: none;
+  }
+  .territorial .rmvProfiles .atlasScroll thead th { font-size: 12px; align-content: end }
+  .territorial .rmvProfiles .atlasScroll thead th:first-child { position: absolute; clip-path: inset(100%) }
+  .territorial .rmvProfiles .atlasScroll tbody th {
+    position: static;
+    grid-column: 1 / -1;
+    padding: 7px 2px 0;
+    font-weight: 600;
+  }
+  .territorial .rmvProfiles .atlasScroll td { padding-bottom: 8px }
+  .territorial .rmvProfiles .atlasScroll thead { position: sticky; top: 0; background: white; z-index: 1 }
+  .territorial .rmvProfiles .atlasScroll { overflow: visible }
+}
+@container atlasarea (max-width: 748px) {
+  .territorial .rmvSummary .atlasScroll :is(table, thead, tbody) { display: block }
+  .territorial .rmvSummary .atlasScroll tr {
+    display: grid;
+    grid-template-columns: 26% 25% 25% 24%;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 5px;
+  }
+  .territorial .rmvSummary .atlasScroll thead { background: white }
+  .territorial .rmvSummary .atlasScroll tr :is(th, td) {
+    min-width: 0;
+    position: static;
+    padding: 4px 2px;
+    border: 0;
+    font-size: clamp(11px, 3.7cqi, 13px);
+  }
+  .territorial .rmvSummary .atlasScroll thead th:nth-child(n+5) { position: absolute; clip-path: inset(100%) }
+  .territorial .rmvSummary .rmvWide { display: none }
+  .territorial .rmvSummary .rmvSmall { display: block }
+  .territorial .rmvSummary .atlasScroll tbody th { display: contents }
+  .territorial .rmvSummary .atlasScroll tbody button { grid-column: 1 / -1; padding: 2px; justify-self: start }
+  .territorial .rmvSummary tbody span { grid-column: 1; padding: 2px; font-weight: 400 }
+  .territorial .rmvSummary tbody span:first-of-type { grid-row: 2 }
+  .territorial .rmvSummary tbody span:last-of-type { grid-row: 3 }
+}
+.territorial .rmvSizes { margin-top: 0 }
+.territorial .rmvSizes .rmvProfileHeader { align-items: center }
+.territorial .rmvSizes .rmvProfileHeader h2 { padding: 0 }
+.territorial .rmvSizes #rmvSplit {
+  border: 1px solid #bdcddc;
+  border-radius: 5px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+.territorial .rmvSizes #rmvSplit:hover { background: #eff8f6; border-color: var(--teal) }
+.territorial .rmvWeights { margin: 10px 0 16px; font-size: 14px; line-height: 1.65; max-width: 108ch }
+.territorial .rmvWeights b { white-space: nowrap }
+.territorial .sizeComparison table { table-layout: fixed }
+.territorial .sizeComparison thead tr:first-child th:not(:first-child) { text-align: center; border-bottom-color: var(--line) }
+.territorial .sizeComparison thead tr:nth-child(2) th { text-align: right; font-size: 13px; font-weight: 500 }
+.territorial .sizeComparison :is(td,th) { padding: 10px 12px }
+.territorial .sizeComparison :is(tbody,tfoot) tr > :nth-child(even),
+.territorial .sizeComparison thead tr:first-child th:not(:first-child),
+.territorial .sizeComparison thead tr:nth-child(2) th:nth-child(odd) { border-left: 1px solid var(--line) }
+.territorial .sizeComparison svg { width: 100%; height: 5px; display: block; margin-top: 5px }
+.territorial .sizeComparison tfoot > tr > * { border-top: 1px solid var(--ink); border-bottom: 0; font-weight: 600 }
+.territorial .rmvSizes[data-rule=between] .sizeComparison :is(tbody,tfoot) td:nth-last-child(-n+2),
+.territorial .rmvSizes[data-rule=benchmark] .sizeComparison :is(tbody,tfoot) td:is(:nth-last-child(3),:nth-last-child(4)),
+.territorial .rmvSizes[data-rule=between] .sizeComparison thead th:last-child,
+.territorial .rmvSizes[data-rule=between] .sizeComparison thead tr:nth-child(2) th:nth-child(5),
+.territorial .rmvSizes[data-rule=benchmark] .sizeComparison thead th:nth-child(3),
+.territorial .rmvSizes[data-rule=benchmark] .sizeComparison thead tr:nth-child(2) th:nth-child(4) { background: #eaf7f5; color: var(--teal) }
+.territorial .rmvSizes .precision { font-size: 13px; line-height: 1.55 }
+.territorial .rmvSizes details table { font-size: 13px }
+.territorial .rmvSizeUnit { display: none }
+.territorial .rmvSteps ol { list-style: none; padding: 0; margin: 4px 0 }
+.territorial .rmvSteps li {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 14px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+}
+.territorial .rmvSteps strong { color: var(--teal); text-align: right; font-size: 16px }
+.territorial .rmvSteps b { white-space: nowrap }
+@container atlasarea (max-width: 900px) {
+  .territorial .sizeComparison :is(td,th) { padding: 8px 6px; font-size: 13px }
+  .territorial .sizeComparison thead tr:nth-child(2) th { font-size: 12px }
+}
+@container atlasarea (max-width: 748px) {
+  .territorial .rmvSizeUnit { display: inline }
+  .territorial .rmvSizes .atlasScroll :is(table,tbody,tfoot) { display: block }
+  .territorial .rmvSizes thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden }
+  .territorial .rmvSizes .atlasScroll tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .territorial .rmvSizes .atlasScroll tr :is(th,td) { border: 0; padding: 6px 8px; font-size: 14px; min-width: 0 }
+  .territorial .rmvSizes .atlasScroll tr th:first-child {
+    position: static;
+    grid-column: 1 / -1;
+    background: #f2f6fa;
+    border-top: 1px solid var(--line);
+  }
+  .territorial .rmvSizes .atlasScroll td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    line-height: 1.25;
+    margin-bottom: 3px;
+    font-weight: 500;
+    white-space: normal;
+    color: var(--muted);
+  }
+  .territorial .rmvSizes .atlasScroll td { align-content: end }
+}
+.territorial .rmvTools { scroll-margin-top: 76px }
+.territorial .rmvTools label:has(#rmvIndustry) { flex: 1 1 210px; max-width: 325px }
+.territorial .rmvTools #rmvIndustry { width: 100%; min-width: 0; text-overflow: ellipsis }
+.territorial .rmvSectors .sizeComparison th[rowspan] { width: 25% }
+.territorial .rmvSectors .sizeComparison :is(th,td) { padding: 9px }
+.territorial .atlasScroll .rmvSectorLink {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.territorial .rmvSectorLink span { color: var(--teal) }
+.territorial .rmvSectors .sizeComparison tbody tr:hover > td { box-shadow: inset 0 -2px var(--teal) }
+.territorial .rmvMatrix { margin-top: 0 }
+.territorial .rmvMatrix .precision { line-height: 1.55; font-size: 13px }
+.territorial .rmvMatrix .rmvScale { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 13px 0 }
+.territorial .rmvScale span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap }
+.territorial .rmvScale i { border-radius: 3px; width: 23px; height: 13px }
+.territorial .rmvMatrix .heat0 { background: #edf5f4 }
+.territorial .rmvMatrix .heat1 { background: #c9e9e1 }
+.territorial .rmvMatrix .heat2 { background: #88cfc3 }
+.territorial .rmvMatrix .heat3 { background: #439d9a; color: #082238 }
+.territorial .rmvMatrix .heat4 { background: #176477; color: white }
+.territorial .rmvMatrix .heat5 { background: #103b5e; color: white }
+.territorial .rmvMatrix .atlasScroll { max-height: min(76vh, 900px) }
+.territorial .rmvMatrix table { border-collapse: separate; border-spacing: 0; font-size: 13px }
+.territorial .rmvMatrix thead { position: sticky; top: 0; z-index: 2 }
+.territorial .rmvMatrix .atlasScroll tr > th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  min-width: 145px;
+  width: 25%;
+  box-shadow: 1px 0 var(--line);
+}
+.territorial .rmvMatrix tr :is(th,td) { padding: 7px 9px }
+.territorial .rmvMatrix tr th:not(:first-child) { white-space: nowrap; font-size: 12px }
+.territorial .rmvMatrix .atlasScroll td { border: 1px solid white; font-weight: 600 }
+.territorial .rmvMatrix .atlasScroll td[colspan] { text-align: center }
+.territorial .rmvMatrix .atlasScroll td small { color: inherit; font-size: 11px; line-height: 1.3 }
+.territorial .rmvMatrix .atlasScroll td:hover { outline: 2px solid var(--ink); outline-offset: -2px }
+.territorial .rmvMatrix thead th:not(:first-child,:last-child) { text-align: center }
+.territorial .rmvMatrix .rmvRowTotal { background: #f3f7fa }
+.territorial .rmvMatrix tfoot th { border: 0 }
+.territorial .rmvMatrix tfoot tr > :is(td,th) { border-top: 1px solid var(--ink) }
+@container atlasarea (max-width: 960px) {
+  .territorial .rmvMatrix tr :is(th,td) { padding: 6px }
+  .territorial .rmvMatrix .rmvProfileHeader .tools { margin-bottom: 4px }
+  .territorial .rmvSectors .sizeComparison :is(th,td) { padding: 8px 6px }
+}
+@container atlasarea (max-width: 650px) {
+  .territorial .rmvActions { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px }
+  .territorial .rmvActions button { grid-column: span 2; font-size: 13px; padding: 8px 2px }
+  .territorial .rmvActions button:nth-child(n+4) { grid-column: span 3 }
+  .territorial .rmvMatrix .rmvProfileHeader .tools { display: flex; flex-wrap: wrap; flex-grow: 1 }
+  .territorial .rmvMatrix .tools label { flex: 1 1 180px }
+  .territorial .rmvTools label:has(#rmvIndustry) { grid-column: 1/-1; max-width: 100% }
+  .territorial .rmvMatrix .atlasScroll tr > th:first-child { min-width: clamp(103px, 35cqi, 175px) }
+  .territorial .rmvMatrix .atlasScroll th button { font-size: 12px }
+  .territorial .rmvMatrix .atlasScroll table { font-size: 12px }
+}
+@media print {
+  .territorial .rmvMatrix .atlasScroll { max-height: none }
+  .territorial .rmvMatrix .atlasScroll table { font-size: 10px }
+  .territorial .rmvMatrix .atlasScroll td { color: var(--ink); print-color-adjust: exact }
+}
+@media print {
+  .territorial .rmvSummary .atlasScroll { max-height: none }
+  .territorial .rmvProfileHeader h2 { padding-bottom: 0 }
+}
+

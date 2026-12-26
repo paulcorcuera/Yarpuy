@@ -1,0 +1,122 @@
+
+/* Annual income comparison. Private fields do not participate in figure exports. */
+[data-page="perspective"] .incomeFilters{display:grid;grid-template-columns:.76fr 1.13fr 1fr .58fr 1.25fr;gap:13px}
+[data-page="perspective"] .incomeFilters select,[data-page="perspective"] .imrTools select{
+  min-width:0;font-size:13px;text-overflow:ellipsis
+}
+.compareIncome{display:grid;grid-template-columns:minmax(284px,31%) minmax(0,1fr);gap:0 3cqi;align-content:start;border-top:1px solid var(--line);padding:20px 0}
+.incomeEntry{padding:16px 18px 18px;background:var(--surface);font-size:13px;min-width:0}
+.amountHead,.incomeHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.amountHead label{font-weight:600;font-size:14px}
+.amountHead button,#useIMR{padding:5px 0;color:var(--teal);font-size:13px;font-weight:600}
+.amountHead button:hover,#useIMR:hover{text-decoration:underline}
+#perspectiveAmount{width:100%;font:600 21px Montserrat,sans-serif;color:var(--ink);padding:10px;border:1px solid #9db2c2;border-radius:2px;background:white;margin:6px 0 8px}
+#perspectiveAmount[aria-invalid=true]{outline:2px solid var(--informal)}
+#amountHelp,.incomeEntry #switchNote,.incomeDisplay .perspectiveBase,#perspectivePrivacy,.axisLabel,.axisMoney{
+  color:var(--muted);font-size:13px;line-height:1.52
+}
+.incomeEntry .localIncome{font-size:12px;color:var(--teal);margin-top:6px}
+#perspectiveResult,#jobResult{display:block;font-size:14px;line-height:1.48}
+#perspectiveResult{margin:16px 0 10px}
+#perspectiveResult strong,#imrValue strong,#jobResult strong{display:block;font-size:16px;color:var(--teal);margin-bottom:3px;line-height:1.3}
+.compareIncome .decileScale span{background:#dfE7ec;color:#3e536c;padding:4px 0;font-size:11px}
+.compareIncome .decileScale span.selected{background:var(--teal);color:white}
+.compareIMR{padding-top:0}
+#imrControl,.incomeEntry #switchNote{border-top:1px solid #bcced7;margin:0;padding-top:14px}
+.incomeDisplay{grid-column:2;grid-row:1/3}
+#imrControl h2{font-size:14px}
+#imrOrigin{margin-top:4px;color:var(--muted);font-size:12px;font-weight:600}
+#imrOrigin.estimated{color:var(--informal)}
+#imrCaution{margin-top:6px}
+#imrSchedule{border-block:1px solid var(--line);padding:12px 0}
+#imrSchedule summary{font-size:15px;font-weight:600;color:var(--teal);cursor:pointer}
+.imrScheduleHead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:10px 0;color:var(--muted);font-size:13px}
+#imrCSV{margin-left:auto;color:var(--teal);font-weight:600;min-height:36px}
+#imrSchedule .imrSelected{background:#f9e7d9;color:#843809;font-weight:600}
+#imrSchedule .atlasScroll td{font-variant-numeric:tabular-nums}
+#imrControl .imrTools{display:grid;gap:9px;margin:10px 0}
+#imrControl .imrTools label{gap:3px;font-size:12px}
+#imrControl .imrTools select{height:36px}
+#imrValue strong{color:var(--informal)}
+.incomeDisplay{min-width:0;align-self:start;padding:6px 0}
+.incomeHead{flex-wrap:wrap}
+.incomeHead h2{font-size:clamp(16px,1.95cqi,22px)}
+#incomeView{font-size:13px;border:1px solid #b5c6d2;background:white;border-radius:2px;height:38px;min-width:120px;padding-inline:9px}
+#incomeLegend{display:flex;gap:10px 19px;flex-wrap:wrap;font-size:13px;font-weight:600;min-height:24px;margin:16px 0 18px}
+#incomeLegend span{display:flex;gap:7px;align-items:center}
+#incomeLegend span::before{content:"";width:21px;border-top:2px dashed var(--muted)}
+#incomeLegend .imrSample,.incomeWarning{color:var(--informal)}
+#incomeLegend .imrSample::before{border-top:2px dashed var(--informal)}
+#incomeLegend #ownLegend{color:var(--teal)}
+#incomeLegend #ownLegend::before{border-top:3px solid var(--teal)}
+#incomeFigure svg{width:100%;overflow:visible;display:block;margin-top:6px}
+#incomeFigure text{font:12px Montserrat,sans-serif;fill:var(--muted)}
+#incomeFigure .medianRule{stroke:var(--muted);stroke-width:1.7;stroke-dasharray:2 4}
+#incomeFigure .imrRule{stroke:var(--informal);stroke-width:2;stroke-dasharray:7 4}
+#incomeFigure .ownRule{stroke:var(--teal);stroke-width:3}
+#incomeFigure .atlasScroll{margin-top:12px}
+#incomeFigure .axisMoney{text-align:center;margin-top:1px}
+#incomeFigure .axisLabel{margin-block:7px}
+.incomeDisplay .perspectiveBase{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+.incomeUnavailable{font-size:15px;padding:30px 0}
+.incomeWarning{font-size:13px;line-height:1.55}
+#employmentTest{padding:20px 0 16px;border-top:1px solid var(--ink)}
+#employmentTest h2{font-size:19px}
+.hoursLine{display:grid;grid-template-columns:minmax(284px,31%) minmax(0,1fr);align-items:start;gap:3cqi;margin:16px 0 12px}
+.hoursLine .tools{margin:0;display:grid;width:100%;gap:10px}
+.hoursLine .tools label{font-size:12px}
+#jobResult{padding-left:15px;border-left:3px solid var(--teal)}
+#perspectivePrivacy{margin-top:7px}
+#incomeMethod p{margin-block:7px}
+#incomeLinks{margin-top:8px;border:0}
+@container(max-width:916px){
+  [data-page="perspective"] .incomeFilters{grid-template-columns:1fr 1fr}
+  .incomeFilters label{grid-column:auto!important}
+  .incomeHead h2{flex:1;min-width:180px}
+  .incomeEntry{padding-inline:13px}
+}
+@container(max-width:725px){
+  #imrSchedule .atlasScroll :is(table,tbody){display:block}
+  #imrSchedule .atlasScroll thead{position:absolute;clip-path:inset(100%);width:1px}
+  #imrSchedule .atlasScroll tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+  #imrSchedule .atlasScroll tr :is(td,th){min-width:0;position:static;width:auto;padding:7px 2px;font-size:12px;border:0;text-align:center}
+  #imrSchedule .atlasScroll tr th{grid-column:1/-1;text-align:left;font-size:13px}
+  #imrSchedule .atlasScroll td::before{content:attr(data-period);display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+  #imrSchedule summary,#imrCSV{min-height:44px;align-content:center}
+  .compareIncome,.hoursLine{display:flex;flex-direction:column;gap:18px}
+  .compareIncome{padding-top:6px;border:0}
+  .incomeEntry,.incomeDisplay{width:100%}
+  #imrControl .imrTools{grid-template-columns: minmax(0,1fr) minmax(0,1.2fr)}
+  #imrControl .imrTools label{grid-column:auto}
+  .incomeHead h2{min-width:140px}
+  .incomeHead{gap:6px}
+  #incomeView{min-width:105px;padding-inline:4px}
+  .compareIncome .tools select,.hoursLine .tools select,#imrControl .imrTools select,#incomeView{height:44px}
+  #incomeLegend{gap:6px 12px;margin:12px 0}
+  #incomeFigure text{font-size:11px}
+  .incomeEntry{padding:12px}
+  .compareIMR #imrControl,.compareIMR #switchNote{border:0;padding-top:0}
+  .amountHead button{min-height:40px}
+  .hoursLine .tools label{width:100%}
+}
+@container(max-width:486px){
+  [data-page="perspective"] .incomeFilters{gap:10px 8px;margin-block:14px}
+  .incomeFilters label:last-child{grid-column:1/-1!important}
+  [data-page="perspective"] .incomeFilters{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .incomeFilters label:is(:first-child,:nth-child(4)){grid-column:span 5!important}
+  .incomeFilters label:is(:nth-child(2),:nth-child(3)){grid-column:span 7!important}
+  #imrControl .imrTools{grid-template-columns:1fr}
+  .incomeEntry #amountHelp{font-size:12px}
+}
+@media print{
+  [data-page="perspective"] :is([data-private],#perspectivePrivacy,#incomeLinks){display:none!important}
+}
+
+#monthlyCheck{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:14px}
+#monthlyCheck h3{margin:0 0 5px;font-size:16px}
+#monthlyCheck .tools{display:grid;grid-template-columns:minmax(125px,18%) minmax(210px,28%) 1fr;gap:14px;align-items:end}
+#monthlyCheck output{font-size:14px}
+#monthlyCheck output strong{display:block;margin-bottom:3px}
+#monthlyCheck input{font:500 16px Montserrat,sans-serif;color:var(--ink);border-radius:2px;border:1px solid #9db2c2;height:42px;width:100%;padding:0 9px;min-width:0}
+#monthlyCheck input[aria-invalid=true]{outline:2px solid var(--informal)}
+@container(max-width:725px){#monthlyCheck .tools{grid-template-columns:1fr}}

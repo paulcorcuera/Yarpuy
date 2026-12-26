@@ -1,0 +1,232 @@
+import {parseFacts} from './factsMarkdown.js';
+import {factChart} from './factsData.js';
+import {exportImage} from './figures.js';
+
+const topics = {
+  movilidad: ['Movilidad', 'Mobility'],
+  pobreza: ['Pobreza', 'Poverty'],
+  edad: ['Edad', 'Age'],
+  subempleo: ['Subempleo', 'Underemployment'],
+  ingresos: ['Ingresos', 'Earnings']
+};
+const datasets = {movilidad:'mobility', pobreza:'poverty', edad:'ageProfiles', subempleo:'underemployment', ingresos:'mobility'};
+const num = i => String(i+1).padStart(2,'0');
+const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+
+export async function showFacts({root, session, l, file, download}) {
+  const [,requested,option] = location.hash.split('/');
+  const path = l('hechos/es.md','hechos/en.md');
+  root.className = 'facts';
+  root.innerHTML = `<p class="factWarning" role="alert" hidden></p><div class="factContent">${l('Cargando…','Loading…')}</div>`;
+  const warning = root.querySelector('.factWarning');
+  const content = root.querySelector('.factContent');
+  let source, id, timer, stopped = false;
+  session.dispose = () => {stopped = true; clearTimeout(timer)};
+
+  async function refresh() {
+    try {
+      const response = await fetch('./'+path, {cache:'no-store'});
+      if (!response.ok) throw Error(l('No se pudo leer el archivo.','Unable to read the file.'));
+      const text = await response.text();
+      if (stopped) return;
+      if (source !== text) {
+        const page = parseFacts(text);
+        const first = !id;
+        const selected = page.facts.find(f=>f.id===(id || requested)) || page.facts[0];
+        if (first) {
+          const payload = await file(datasets[selected.id]);
+          if (stopped) return;
+          id = selected.id;
+          content.innerHTML = `<div class="factsHead"><h1></h1><div></div></div>
+            <nav class="factNav" aria-label="${l('Elegir un hecho','Choose a fact')}"></nav>
+            <article class="factArticle" data-id="${id}">
+              <div class="factStory"><h2></h2><div class="factLead"></div><div class="factLinks"></div></div>
+              <figure class="factFigure"></figure>
+              <div class="factBody"></div>
+            </article>`;
+          const figure = content.querySelector('figure');
+          renderFigure({figure, session, l, id, option, payload, download});
+        }
+        // Replace only editorial content. Preserve focus, filters and chart selection while editing.
+        content.querySelector('h1').textContent = page.title;
+        content.querySelector('.factsHead div').innerHTML = page.intro;
+        const nav = content.querySelector('.factNav');
+        nav.innerHTML = page.facts.map((fact,i)=>`<a href="#hechos/${fact.id}" ${fact.id===id?'aria-current="page"':''}>
+          <span>${num(i)}</span> ${l(...topics[fact.id])}</a>`).join('') +
+          `<select aria-label="${l('Elegir un hecho','Choose a fact')}">${page.facts.map((f,i)=>
+            `<option value="${f.id}" ${f.id===id?'selected':''}>${num(i)} / ${num(page.facts.length-1)} — ${l(...topics[f.id])}</option>`
+          ).join('')}</select>`;
+        nav.querySelector('select').onchange = e=>{location.hash = '#hechos/'+e.target.value};
+        content.querySelector('h2').textContent = selected.title;
+        content.querySelector('.factLead').innerHTML = selected.lead;
+        content.querySelector('.factBody').innerHTML = selected.body;
+        content.querySelector('.factLinks').replaceChildren(...selected.links.map(({href,label})=>{
+          const a = document.createElement('a');
+          a.href = href;
+          a.textContent = label+' →';
+          return a;
+        }));
+        source = text;
+      }
+      warning.hidden = true;
+    } catch (error) {
+      if (stopped) return;
+      if (!id) content.textContent = '';
+      warning.textContent = local ? path+' · '+error.message :
+        l('No se pudo cargar la sección. Vuelve a intentarlo.','Unable to load this section. Please retry.');
+      warning.hidden = false;
+    } finally {
+      if (local && !stopped) timer = setTimeout(check, 1800);
+    }
+  }
+  function check() {
+    if (document.hidden) timer = setTimeout(check, 1800);
+    else refresh();
+  }
+  await refresh();
+}
+
+function renderFigure({figure, session, l, id, option, payload, download}) {
+  let chart = factChart(id, option, payload, l);
+  const format = v => v.toFixed(chart.digits).replace('.',l(',','.'))+l(' %','%');
+  const ci = l('IC del 95 %','95% CI');
+  const view = (key, name, active) =>
+    `<button data-fact-view="${key}" aria-pressed="${active}">${name}</button>`;
+  function draw() {
+    session.observer?.disconnect();
+    const {periods, series, title, options, selected, axis, source} = chart;
+    const route = '#hechos/'+id+(selected?'/'+selected:'');
+    if (location.hash !== route) history.replaceState(null,'',route);
+    const filters = !options.length ? '' : id==='edad' ?
+      `<label>${l('Año','Year')} <select>${options.map(o=>
+        `<option ${o.id===selected?'selected':''} value="${o.id}">${o.label}</option>`).join('')}</select></label>` :
+      `<div class="factSwitch">${options.map(o=>
+        `<button data-option="${o.id}" aria-pressed="${o.id===selected}">${o.label}</button>`).join('')}</div>`;
+    const table = `<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${axis}</th>
+      ${series.map(s=>`<th scope="col">${s.name}${s.low?' ('+ci+')':''}</th>`).join('')}</tr></thead>
+      <tbody>${periods.map((p,i)=>`<tr><th scope="row">${p}</th>${series.map(s=>
+        `<td>${format(s.values[i])}${s.low?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
+      ).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const plot = `<div class="factReading"><b></b>${series.map((s,j)=>
+        `<div class="fs${j}"><span>${s.name}</span><strong></strong></div>`).join('')}</div>
+      <div class="factCanvas" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${periods.length-1}"
+        aria-label="${title}. ${l('Usa las flechas para recorrer los datos.','Use arrow keys to explore the data.')}">
+        <svg aria-hidden="true"></svg>
+      </div><div class="factAxis">${axis}</div>`;
+    figure.innerHTML = `<div class="factTools">${filters}
+      <div class="factSwitch">${view('chart',l('Gráfico','Chart'),!session.table)}${view('table',l('Tabla','Table'),!!session.table)}</div></div>
+      <figcaption>${title}</figcaption>
+      <div class="factPlot">${session.table?table:plot}</div>
+      ${series[0].low&&!session.table?`<p class="factCI">${l('Las líneas verticales muestran el IC del 95 % de la brecha ajustada.','Whiskers show the 95% CI of the adjusted gap.')}</p>`:''}
+      <div class="factSource"><span>${source}</span><button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
+        ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
+    if (!session.table) {
+      drawSeries(figure, session, chart, format, id);
+      const png = figure.querySelector('[data-fact-png]');
+      png.onclick = async ()=>{
+        png.disabled = true;
+        try {await exportImage(figure.querySelector('.factPlot'))}
+        catch {png.textContent = l('PNG no disponible','PNG unavailable')}
+        finally {png.disabled = false}
+      };
+    }
+    figure.querySelector('[data-fact-csv]').onclick = ()=>{
+      const columns = series.flatMap(s=>[s.name+' (%)', ...(!s.low?[]:[ci+' '+l('inferior','lower')+' (%)',ci+' '+l('superior','upper')+' (%)'])]);
+      download(['Yarpuy',id,selected].filter(Boolean).join('-'), [[axis,...columns,l('Fuente','Source')],
+        ...periods.map((p,i)=>[p,...series.flatMap(s=>[s.values[i],...(!s.low?[]:[s.low[i],s.high[i]])]),source])]);
+    };
+  }
+  function change(value, focus) {
+    if (value) chart = factChart(id, value, payload, l);
+    draw();
+    figure.querySelector(focus)?.focus({preventScroll:true});
+  }
+  figure.onchange = e=>change(e.target.value,'select');
+  figure.onclick = e=>{
+    const {option,factView} = e.target.dataset;
+    if (option) change(option,'[data-option="'+option+'"]');
+    if (factView) {
+      session.table = factView==='table';
+      change(null,'[data-fact-view="'+factView+'"]');
+    }
+  };
+  draw();
+}
+
+// Use one focusable cursor for mouse, touch and keyboard. Values stay above the plot.
+function drawSeries(figure, session, {periods,series,axis}, format, id) {
+  const canvas = figure.querySelector('.factCanvas'), svg = canvas.querySelector('svg');
+  const stamp = figure.querySelector('.factReading b'), values = figure.querySelectorAll('.factReading strong');
+  const bars = id==='subempleo' || id==='ingresos';
+  const n = periods.length;
+  const max = Math.max(...series.flatMap(s=>s.high || s.values));
+  const step = [2,5,10,20,25,50].find(v=>max/v<=5.5);
+  const ceiling = Math.ceil(max/step)*step;
+  let active = id==='edad'?1:n-1;
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const left = 46, right = w-23, top = 12, bottom = h-26;
+    const interval = (right-left)/(bars?n:n-1);
+    const x = i=>left+interval*(i+(bars ? 0.5 : 0));
+    const y = v=>bottom-(bottom-top)*v/ceiling;
+    const line = (x1,y1,x2,y2,cls)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
+    let html = '';
+    for (let v=0;v<=ceiling;v+=step) {
+      html += line(left,y(v),right,y(v),'factGrid')+`<text x="${left-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+    }
+    const stride = Math.ceil(50/interval);
+    const count = bars ? n : Math.max(2, Math.floor((n-1)/stride)+1);
+    for (let k=0;k<count;k++) {
+      const i = Math.round(k*(n-1)/(count-1));
+      html += `<text x="${x(i)}" y="${h-5}" text-anchor="middle">${periods[i]}</text>`;
+    }
+    html += '<g class="factFocus"></g>';
+    const width = Math.min(45,interval*.31);
+    for (const [j,s] of series.entries()) {
+      html += `<g class="fs${j}">`;
+      if (bars) {
+        s.values.forEach((v,i)=>{
+          const cx = x(i)+(j-.5)*(width+4);
+          html += `<rect x="${cx-width/2}" y="${y(v)}" width="${width}" height="${bottom-y(v)}" rx="2"/>`;
+          if (s.low) {
+            const lo = y(s.low[i]), hi = y(s.high[i]);
+            html += line(cx,lo,cx,hi,'whisker')+line(cx-5,lo,cx+5,lo,'whisker')+line(cx-5,hi,cx+5,hi,'whisker');
+          }
+        });
+      } else {
+        html += `<polyline points="${s.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+        html += s.values.map((v,i)=>j===0 ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.4"/>` :
+          `<rect class="factSquare" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6"/>`).join('');
+      }
+      html += '</g>';
+    }
+    svg.innerHTML = html+'<g class="factPoints"></g>';
+    function select(i) {
+      active = Math.max(0,Math.min(i,n-1));
+      stamp.textContent = periods[active];
+      series.forEach((s,j)=>{values[j].textContent = format(s.values[active])});
+      canvas.setAttribute('aria-valuenow',active);
+      canvas.setAttribute('aria-valuetext',axis+' '+periods[active]+', '+
+        series.map(s=>s.name+' '+format(s.values[active])).join(', '));
+      const cx = x(active);
+      svg.querySelector('.factFocus').innerHTML = bars ?
+        `<rect x="${cx-interval*.46}" width="${interval*.92}" y="${top}" height="${bottom-top}"/>` :
+        line(cx,top,cx,bottom,'guide');
+      if (!bars) svg.querySelector('.factPoints').innerHTML = series.map((s,j)=>
+        `<circle class="fs${j}" cx="${cx}" cy="${y(s.values[active])}" r="5.5"/>`).join('');
+    }
+    canvas.onpointermove = canvas.onpointerdown = e=>{
+      const i = Math.round((e.clientX-canvas.getBoundingClientRect().left-x(0))/interval);
+      if (i!==active) select(i);
+    };
+    canvas.onkeydown = e=>{
+      const keys = {Home:0,End:n-1,ArrowLeft:active-1,ArrowRight:active+1,ArrowUp:active+1,ArrowDown:active-1};
+      if (Object.hasOwn(keys,e.key)) {e.preventDefault(); select(keys[e.key])}
+    };
+    select(active);
+  }
+  session.observer = new ResizeObserver(resize);
+  session.observer.observe(canvas);
+  resize();
+}

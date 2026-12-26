@@ -1,0 +1,85 @@
+.study .povertyTools button { margin-left: auto }
+.study .povertyGrid {
+  display: grid;
+  grid-template-columns: minmax(0,1.75fr) minmax(285px,1fr);
+  gap: 20px;
+}
+.study .povertyMatrix { min-width: 0 }
+.study .povertyMatrix .atlasScroll { height: 100%; margin: 0 }
+.study .povertyMatrix table { height: 100%; table-layout: fixed }
+.study .povertyMatrix th:first-child { width: 35% }
+.study .povertyMatrix th[scope=row] { font-weight: 500 }
+.study .povertyMatrix tbody tr:last-child > * {
+  background: #eff5f8;
+  font-weight: 600;
+  border-top: 1px solid var(--ink);
+}
+.study .povertyMatrix thead th { vertical-align: bottom }
+.study .povertyMatrix tbody td:first-of-type { color: #155f5a; font-weight: 600 }
+.study .povertyLead { gap: 12px }
+.study .povertyLead .big { margin: 0 0 4px; font-size: clamp(30px,3.5cqi,38px) }
+.study .povertyLead p { font-size: 14px }
+.study .povertyRates { display: grid; align-content: center; gap: 14px }
+.study .povertyRates h2 { font-size: 16px }
+.study .povertyBars { display: grid; gap: 10px }
+.study .povertyBars + .povertyBars { padding-top: 12px; border-top: 1px solid var(--line) }
+.study .povertyBar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  font-size: 13px;
+  align-items: baseline;
+}
+.study .povertyBar b { white-space: nowrap; font-weight: 600 }
+.study .povertyBar svg { grid-column: 1/-1; width: 100%; height: 7px; border-radius: 2px }
+@container atlasarea (max-width: 960px) {
+  .study .povertyGrid { gap: 14px; grid-template-columns: minmax(0,1.85fr) minmax(260px,1fr) }
+  .study .povertyMatrix .atlasScroll :is(td,th) { font-size: 13px; padding: 10px 5px }
+  .study .povertyMatrix th:first-child { width: 32% }
+}
+@container atlasarea (max-width: 820px) {
+  .study .povertyGrid { grid-template-columns: minmax(0,1fr); gap: 18px }
+  .study .povertyLead { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center }
+  .study .povertyLead h2 { grid-column: 1/-1 }
+  .study .povertyLead .previewGap { border-top: 0; padding: 0 }
+  .study .povertyRates { grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start }
+  .study .povertyRates h2 { grid-column: 1/-1 }
+  .study .povertyBars { align-content: start }
+  .study .povertyBars + .povertyBars { padding: 0; border: 0 }
+}
+@container atlasarea (max-width: 580px) {
+  .study .povertyTools label:has(#povertyMeasure) { grid-column: 1/-1; grid-row: 3 }
+  .study .povertyTools button { width: 100%; margin: 0 }
+  .study .povertyGrid { gap: 16px }
+  .study .povertyLead { display: flex; align-items: stretch }
+  .study .povertyLead .previewGap { border-top: 1px solid #ffffff44; padding-top: 10px }
+  .study .povertyRates { grid-template-columns: minmax(0,1fr) }
+  .study .povertyBars + .povertyBars { padding-top: 10px; border-top: 1px solid var(--line) }
+  .study .povertyMatrix .atlasScroll :is(table,thead,tbody) { display: block }
+  .study .povertyMatrix tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .study .povertyRateMode tr { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .study .povertyMatrix .atlasScroll tr :is(th,td) {
+    width: auto;
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: clamp(11px,3.8cqi,13px);
+    position: static;
+    text-align: right;
+  }
+  .study .povertyMatrix .atlasScroll thead th { align-content: end }
+  .study .povertyMatrix .atlasScroll tr th:first-child {
+    grid-column: 1/-1;
+    border-bottom: 0;
+    padding-bottom: 0;
+    text-align: left;
+  }
+  .study .povertyMatrix .atlasScroll thead tr th:first-child { padding-top: 9px; font-size: 14px }
+  .study .povertyMatrix tbody tr:last-child td { border-top: 0 }
+}
+@media print {
+  .study .povertyGrid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 12px }
+  .study .povertyMatrix .atlasScroll :is(td,th) { font-size: 8pt; padding: 4px }
+  .study .povertyLead p, .study .povertyBar { font-size: 8pt }
+  .study .povertyBars, .study .povertyRates { gap: 6px }
+  .study .povertyTools.tools { display: flex !important }
+}

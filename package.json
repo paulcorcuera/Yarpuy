@@ -1,0 +1,7 @@
+{
+  "name": "yarpuy",
+  "type": "module",
+  "private": true,
+  "scripts": { "test": "node test_hechos.mjs && node test.cjs" },
+  "devDependencies": { "playwright": "1.62.1" }
+}

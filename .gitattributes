@@ -1,0 +1,3 @@
+# Several reproducibility checks compare generated aggregates byte for byte.
+validation/**/*.csv text eol=lf
+public/*.json text eol=lf

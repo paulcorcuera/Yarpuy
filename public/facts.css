@@ -1,0 +1,97 @@
+.opening .factsLink{font-size:14px;padding-block:10px}
+.facts{line-height:1.6;overflow-wrap:anywhere}
+.facts :is(h1,h2,p,figure){margin:0}
+.factsHead h1{font-size:clamp(26px,3.35cqi,38px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
+.factsHead p{margin-top:10px;color:var(--muted);font-size:clamp(14px,1.42cqi,16px);max-width:110ch}
+.factNav{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);margin:19px 0 28px}
+.factNav a{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 3px 12px;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:clamp(13px,1.4cqi,15px);text-decoration:none;color:var(--ink);font-weight:600}
+.factNav a span{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.factNav a:hover,.factNav a[aria-current]{color:var(--teal);background:var(--tint);border-color:var(--teal)}
+.factNav a[aria-current] span{color:inherit}
+.factNav select{display:none}
+.factArticle{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:25px 4cqi;align-items:start;--a:var(--self);--b:var(--formal)}
+.factArticle[data-id=edad]{--a:var(--informal);--b:var(--self)}
+.factArticle:is([data-id=pobreza],[data-id=subempleo],[data-id=ingresos]){--a:var(--formal);--b:var(--informal)}
+.factStory h2{font-size:clamp(23px,2.65cqi,31px);line-height:1.24;letter-spacing:-.025em;text-wrap:pretty}
+.factLead p{margin:17px 0;font-size:clamp(15px,1.55cqi,17px);line-height:1.72}
+.factLead strong{color:var(--teal)}
+.factLinks{display:flex;gap:3px 20px;flex-wrap:wrap}
+.factLinks a,.factSource button{color:var(--teal);font-size:13px;font-weight:600;text-decoration:none;padding:7px 0}
+.factLinks a:hover,.factSource button:hover{text-decoration:underline;text-underline-offset:4px}
+.factBody{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:37% minmax(0,1fr);gap:16px 4cqi;font-size:14px;line-height:1.75}
+.factBody p:only-child,.factBody .factTable{grid-column:1/-1}
+.factBody p:last-child{color:var(--muted)}
+.factBody em{font-weight:600;color:var(--ink);font-style:normal}
+.factWarning{color:#833918;background:#fff1e8;padding:12px;font-weight:600}
+.factFigure{min-width:0}
+.factTools,.factSource{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:13px}
+.factTools label{display:flex;align-items:center;gap:10px}
+.facts select,.factSwitch{background:white;border:1px solid #bdcbd3;border-radius:4px}
+.facts select{padding:7px 12px;min-height:36px;font-weight:600}
+.factSwitch{display:flex}
+.factSwitch:last-child{margin-left:auto}
+.factSwitch button{min-height:34px;padding:5px 13px;font-weight:600}
+.factSwitch button:hover{background:var(--tint)}
+.factSwitch button[aria-pressed=true]{background:var(--ink);color:white;border-radius:3px;box-shadow:0 0 0 1px var(--ink)}
+.factFigure figcaption{font-weight:600;font-size:clamp(15px,1.55cqi,18px);line-height:1.4;margin:17px 0 10px;text-wrap:pretty}
+.factReading{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:2cqi;padding:11px 14px;background:var(--surface);font-weight:600;line-height:1.28}
+.factReading b{font-size:17px;text-align:center}
+.factReading span{font-size:12px;display:block}
+.factReading span::before{content:"";display:inline-block;background:currentColor;margin:0 6px 1px 0;width:9px;height:9px;border-radius:50%}
+.factReading .fs1 span::before{border-radius:1px}
+.factReading strong{display:block;font-size:clamp(17px,2cqi,22px);margin-top:3px}
+.factFigure .fs0{color:var(--a)}
+.factFigure .fs1{color:var(--b)}
+.factCanvas{height:clamp(220px,23cqi,285px);cursor:crosshair;margin:9px 0 0;touch-action:pan-y pinch-zoom}
+.factCanvas svg{width:100%;height:100%;display:block;fill:currentColor;pointer-events:none}
+.factCanvas .factGrid{stroke:var(--line)}
+.factCanvas .guide{stroke:#8599ac;stroke-dasharray:4 3}
+.factCanvas .whisker{stroke:#091f36;stroke-width:2}
+.factCanvas .factFocus rect{fill:#e8eff5;fill-opacity:.75}
+.factCanvas polyline{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round}
+.factCanvas :is(circle,.factSquare){stroke:white;stroke-width:1.2}
+.factCanvas text,.factAxis,.factCI,.factSource{font-size:12px;color:var(--muted);fill:var(--muted)}
+.factAxis{text-align:center}
+.factSource{margin-top:8px;gap:2px 16px}
+.factSource span{margin-right:auto}
+.factTable{overflow:auto;max-height:375px;font-size:13px}
+.factTable table{border-collapse:collapse;width:100%;text-align:right}
+.factTable thead{position:sticky;top:0;background:var(--surface)}
+.factTable :is(td,th){padding:9px 11px;border-bottom:1px solid var(--line)}
+.factTable th:first-child{text-align:left}
+.factTable td{white-space:nowrap}
+.factTable small{display:block;font-size:12px;color:var(--muted)}
+.factTable tbody tr:hover{background:var(--tint)}
+@container(max-width:860px){
+  .factArticle,.factBody{grid-template-columns:minmax(0,1fr);gap:18px}
+  .factLead p{margin:10px 0}
+  .factStory h2{font-size:25px}
+  .factCanvas{height:255px}
+  .factNav{margin-bottom:18px}
+  .factNav a{flex-direction:column;gap:1px;font-size:12px}
+}
+@container(max-width:630px){
+  .factNav{display:block;border:0;margin:15px 0 18px}
+  .factNav a{display:none}
+  .factNav select{display:block;width:100%;height:44px;color:var(--teal);background:var(--tint);border-color:var(--teal)}
+  .factsHead h1{font-size:23px}
+  .factsHead p{font-size:13px}
+  .factStory h2{font-size:21px}
+  .factLead p{font-size:15px;line-height:1.62}
+  .factReading{gap:10px;padding:10px;grid-template-columns:1fr 1fr;align-items:stretch}
+  .factReading b{grid-column:1/-1;font-size:15px}
+  .factReading div{display:flex;flex-direction:column;justify-content:space-between}
+  .factSwitch button{font-size:12px;min-height:40px;padding:6px 9px}
+  .factCanvas{height:215px}
+  .factSource span{flex-basis:100%}
+  .factSource{justify-content:flex-start}
+  .factTable :is(td,th){padding:7px 5px}
+  .factTools select,.factSource button,.factLinks a{min-height:42px}
+  .factLinks a{display:flex;align-items:center}
+}
+@media print{
+  .factNav,.factTools,.factSource button{display:none}
+  .factArticle,.factBody{display:block}
+  .factTable{max-height:none}
+  .factFigure{break-inside:avoid}
+}

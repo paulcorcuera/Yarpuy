@@ -1,0 +1,110 @@
+/* A real table in both modes. Keep the origin in sight while scrolling. */
+.mobilityMatrix .mobilityScroll{overflow:auto;scrollbar-width:thin;margin:12px 0;scroll-padding-left:162px}
+.mobilityMatrix table{width:100%;min-width:845px;table-layout:fixed;border-spacing:2px;font-size:13px;line-height:1.3}
+.mobilityMatrix .scrollHelp{display:none}
+.mobilityMatrix th{font-weight:600}
+.mobilityMatrix thead th{vertical-align:bottom;padding:4px 2px 8px;overflow-wrap:anywhere}
+.mobilityMatrix th:first-child{position:sticky;left:0;z-index:1;width:156px;text-align:left;background:white;padding:6px 6px 6px 0}
+.mobilityMatrix th small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
+.mobilityMatrix tbody th,.mobilityMatrix td:not([class^=heat]){border-top:1px solid var(--line)}
+.mobilityMatrix td{padding:0;text-align:center}
+.mobilityMatrix td button{width:100%;min-height:48px;font-size:14px;font-weight:600;line-height:1.2;padding:4px 1px;white-space:nowrap}
+.mobilityMatrix td button:is(:hover,[aria-pressed=true],:focus-visible){outline:2px solid currentColor;outline-offset:-3px}
+.mobilityMatrix td button:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.mobilityMatrix td.pooled{font-weight:600;background:#f7f9fb}
+.mobilityScale{display:flex;max-width:460px;text-align:center;font-size:12px;font-weight:600}
+.mobilityScale span{flex:1;padding:4px 0;white-space:nowrap}
+.mobilityMatrix .heat0{background:#f2f6fa}
+.mobilityMatrix .heat1{background:#dcebf2}
+.mobilityMatrix .heat2{background:#c2dde8}
+.mobilityMatrix .heat3{background:#94c4d9;color:#102d44}
+.mobilityMatrix .heat4{background:#356f95;color:white}
+.mobilityMatrix .heat5{background:#23517a;color:white}
+.mobilityMatrix .heat6{background:#133554;color:white}
+.study .mobilityCoverage{margin:14px 0;font-size:14px}
+.study .tools.mobilityTrend{margin-top:24px}
+.study .tools.mobilityTrend label{max-width:min(100%,280px)}
+@container(max-width:845px){
+  .mobilityMatrix .scrollHelp{display:inline}
+  .mobilityMatrix th:first-child{width:122px}
+  .mobilityMatrix .mobilityScroll{scroll-padding-left:126px}
+  .mobilityMatrix td button{font-size:13px}
+  .mobilityMatrix table{min-width:820px}
+}
+@container(max-width:580px){
+  .study .tools.mobilityTools,.study .tools.mobilityTrend{gap:9px}
+  .study .mobilityTools .studyActions{margin-left:0}
+  .study .tools.mobilityTrend label,.study .tools.mobilityTrend button,
+  .study .tools.mobilityTools label:has(#mobilityInterval){grid-column:1/-1;max-width:none}
+  .mobilityMatrix table{min-width:760px;font-size:12px}
+  .mobilityMatrix table:has(.pooled){min-width:870px}
+  .mobilityMatrix th:first-child{width:103px}
+  .mobilityMatrix .mobilityScroll{scroll-padding-left:107px}
+  .mobilityScale{font-size:10px}
+  .mobilityMatrix th small{font-size:11px}
+}
+@media print{
+  .mobilityMatrix .mobilityScroll{overflow:visible}
+  .mobilityMatrix table{min-width:0;font-size:9pt}
+  .mobilityMatrix td button{font-size:9pt;min-height:32px}
+  .mobilityMatrix th:first-child{position:static;width:106px}
+  .mobilityMatrix{print-color-adjust:exact}
+}
+
+
+#main .originTools{padding-top:14px;border-top:1px solid var(--line);margin:13px 0 22px}
+.viewSwitch{display:flex;gap:2px;margin-left:auto}
+#main .viewSwitch button{border:0;border-bottom:3px solid var(--line);color:var(--muted);border-radius:0}
+#main .viewSwitch button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--tint)}
+.destinations .lineHead{margin-bottom:12px}
+.destination{display:grid;grid-template-columns:23% minmax(0,1fr) 90px;align-items:center;width:100%;padding:8px 6px;min-height:42px;text-align:left;gap:12px;font-size:14px}
+.destination svg{height:17px;width:100%;background:var(--surface);fill:#607487}
+.destination b{text-align:right}
+.destination:is(:hover,[aria-pressed=true]){background:var(--tint)}
+.destination[aria-pressed=true] span{font-weight:600}
+.status0 svg{fill:var(--formal)}
+.status1 svg{fill:var(--informal)}
+.status2 svg{fill:var(--self)}
+.status3 svg{fill:var(--unpaid)}
+.status4 svg{fill:#934357}
+.piura{border-block:1px solid var(--line);padding-block:8px}
+.piura p{margin:8px 0 12px}
+.mobilityProfile p{margin:8px 0 16px;max-width:95ch;line-height:1.5}
+.mobilityProfile table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.mobilityProfile th,.mobilityProfile td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.mobilityProfile th:first-child{text-align:left;width:40%}
+.mobilityProfile tbody th{font-weight:500}
+.mobilityProfile thead th{font-weight:600;vertical-align:bottom;background:var(--surface)}
+.mobilityProfile thead th:nth-child(2){color:var(--teal)}
+.mobilityProfile tbody tr:first-child{font-weight:600}
+.mobilityProfile small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.mobilityProfile p+h2{margin-top:26px}
+.profileGaps{display:flex;gap:10px 40px;flex-wrap:wrap;padding:12px 0;border-block:1px solid var(--line);margin:12px 0}
+.profileGaps dt{color:var(--muted);font-size:14px}
+.profileGaps dd{margin:4px 0 0;font-size:22px;font-weight:600}
+.profileGaps div:nth-child(2) dd{color:var(--teal)}
+.mobilityTools .studyHint{grid-column:1/-1;align-self:center}
+@container(max-width:700px){
+  .destination{grid-template-columns:1fr auto;gap:5px;font-size:13px;padding:6px}
+  .destination svg{grid-row:2;grid-column:1/-1;height:10px}
+  .originTools label,.viewSwitch,.piura .tools label{grid-column:1/-1;width:100%}
+  #main .viewSwitch button{flex:1;padding-inline:4px;font-size:13px}
+  #main .mobilityTools select{min-width:0}
+  #main .mobilityTools .studyActions{grid-column:1/-1;display:flex;width:100%}
+  .mobilityProfile table{font-size:13px}
+  .mobilityProfile th,.mobilityProfile td{padding:8px 4px;overflow-wrap:anywhere}
+  .mobilityProfile th:first-child{width:36%;padding-left:1px}
+  .mobilityProfile small{font-size:11px}
+  .profileGaps{column-gap:20px}
+  .profileGaps dt{font-size:13px}
+  .profileGaps dd{font-size:18px}
+}
+@container(max-width:390px){
+  #main .viewSwitch button{flex:1 1 auto;font-size:12px;padding-inline:1px;min-width:0}
+  .mobilityProfile table{font-size:12px}
+}
+@container(max-width:580px){
+  #main .mobilityTools:not(:has(#mobilityYear)) label:has(#mobilityArea){grid-column:2;grid-row:1}
+  #main .mobilityTools:not(:has(#mobilityYear)) label:has(#mobilityInterval){grid-row:2}
+  #main .study .tools.mobilityTools:not(:has(#mobilityYear)) .studyActions{grid-column:1/-1;grid-row:3}
+}

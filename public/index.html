@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Yarpuy</title>
+  <!-- Inline favicon.svg so repeated map selections do not fetch the tab icon again. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHRpdGxlPllhcnB1eTwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iI2ZmZiIvPgogIDxkZWZzPgogICAgPGcgaWQ9ImNsaW1iZXIiPgogICAgICA8Y2lyY2xlIGN4PSI1LjIiIGN5PSIxLjciIHI9IjEuNiIgZmlsbD0iY3VycmVudENvbG9yIi8+CiAgICAgIDxwYXRoIGQ9Ik0xIDcuMyAyIDUuMSA0LjQgNC4yIDYuNSA2IDguMSA2LjVNNC40IDQuMiAzLjYgNy42IDIuMyAxMk0zLjYgNy42IDYuNCA4LjUgNi4yIDEwLjYiIHN0cm9rZT0iY3VycmVudENvbG9yIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS42NSIvPgogICAgPC9nPgogIDwvZGVmcz4KICA8ZyBmaWxsPSIjMTcyYzQxIiBjb2xvcj0iIzE3MmM0MSI+CiAgICA8dXNlIGhyZWY9IiNjbGltYmVyIiB4PSIxLjciIHk9IjE1Ii8+CiAgICA8cGF0aCBkPSJNMSAzMWwxLjUtNC40aDRMNy42IDI1SDE5bDItMi41SDMxVjMxeiIvPgogIDwvZz4KICA8ZyBmaWxsPSIjYmY0ZTM2IiBjb2xvcj0iI2JmNGUzNiI+CiAgICA8dXNlIGhyZWY9IiNjbGltYmVyIiB4PSI5LjUiIHk9IjguMiIvPgogICAgPHBhdGggZD0iTTkuNyAyMy44bDEuNS00aDMuNWwxLTEuNkgyNmwxLjgtMkgzMXY1LjFIMjAuNWwtMiAyLjV6Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNkOThiMmIiIGNvbG9yPSIjZDk4YjJiIj4KICAgIDx1c2UgaHJlZj0iI2NsaW1iZXIiIHg9IjIwIiB5PSIuOSIvPgogICAgPHBhdGggZD0iTTE5LjIgMTdsMS41LTQuNGgzLjdsMS0xLjZIMzF2NGgtMy44bC0xLjggMnoiLz4KICA8L2c+Cjwvc3ZnPgo=">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./atlas.css">
+  <link rel="stylesheet" href="./panels.css">
+  <link rel="stylesheet" href="./exposure.css">
+  <link rel="stylesheet" href="./employmentDetails.css">
+  <link rel="stylesheet" href="./poverty.css">
+  <link rel="stylesheet" href="./surveyGaps.css">
+  <link rel="stylesheet" href="./variance.css">
+  <link rel="stylesheet" href="./gender.css">
+  <link rel="stylesheet" href="./mobility.css">
+  <link rel="stylesheet" href="./yarpuy.css">
+  <link rel="stylesheet" href="./perspective.css">
+  <link rel="stylesheet" href="./profiles.css">
+  <link rel="stylesheet" href="./contributions.css">
+  <link rel="stylesheet" href="./facts.css">
+  <script defer src="./territories.js"></script>
+  <script defer src="./atlas.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <button type="button" id="skip" data-action="skip">Ir al contenido</button>
+  <aside id="sidebar"></aside>
+  <div id="app">
+    <header id="header"></header>
+    <main id="main" tabindex="-1">
+      <p id="selectionNotice" role="status" hidden></p>
+      <div id="atlas"></div>
+      <article id="studies" hidden></article>
+      <article id="series" hidden>
+        <div id="heading"></div>
+        <section id="controls"></section>
+        <section id="panel">
+          <div id="summary"></div>
+          <div id="visual"></div>
+        </section>
+        <div id="seriesInsights"></div>
+        <footer id="note"></footer>
+        <details id="method"></details>
+        <section class="territorial study" id="growth" hidden></section>
+      </article>
+    </main>
+  </div>
+  <noscript>Active JavaScript para consultar las series. Enable JavaScript to view data.</noscript>
+</body>
+</html>
