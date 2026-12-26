@@ -22,6 +22,11 @@ export function methodsNav(l,view='overview'){
 }
 
 export function methods(l){
+  const repositories=[
+    ['ENAHO-Peru','https://github.com/paulcorcuera/ENAHO-Peru'],
+    ['EPEN-Peru','https://github.com/paulcorcuera/EPEN-Peru'],
+    ['PLAME-Peru-public','https://github.com/paulcorcuera/PLAME-Peru-public']
+  ];
   const rows=[
     ['EPEN',l('Encuesta Permanente de Empleo Nacional, INEI','National Employment Survey, INEI'),
       l('Residentes desde los 14 años. El factor anual fac300_anual se usa para los años completos de 2022 a 2025. Lima y Callao forman un dominio. El mapa y las fichas se refieren a la residencia.',
@@ -49,6 +54,13 @@ export function methods(l){
     'Yarpuy is an independent academic observatory. We update the figures after validating the new data. Each view identifies its observation period.')}</p>
     <h2>${l('Comparar las fuentes','Compare sources')}</h2>
     ${methodsNav(l)}
+    <h2 id="sourceRepos">${l('Repositorios en GitHub','GitHub repositories')}</h2>
+    <p>${l('Cada repositorio explica cómo descargar los datos originales y prepararlos en Python o Stata.',
+      'Each repository explains how to download the original data and prepare it in Python or Stata.')}</p>
+    <nav class="themeLinks" aria-labelledby="sourceRepos">
+      ${repositories.map(([name,url])=>`<a href="${url}#${l('español','english')}" target="_blank" rel="noopener noreferrer"
+        aria-label="${name} ${l('(se abre en otra pestaña)','(opens in a new tab)')}">${name} <span aria-hidden="true">↗</span></a>`).join('')}
+    </nav>
     <h2>${l('Cómo leer las cifras','Reading the figures')}</h2>
     <p>${l('La RMV nominal es una cifra oficial reproducida. Las tasas, recuentos y distribuciones son cálculos de Yarpuy a partir de fuentes oficiales. Las transiciones, las descomposiciones de ingresos y los estudios de empresas dependen de supuestos de enlace o estimación.',
       'The nominal wage floor reproduces an official figure. Rates, counts and distributions are Yarpuy calculations from official sources. Transitions, earnings decompositions and firm studies depend on matching or estimation assumptions.')}</p>

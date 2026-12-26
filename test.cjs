@@ -22,14 +22,19 @@ const packaged=fs.readdirSync(publicDir,{recursive:true,withFileTypes:true})
 assert.deepEqual(packaged.sort(),assets);
 const ccBy='https://creativecommons.org/licenses/by/4.0/';
 const repository='https://github.com/paulcorcuera/Yarpuy';
+const sourceRepos=['ENAHO-Peru','EPEN-Peru','PLAME-Peru-public'].map(name=>'https://github.com/paulcorcuera/'+name);
 const mitText=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 assert.equal(mitText(path.join(publicDir,'LICENSE.txt')),mitText(path.join(__dirname,'LICENSE')));
 assert.match(mitText(path.join(publicDir,'LICENSE.txt')),/^MIT License\n\nCopyright \(c\) 2026 Paul J\. Corcuera\n/);
 const {about}=require('./public/market.js');
+const {methods}=require('./public/methods.js');
 for(const language of [0,1]){
   const html=about((...variants)=>variants[language]);
   for(const url of [ccBy,'./LICENSE.txt','./fonts/OFL.txt'])assert(html.includes('href="'+url+'"'),url);
   assert(html.includes(language?'Reuse and attribution':'Cómo reutilizar y citar'));
+  const guide=methods((...variants)=>variants[language]);
+  assert(guide.includes(language?'GitHub repositories':'Repositorios en GitHub'));
+  for(const url of sourceRepos)assert(guide.includes('href="'+url+(language?'#english':'#español')+'"'),url);
 }
 for (const asset of assets) {
   if(!/\.(js|css|html|svg|json|md)$/.test(asset))continue;
@@ -39,7 +44,10 @@ for (const asset of assets) {
     assert(content.includes('href="'+repository+'"'));
     content=content.replace('href="'+repository+'"','');
   }
-  if(asset==='methods.js')content=content.replace(payrollSourceUrl,'');
+  if(asset==='methods.js'){
+    content=content.replace(payrollSourceUrl,'');
+    for(const url of sourceRepos)content=content.replace("'"+url+"'","''");
+  }
   if(asset==='market.js')content=content.replace(ccBy,'').replace('https://repositorio.minedu.gob.pe/handle/20.500.12799/11159','').replace('https://bdpi.cultura.gob.pe/pueblos/quechuas','');
   assert(!/Dropbox|Users[\\/]|\.dta|Comisi[oó]n|UUID_|codperso|conglome,|https?:\/\/|api[_-]?key|password/i.test(content),asset);
 }
@@ -1677,6 +1685,17 @@ async function test(){
             assert.equal(await link.getAttribute('href'),payrollSourceUrl);
             assert.equal(await link.getAttribute('target'),'_blank');
             assert.match(await link.innerText(),/datos abiertos|open data/);
+          }
+          if(page==='methods'){
+            const repos=p.getByRole('navigation',{name:lang?'GitHub repositories':'Repositorios en GitHub'}).getByRole('link');
+            assert.equal(await repos.count(),sourceRepos.length);
+            for(const [i,url] of sourceRepos.entries()){
+              const link=repos.nth(i);
+              assert(await link.isVisible());
+              assert.equal(await link.getAttribute('href'),url+(lang?'#english':'#español'));
+              assert.equal(await link.getAttribute('target'),'_blank');
+              assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+            }
           }
           if(page==='perspective'){
             await select('perspectiveRegion','20');
