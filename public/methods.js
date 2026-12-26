@@ -45,8 +45,8 @@ export function methods(l){
         'Main earnings use CPI for the month before interview. All-job percentiles use annual mean CPI. Earnings below one minimum wage do not establish a legal violation.')]
   ];
   return `<article class="about methods"><h1>${l('Fuentes y métodos','Sources and methods')}</h1>
-    <p>${l('Yarpuy es un observatorio académico independiente. La edición local se actualiza al incorporar y validar nuevos archivos. Cada vista identifica el periodo observado.',
-    'Yarpuy is an independent academic observatory. The local edition is updated when new files are added and validated. Each view identifies its observation period.')}</p>
+    <p>${l('Yarpuy es un observatorio académico independiente. Actualizamos las cifras después de validar los nuevos datos. Cada vista identifica el periodo observado.',
+    'Yarpuy is an independent academic observatory. We update the figures after validating the new data. Each view identifies its observation period.')}</p>
     <h2>${l('Comparar las fuentes','Compare sources')}</h2>
     ${methodsNav(l)}
     <h2>${l('Cómo leer las cifras','Reading the figures')}</h2>

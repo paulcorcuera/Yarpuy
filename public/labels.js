@@ -85,7 +85,6 @@ export const labels = {
   research:['Investigación de Yarpuy','Yarpuy research'],
   officialRate:['RMV oficial y cálculo real de Yarpuy','Statutory rate and Yarpuy real values'],
   calculation:['Cálculos de Yarpuy','Yarpuy estimates'],
-  privateMode:["Edición privada","Private edition"],
 
   subjects: ["Empleo e informalidad","Employment and informality"], formalJobs:["Empleo formal privado","Formal private employment"],
   informality:["Informalidad laboral","Labor informality"],
@@ -203,7 +202,7 @@ export const labels = {
   method_payroll:[
     "Conteo mensual sin ponderar de puestos asalariados privados registrados en la Planilla Electrónica del MTPE. Una persona puede ocupar varios puestos. El departamento corresponde al establecimiento. Sexo, departamento, tamaño de empresa e industria son cortes separados. El total conserva categorías sin información e industrias pequeñas omitidas del selector. Se preservaron registros con campos incompletos, incluidos casos de 2024. La revisión del archivo puede diferir de boletines anteriores.",
     "Unweighted monthly count of private wage jobs in MTPE electronic payroll records. One person can hold multiple jobs. Department refers to the establishment. Sex, department, firm size and industry are separate breakdowns. Totals retain unknown categories and small industries omitted from the selector. Records with incomplete fields were retained, including cases in 2024. File revisions may differ from earlier bulletins."],
-  failure:["No se pudo abrir la edición local. Reinicie el servidor.","Could not open this local edition. Restart the server."]
+  failure:["No se pudo abrir Yarpuy. Vuelve a cargar la página.","Could not open Yarpuy. Please reload the page."]
 };
 
 // One topic per page. The guide below the introduction links to a subset of the same pages.

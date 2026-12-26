@@ -267,7 +267,7 @@ function shell(){
       <summary><span>${t(id)}</span>${icon('down')}<small>${hint[lang]}</small></summary>
       ${nav(pages)}</details>`).join('');
   const evidence=['surveyGaps','variance','gender','mobility','transitions','exposure','contributions'].includes(key)?t('research'):
-      key==='minimum'?t('officialRate'):key==='inicio'?t('methods'):!section?t('privateMode'):t('calculation');
+      key==='minimum'?t('officialRate'):!section?t('methods'):t('calculation');
   const lockup=`<span>Yarpuy<small>${t('subtitle')}</small></span>`;
   $('skip').textContent=lang?'Skip to content':'Ir al contenido';
   sidebar.innerHTML=`<a class="brand" href="#inicio">${lockup}</a>
@@ -281,7 +281,7 @@ function shell(){
     <div class="crumb">${section?`<a href="#inicio">${t('inicio')}</a><b>/</b><span>${t(section)}</span><b>/</b>`:''}<strong>${t(key)}</strong></div>
     <a class="compactBrand" href="#inicio">${lockup}</a>
     <a href="#methods" class="privateMode" title="${t('methods')}">${evidence}</a>
-    <button id="share" title="${lang?'Copy local link':'Copiar enlace local'}" aria-label="${lang?'Copy local link':'Copiar enlace local'}">
+    <button id="share" title="${lang?'Copy link':'Copiar enlace'}" aria-label="${lang?'Copy link':'Copiar enlace'}">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M7 11l-2 2a5 5 0 0 0 7 7l3-3M17 13l2-2a5 5 0 0 0-7-7L9 7"/></svg>
       <span>${lang?'Copy link':'Copiar enlace'}</span></button>
     <div class="language" role="group" aria-label="${lang?'Language':'Idioma'}">${button('lang',0,'ES',!lang)}<i></i>${button('lang',1,'EN',!!lang)}</div>`;
@@ -973,11 +973,11 @@ async function copyLink(button){
   const link=location.href.split('#')[0]+(location.hash||'#inicio')+'?'+query;
   try{
     await navigator.clipboard.writeText(link);
-    button.dataset.copied=lang?'Local link copied':'Enlace local copiado';
+    button.dataset.copied=lang?'Link copied':'Enlace copiado';
     button.setAttribute('aria-live','polite');
     setTimeout(()=>delete button.dataset.copied,2500);
   }catch{
-    window.prompt(lang?'Copy the local link':'Copie el enlace local',link);
+    window.prompt(lang?'Copy the link':'Copie el enlace',link);
   }
 }
 document.addEventListener('click',e=>{

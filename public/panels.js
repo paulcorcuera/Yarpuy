@@ -357,7 +357,7 @@ export async function showStudy(key,lang,container,restoreTable){
     }
     rerender();
   }catch(error){
-    root.textContent=l('No se pudo cargar esta vista. Reinicie el servidor local.','Could not load this view. Restart the local server.');
+    root.textContent=l('No se pudo cargar esta vista. Vuelve a cargar la página.','Could not load this view. Please reload the page.');
     console.error(error);
   }
 }

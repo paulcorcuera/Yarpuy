@@ -1,5 +1,4 @@
-// Optional Windows smoke test. Requires Playwright and Chrome.
-const {chromium} = require('playwright');
+// --assets-only runs cross-platform. The complete Windows browser test needs Playwright and Chrome.
 const {spawn,execFileSync} = require('node:child_process');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +18,7 @@ const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLi
   'employmentDetails.js','employmentDetails.css','poverty.js','poverty.css','underemployment.json','poverty.json','transitions.json'].sort();
 const payrollSourceUrl='https://www.datosabiertos.gob.pe/dataset/puestos-de-trabajo-registrados-en-el-sector-formal-asalariado-privado-periodo-primer-0';
 const packaged=fs.readdirSync(publicDir,{recursive:true,withFileTypes:true})
-  .filter(f=>f.isFile()).map(f=>path.relative(publicDir,path.join(f.parentPath,f.name)).replaceAll('\\','/'));
+  .filter(f=>!f.isDirectory()).map(f=>{ assert(f.isFile(), 'Expected a regular file: '+f.name); return path.relative(publicDir,path.join(f.parentPath,f.name)).replaceAll('\\','/'); });
 assert.deepEqual(packaged.sort(),assets);
 for (const asset of assets) {
   if(!/\.(js|css|html|svg|json|md)$/.test(asset))continue;
@@ -476,6 +475,11 @@ for(const [code,territory] of Object.entries(under.data)){
     for(const g of [r,r.formal,r.informal])near(g.under.rate,g.hours.rate+g.income.rate);
   }
 }
+if(process.argv.includes('--assets-only')){
+  console.log('Verified '+assets.length+' dashboard assets and aggregate consistency.');
+  process.exit(0);
+}
+const {chromium}=require('playwright');
 const offline=process.argv.includes('--offline');
 const policy="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 function listeners(){

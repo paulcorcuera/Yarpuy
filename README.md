@@ -44,8 +44,10 @@ Las cifras que escribes en el relato son fijas. Cambiar una selección permite c
 
 Con Node 22.7 o posterior, `node test_hechos.mjs` contrasta cifras, rangos y filtros en ambos idiomas, y valida el formato. La prueba espera encontrar los porcentajes citados en esta edición. Si cambias el argumento, revisa también esa expectativa. Con Chrome instalado, `npm install` y `npm test` permiten ejecutar además la prueba del visor en Windows en el puerto 18765. Como alternativa, `node test.cjs --offline` simula las respuestas HTTP con los mismos archivos.
 
-## Futuro acceso privado en yarpuy.pe
+## Publicación en GitHub Pages
 
-El repositorio local y el servidor de vista previa son independientes del alojamiento. El servidor escucha únicamente en `127.0.0.1`. No hay despliegue ni autenticación de producción configurados.
+El repositorio de trabajo se mantiene privado. El sitio en GitHub Pages es público. El flujo de publicación sube únicamente la carpeta `public/`, incluida la totalidad de los datos agregados, los archivos Markdown y el PDF. Mantén fuera de esa carpeta los borradores, los microdatos y las credenciales.
 
-Cuando esté disponible el dominio, configura el alojamiento para servir exclusivamente `public/`, sin paso de compilación. Exige autenticación antes de entregar cualquier ruta, incluidos JSON, Markdown y PDF. Restringe también las direcciones de prueba y el dominio del proveedor. Comprueba en una sesión sin iniciar que ni la portada ni una URL directa de datos sean accesibles antes de invitar lectores. Mantén fuera de `public/` los insumos, las credenciales y las notas privadas de trabajo.
+Los cambios de `public/` en la rama `main` pasan por `node test_hechos.mjs` y `node test.cjs --assets-only`. Si las pruebas pasan, GitHub publica el sitio. Puedes consultar la dirección activa y el último despliegue en [Actions](https://github.com/paulcorcuera/Yarpuy/actions/workflows/pages.yml). También se puede publicar manualmente desde ese flujo.
+
+El dominio previsto es `yarpuy.pe`. La dirección de producción se configura en Settings → Pages. Se usan rutas relativas para conservar las vistas y los enlaces con filtros tanto en un subdirectorio como en la raíz del dominio.
