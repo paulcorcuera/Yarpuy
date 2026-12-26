@@ -7,6 +7,7 @@ const path = require('node:path');
 const {setTimeout: delay} = require('node:timers/promises');
 
 const port = '18767';
+const markdown = ['hechos/es.md', 'hechos/en.md', 'textos/es.md', 'textos/en.md'];
 
 async function check(dir, live, lanAddress) {
   const address = (lanAddress || '127.0.0.1') + ':' + port;
@@ -37,12 +38,16 @@ async function check(dir, live, lanAddress) {
       .filter(([proto, , remote, , pid]) => proto === 'TCP' && remote.endsWith(':0') && +pid === server.pid);
     assert.deepEqual(sockets.map(row => row[1]), [address]);
 
-    for (const route of ['serve.ps1', 'preview.js', 'hechos/draft.md', '..%2fserve.ps1']) {
+    for (const route of ['serve.ps1', 'preview.js', 'hechos/draft.md', 'textos/draft.md', 'textos/ES.md', '..%2fserve.ps1']) {
       assert.equal((await request(route)).status, 404, route);
     }
-    assert([404, 405].includes((await request('hechos/es.md', 'POST')).status));
+    for (const route of markdown) {
+      assert([404, 405].includes((await request(route, 'POST')).status), route);
+      assert.deepEqual(await read(route, /^text\/markdown; charset=utf-8$/), fs.readFileSync(file(route)), route);
+    }
+    assert.deepEqual(await read('pageCopy.js', /^text\/javascript; charset=utf-8$/), fs.readFileSync(file('pageCopy.js')));
     if (!live) {
-      for (const route of ['', 'index.html', 'style.css', 'app.js', 'hechos/es.md', 'favicon.svg']) {
+      for (const route of ['', 'index.html', 'style.css', 'app.js', 'favicon.svg']) {
         assert.deepEqual(await read(route), fs.readFileSync(file(route || 'index.html')), route);
       }
       for (const route of ['__preview.js', '__preview-version']) assert.equal((await request(route)).status, 404);
@@ -52,15 +57,15 @@ async function check(dir, live, lanAddress) {
     assert.match((await read('')).toString(), /<script\b[^>]*\bsrc=["']\.?\/__preview\.js["']/);
     assert.match((await read('__preview.js', /javascript/)).toString(), /__preview-version/);
     const version = async () => (await read('__preview-version', /^text\/plain\b/)).toString().trim();
-    for (const route of ['style.css', 'hechos/es.md']) {
+    for (const route of ['style.css', 'pageCopy.js', ...markdown]) {
       const initial = await version();
       assert(initial);
       assert.equal(await version(), initial);
       assert.deepEqual(await read(route), fs.readFileSync(file(route)), route);
       fs.appendFileSync(file(route), '\n\n');
       assert.deepEqual(await read(route), fs.readFileSync(file(route)), route);
-      // On loopback the notes update in place. LAN clients need a page reload.
-      assert.equal(await version() !== initial, !!lanAddress || route === 'style.css', route);
+      // On loopback both sets of Markdown update in place. LAN clients need a page reload.
+      assert.equal(await version() !== initial, !!lanAddress || !markdown.includes(route), route);
     }
     if (lanAddress) {
       execFileSync('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-File',
@@ -80,7 +85,9 @@ async function test() {
     for (const name of ['serve.ps1', 'preview.js', 'public']) {
       fs.cpSync(path.join(__dirname, name), path.join(dir, name), {recursive: true});
     }
-    fs.writeFileSync(path.join(dir, 'public', 'hechos', 'draft.md'), 'Private draft');
+    for (const folder of ['hechos', 'textos']) {
+      fs.writeFileSync(path.join(dir, 'public', folder, 'draft.md'), 'Private draft');
+    }
     await check(dir, false);
     await check(dir, true);
     // LAN tests expose the preview temporarily and require explicit opt-in.

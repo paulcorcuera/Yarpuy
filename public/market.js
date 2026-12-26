@@ -1,13 +1,13 @@
 // Shared, aggregate-only ENAHO cross-tabs. Row percentages have their own base.
+import {copy} from './pageCopy.js';
+
 export const finding=(l,copy)=>copy?`<section class="findings"><h2>${l('Hechos destacados','Key findings')}</h2><p>${copy}</p></section>`:'';
-export const geoNote=l=>l('La EPEN reúne Lima y Callao en uno de sus 24 dominios regionales. La ENAHO y la planilla distinguen los 24 departamentos y la Provincia Constitucional del Callao. En las encuestas se usa la residencia.',
-  'EPEN combines Lima and Callao in one of 24 regional domains. ENAHO and payroll data distinguish the 24 departments and the Constitutional Province of Callao. Survey geography refers to residence.');
+export const geoNote=l=>copy(l,'tendencias.geography');
 export const industryNames=l=>[
   l('Agricultura, silvicultura y pesca','Agriculture, forestry and fishing'),l('Minería','Mining'),l('Manufactura','Manufacturing'),
   l('Construcción','Construction'),l('Comercio','Trade'),l('Transporte y almacenamiento','Transport and storage'),
   l('Servicios','Services'),l('Servicios básicos','Utilities')];
-export const classification=l=>l('Industria de la ocupación principal según la actividad de la unidad productiva (P506R4, CIIU Rev. 4). La sección A incluye agricultura, ganadería, caza, silvicultura, pesca y acuicultura (01–03). Minería B (05–09), manufactura C (10–33), servicios básicos D–E (electricidad, gas, agua y saneamiento, 35–39), construcción F (41–43), comercio y reparación de vehículos G (45–47), transporte y almacenamiento H (49–53) y servicios I–U (55–99). La ocupación describe las tareas de la persona.',
-  'Industry is the economic activity of the main job’s production unit (P506R4, ISIC Rev. 4). Section A includes agriculture, livestock, hunting, forestry, fishing and aquaculture (01–03). Mining B (05–09), manufacturing C (10–33), utilities D–E (electricity, gas, water and waste management, 35–39), construction F (41–43), trade and vehicle repair G (45–47), transport and storage H (49–53) and services I–U (55–99). Occupation describes the tasks a person performs.');
+export const classification=l=>copy(l,'industry.classification');
 
 const colors=['var(--formal)','var(--informal)','var(--self)','var(--unpaid)'];
 function stackedIndustries(order,industries,groups,within,share,l) {
@@ -30,11 +30,7 @@ function stackedIndustries(order,industries,groups,within,share,l) {
 }
 export function about(l){
   return `<article class="about"><h1>${l('Acerca de Yarpuy','About Yarpuy')}</h1>
-    <p>${l('Yarpuy es una iniciativa académica independiente de alcance nacional. Busca entender mejor el mercado laboral peruano mediante el análisis empírico riguroso y transparente de los trabajadores, las empresas, los ingresos, la informalidad, la movilidad y la desigualdad.',
-      'Yarpuy is an independent academic initiative covering all of Peru. It aims to deepen understanding of the Peruvian labor market through rigorous, transparent empirical research on workers, firms, earnings, informality, mobility and inequality.')}</p>
-    <p>${l('En quechua norteño, <em>yarpuy</em> significa «idea» o «pensamiento». En la variedad Inkawasi-Kañaris, hablada en zonas de Lambayeque y Piura, también significa «pensar». El nombre une la vocación de investigación del observatorio con sus raíces en el norte del Perú.',
-      'In northern Quechua, <em>yarpuy</em> means “idea” or “thought”. In the Inkawasi-Kañaris variety spoken in parts of Lambayeque and Piura, it also means “to think”. The name connects the observatory’s research mission to its roots in northern Peru.')}</p>
-    <p>${l('Las estimaciones son propias y no expresan posiciones oficiales.','The estimates are the authors’ own and do not represent official positions.')}</p>
+    ${copy(l,'about.intro')}
     <h2>${l('Cómo reutilizar y citar','Reuse and attribution')}</h2>
     <p>${l('Puedes compartir y adaptar los artículos originales de Yarpuy y el diseño de sus gráficos bajo','You can share and adapt Yarpuy’s original articles and chart designs under')} <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noreferrer" target="_blank">CC BY 4.0</a>.
       ${l('Da crédito a Paul J. Corcuera y a Yarpuy, enlaza la vista original y la licencia e indica los cambios que hagas.',
@@ -109,8 +105,7 @@ export function industryPanel(deps){
     `<button class="profileLink" data-market="back">${l('Ver categorías laborales en la EPEN','Show EPEN employment status')} →</button>`+toolbar+body+
     notes(l('Cálculo de Yarpuy con la ENAHO del INEI. Ocupados de 14 años o más, ponderados con fac500a. Los independientes incluyen empleadores. * Estimación referencial. — Base insuficiente.',
         'Yarpuy calculations using INEI’s ENAHO. Employed residents aged 14+, weighted by fac500a. Self-employed workers include employers. * Low precision. — Insufficient sample.'),
-      '<p>'+classification(l)+'</p><p>'+geoNote(l)+'</p><p>'+l('La distribución por rama suma 100 dentro de la selección. La composición de cada rama incluye el trabajo familiar sin pago y otros ocupados. Se requieren 30 observaciones, 10 conglomerados y tamaño efectivo de Kish de 20 por denominador. Se marca n menor de 100, menos de 30 conglomerados, varianza no positiva o CV superior a 15 %.',
-      'Industry shares sum to 100 within the selection. The breakdown includes unpaid family workers and other employment. Denominators require 30 observations, 10 clusters and a Kish effective sample size of 20. Flags indicate fewer than 100 observations or 30 clusters, nonpositive variance or a CV above 15%.')+'</p>');
+      classification(l)+geoNote(l)+copy(l,'industry.method'));
   root.onchange=e=>{s[e.target.id.slice(9)]=e.target.value;rerender()};
   root.onclick=e=>{
     const button=e.target.closest('button');

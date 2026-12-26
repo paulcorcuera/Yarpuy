@@ -299,12 +299,12 @@ for(const l of [en,es])for(const year of data.earnings.years){
     territories:blank,ageControl:blank,controls:blank,buttons:blank,switchPanel:blank,
     groupNames:()=>names,ageLabels:()=>({all:'all'}),byAge:()=>false,scales:()=>({rmv:'RMV'}),
     changeNames:()=>({level:'level'}),yearsOf:()=>({}),unitValue:()=>String,mark:blank,
-    priceNote:blank,heading:blank,regionName:blank,chartBlock:blank,table:blank,
+    priceNote:blank,copy:blank,regionName:blank,chartBlock:blank,table:blank,
     areaName:blank,finding:blank,drawPlot:(d,p)=>{plot=p;},download:(name,csv)=>{exported=csv;}
   });
   const s={view:'density',scale:'rmv',group:'all',area:'total',code:'00',age:'all',year,basis:'level'};
   const session={table:true},root={querySelector:()=>({})};
-  earnings({root,payload:data.earnings,l,fmt:(x,d=2)=>Number(x).toFixed(d),s,session,notes:blank,
+  earnings({root,payload:data.earnings,l,fmt:(x,d=2)=>Number(x).toFixed(d),s,session,heading:blank,notes:blank,
     regionName:blank,table:(columns,rows)=>{table=rows;return '';}});
   session.save();
   assert.equal(exported.length,1+data.earnings.groups.length*61);

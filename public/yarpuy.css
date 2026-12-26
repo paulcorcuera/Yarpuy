@@ -44,6 +44,13 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
 .about h2{font-size:16px;margin:30px 0 12px;padding-top:15px;border-top:1px solid var(--line)}
 .about h2~p{font-size:14px;color:var(--muted)}
 .about a{color:var(--teal);text-underline-offset:3px}
+.pageCopy:empty{display:none}
+.pageCopy{overflow-wrap:anywhere}
+.pageCopy a,[data-copy] a{color:var(--teal);text-underline-offset:3px}
+.territorial>.pageCopy,#seriesIntro>.pageCopy,#seriesInsights>.pageCopy{max-width:85ch;margin:14px 0;font-size:15px;line-height:1.65}
+.pageCopy ul{padding-inline-start:1.4em;list-style:disc}
+.pageCopy p+p,.studyMethod .pageCopy+p,.studyMethod p+.pageCopy,.studyMethod .pageCopy+.pageCopy{margin-top:8px}
+#copyWarning{padding:10px;border:1px solid currentColor;overflow-wrap:anywhere}
 #series .industryJump{padding:10px 13px;background:#e4f2ee;color:#115850;min-height:42px;border-radius:4px;font-size:14px;font-weight:600}
 #main [data-market="back"]{border:none;margin-top:10px;padding:4px 0;min-height:28px;color:var(--teal);font-size:13px}
 #main .industryBars{display:grid;gap:13px;margin:21px 0 5px}
@@ -84,7 +91,7 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
  #sidebar nav button,#sidebar footer button{min-height:44px}
  #header [data-action=menu]{min-width:42px;min-height:44px}
  .compactBrand{font-size:20px}
- .compactBrand small{max-width:220px;margin-top:2px}
+ .compactBrand small{max-width:220px;margin-top:2px;text-wrap:balance}
  .compactBrand .logo{display:block;width:39px;height:39px}
  #main{padding-top:16px}
 }
@@ -118,10 +125,14 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
  #header .language button{padding-inline:6px}
 }
 @media(max-width:405px){
- .compactBrand small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ /* Give the full observatory name its own line below the controls. */
+ .siteHeader{padding-bottom:20px}
+ .compactBrand{position:relative;height:44px;font-size:19px}
+ .compactBrand .logo{width:30px;height:30px}
+ .compactBrand small{position:absolute;top:100%;left:0;margin:0;max-width:none;white-space:nowrap;font-size:12px}
+ #header #share[data-copied]::after{top:calc(100% + 23px)}
 }
 @media(max-width:360px){
- .compactBrand .logo{width:32px;height:32px}
  #header .language button{min-width:34px}
 }
 @media(min-width:976px){
@@ -264,7 +275,6 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
  #main button.png{min-height:44px}
 }
 @media(max-width:375px){
- #header .compactBrand{padding-inline:0;font-size:16px}
  #header #share{min-width:32px}
 }
 @media print{

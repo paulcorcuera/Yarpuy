@@ -1,3 +1,4 @@
+import {inlineCopy} from './pageCopy.js';
 // Gender-specific AKM on open payroll records. No firm-level effects are served.
 const sexes=['men','women'];
 export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rerender,session}){
@@ -34,8 +35,7 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
     `Al valorar la asignación con las primas masculinas obtenemos ${log(main.maleSchedule)} puntos logarítmicos y con las femeninas, ${log(main.femaleSchedule)}.`,
     `Sorting amounts to ${log(main.maleSchedule)} log points at men’s estimated premiums and ${log(main.femaleSchedule)} at women’s premiums.`);
   const intro=`<div class="tools genderTools">
-    <p>${l('Empleo formal privado. Un pago por trabajador de 20 a 64 años en cada febrero observado.',
-      'Formal private employment. One payment per worker each February, ages 20–64.')}</p>
+    <p>${inlineCopy(l,'gender.population')}</p>
     <button data-tool="csv" id="genderCSV">${l('Descargar CSV','Download CSV')}</button></div>
     <section class="genderSummary" aria-label="${unit}">
     ${[[gap,main.gap],[sorting,main.sorting],[remainder,main.remainder]].map(([label,x])=>
@@ -73,9 +73,7 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
       `Valuing differences in employment shares across firms at men’s estimated premiums gives ${log(main.maleSchedule)} log points of sorting. Using women’s premiums gives ${log(main.femaleSchedule)}. The benchmark averages the two.`)}</p>
     ${table([l('Variante','Variant'),labels.firms,l('Brecha','Gap'),l('Asignación','Sorting')],
       Object.entries(scenarios).map(([k,name])=>[name,n(results[k].firms),log(results[k].gap),log(results[k].sorting)]))}
-    <p class="genderNote">${l(
-      'Las dos últimas columnas se miden en puntos logarítmicos. Cambiar el mínimo de Movers solo modifica las empresas que se comparan. Los demás ejercicios vuelven a estimar los modelos. El piso de S/ 600 en soles de junio de 2026 evalúa la sensibilidad a pagos pequeños.',
-      'The last two columns are in log points. Changing the minimum number of Movers only affects which firms enter the comparison. The other checks re-estimate the models. The S/ 600 threshold in June 2026 soles tests sensitivity to small payments.')}</p>
+    <p class="genderNote">${inlineCopy(l,'gender.sensitivity')}</p>
     <p class="genderNote">${l(
       `Para evaluar el sesgo por movilidad limitada, dividimos a los trabajadores al azar en dos grupos y estimamos las primas con el grupo opuesto al que usamos para medir el empleo. En las ${n(split.firms)} empresas que permanecen en las cuatro redes, la asignación pasa de ${fmt(split.pooled,4)} a ${fmt(split.crossfit,4)} puntos logarítmicos. Es una prueba de sensibilidad con una sola partición.`,
       `To assess limited mobility bias, we randomly split workers in half and estimated premiums using the half opposite the one used to measure employment shares. At the ${n(split.firms)} firms in all four networks, sorting changes from ${fmt(split.pooled,4)} to ${fmt(split.crossfit,4)} log points. This check uses a single split.`)}</p>
@@ -89,11 +87,8 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
       `Across adjacent months, reported sex agrees on ${pct(persons.agree/persons.comparable)} of comparable links and firm industry on ${fmt(100*firms.agree/firms.comparable,2)}%. From one February to the next, ${pct(annual.linked/annual.origin)} of worker codes and ${pct(employers.linked/employers.origin)} of firm codes recur. The dictionary describes a job identifier. Continuity of worker identity across employers remains an assumption.`),
     l(`Estimamos por sexo efectos fijos de trabajador y empresa, con indicadores de año y tramo de edad según educación inicial. El Largest Connected Set reúne ${n(coverage.men.network.firms)} empresas para los hombres y ${n(coverage.women.network.firms)} para las mujeres. Comparamos solo las empresas con suficiente movilidad en ambas redes. La brecha es la diferencia de medias de logaritmos en ese grupo. La diferencia porcentual de medias geométricas es 100 × (exp(brecha) − 1).`,
       `Separate models by sex include worker and firm fixed effects plus year and age-band indicators interacted with initial education. The Largest Connected Set contains ${n(coverage.men.network.firms)} firms for men and ${n(coverage.women.network.firms)} for women. We compare only firms with sufficient mobility in both networks. The gap is the difference in mean logs on this sample. Geometric means differ by 100 × (exp(gap) − 1) percent.`),
-    l('Card, Cardoso y Kline (2016, QJE, 131, 633–686) usan el valor agregado por trabajador para identificar empresas con poco excedente. Sin ese vínculo, sumar una constante a las primas de un sexo y restarla de sus efectos personales deja intacto el ajuste. Se identifica la asignación, pero no el aporte total de las empresas ni la diferencia media de primas dentro de ellas.',
-      'Card, Cardoso and Kline (2016, QJE, 131, 633–686) use value added per worker to identify low-surplus firms. Without that link, adding a constant to one sex’s firm premiums and subtracting it from worker effects leaves fitted values unchanged. Sorting is identified, while the total firm contribution and mean within-firm premium difference are not.'),
-    ...(payload.anchorReversal?[l(
-      'Imponer primas medias nulas en hoteles y restaurantes o en todas las empresas comparadas cambia incluso el signo de la diferencia interna. Ninguna de las dos restricciones tiene respaldo independiente en la planilla peruana.',
-      'Setting mean premiums to zero in hotels and restaurants or across all comparison firms even reverses the sign of the within-firm difference. Neither restriction has independent support in the Peruvian payroll.')]:[])
+    inlineCopy(l,'gender.identification'),
+    ...(payload.anchorReversal?[inlineCopy(l,'gender.anchor')]:[])
   ];
   root.innerHTML=heading(l('Empresas y brecha salarial por sexo','Firms and the gender pay gap'),source+', '+l('Perú','Peru')+' ('+period+')')+
     intro+chart+support+robustness+notes(note,method.map(p=>`<p>${p}</p>`).join(''))+

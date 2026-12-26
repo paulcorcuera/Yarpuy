@@ -1,3 +1,4 @@
+import {inlineCopy} from './pageCopy.js';
 import {industries} from './benchmark.js';
 
 // This comparison always shows both surveys and the same twelve payroll months.
@@ -31,15 +32,12 @@ export function levels({root,l,fmt,controls,heading,notes,table,download},data){
     const display=(name,items)=>table([name,...sources],items.map(([label,value])=>[label,...obs.map(s=>count(value(s)))]));
     const pct=x=>fmt(100*x,1)+' %';
     const method=[
-      l('Promediamos doce cortes mensuales de la Planilla privada del MTPE. Elegimos un puesto por identificador en el país según la mayor remuneración permanente registrada y después asignamos la ubicación. Dos puestos pueden ser simultáneos o sucesivos. El identificador público aproxima a una persona. El tope salarial del percentil 99 puede afectar la selección entre puestos pero deja intacto el conteo inicial.',
-        'We average twelve monthly MTPE private payroll counts. We select one job per identifier nationwide using the highest recorded regular pay, then assign location. Jobs can be concurrent or successive. Public identifiers approximate people. The 99th percentile pay cap can affect job selection but leaves the initial job count unchanged.'),
+      inlineCopy(l,'levels.payroll'),
       l('ENAHO y EPEN usan factores anuales, residencia y empleo principal de empleados y obreros privados en la semana de referencia. Aplicamos OCUPINF = 2 en ENAHO e INFORMAL_P = 2 en EPEN. Los intervalos del 95 % para las personas son ',
         'ENAHO and EPEN use annual weights, residence and the main job of private employees in the reference week. We use OCUPINF = 2 in ENAHO and INFORMAL_P = 2 in EPEN. The 95% intervals for headcounts are ')+
         obs.map((s,i)=>sources[i]+' ('+count(s.low)+'–'+count(s.high)+')').join(l(' y ',' and '))+'.',
-      l('Cada nivel local es el total nacional por la participación local. Multiplicamos la diferencia nacional por la participación media y la diferencia de participaciones por el total nacional medio. Son dos componentes contables de la diferencia inicial. Las otras pruebas cambian la definición y se interpretan por separado.',
-        'Each local level equals its national total times its local share. We multiply the difference in national totals by the mean share, and the difference in shares by the mean national total. These two components sum to the initial difference. Other tests change definitions and must be read separately.'),
-      l('Para el segundo empleo contamos solo a quienes quedan fuera del grupo de la primera fila. ENAHO identifica empleo asalariado privado secundario. EPEN permite observar ingreso dependiente secundario positivo, incluso imputado, sin distinguir al empleador. Ninguna prueba acredita el alta individual en Planilla.',
-        'For second jobs we count only people outside the first row. ENAHO identifies a private secondary employee job. EPEN observes positive secondary employee income, including imputed values, without identifying employer type. Neither test establishes individual payroll registration.')
+      inlineCopy(l,'levels.difference'),
+      inlineCopy(l,'levels.secondJob')
     ];
     const headingGap=l('Planilla menos encuesta','Payroll minus survey');
     root.innerHTML=heading(l('Puestos y personas','Jobs and people'),area+' ('+y+')')+
@@ -61,14 +59,13 @@ export function levels({root,l,fmt,controls,heading,notes,table,download},data){
       display(headingGap,branches)+'<p>'+l('Además quedan '+count(d.unknown)+' registros de Planilla sin rama. Las clasificaciones de actividad solo se pueden armonizar de forma aproximada.',
         'Another '+count(d.unknown)+' payroll records lack industry information. The industry classifications can only be matched approximately.')+'</p></div></details>'+
       '<details><summary>'+l('Formalidad y segundos empleos','Formality and second jobs')+'</summary><div class="pairedReading"><p>'+
-      l('Entre los asalariados privados que declaran un empleador con RUC, '+count(d.enaho.informalRuc)+' en ENAHO y '+count(d.epen.informalRuc)+' en EPEN tienen un empleo clasificado como informal. El registro de la empresa no acredita el alta del trabajador.',
-        'Among private employees reporting a tax-registered employer, '+count(d.enaho.informalRuc)+' in ENAHO and '+count(d.epen.informalRuc)+' in EPEN have a job classified as informal. Employer registration does not establish that the worker is on payroll.')+'</p><p>'+
+      l('Entre los asalariados privados que declaran un empleador con RUC, '+count(d.enaho.informalRuc)+' en ENAHO y '+count(d.epen.informalRuc)+' en EPEN tienen un empleo clasificado como informal.',
+        'Among private employees reporting a tax-registered employer, '+count(d.enaho.informalRuc)+' in ENAHO and '+count(d.epen.informalRuc)+' in EPEN have a job classified as informal.')+' '+inlineCopy(l,'levels.registration')+'</p><p>'+
       l('Fuera del grupo formal privado principal, ENAHO identifica '+count(d.enaho.secondary)+' personas con empleo asalariado privado secundario. EPEN registra '+count(d.epen.secondary)+' con ingresos secundarios dependientes de cualquier sector. Aun si todos esos empleos fueran formales privados, la diferencia persistiría.',
         'Outside the main formal private employee group, ENAHO identifies '+count(d.enaho.secondary)+' people with secondary private employee jobs. EPEN records '+count(d.epen.secondary)+' with secondary employee income in any sector. Even if all these jobs were formal and private, the difference would remain.')+'</p><p>'+
       l('Como prueba adicional, en ENAHO incluimos a quienes declaran contrato indefinido o a plazo fijo o descuentos de ley. En EPEN incluimos a quienes reportan un aporte previsional del empleador. Los totales llegan a '+count(d.enaho.broad)+' y '+count(d.epen.broad)+', respectivamente. Son criterios distintos y no prueban el registro del puesto.',
         'As a further check, in ENAHO we include employees reporting an open-ended or fixed-term contract or statutory deductions. In EPEN we include those reporting employer pension contributions. Counts reach '+count(d.enaho.broad)+' and '+count(d.epen.broad)+', respectively. The criteria differ and cannot confirm payroll registration.')+'</p></div></details>'+
-      notes(l('Cálculos de Yarpuy con la Planilla Electrónica del MTPE y las encuestas del INEI. Sin enlazar personas entre fuentes no podemos atribuir la diferencia restante a una causa única.',
-        'Yarpuy calculations using MTPE payroll and INEI surveys. Without matching people across sources we cannot attribute the remaining difference to a single cause.'),method.map(p=>'<p>'+p+'</p>').join(''));
+      notes(inlineCopy(l,'levels.source'),method.map(p=>'<p>'+p+'</p>').join(''));
     const metrics=[
       [l('Puestos al mes','Monthly jobs'),()=>d.jobs],
       [l('Identificadores al mes','Monthly identifiers'),()=>d.ids],

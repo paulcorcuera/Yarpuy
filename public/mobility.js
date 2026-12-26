@@ -1,3 +1,4 @@
+import {inlineCopy} from './pageCopy.js';
 // One person per interval. An unobserved destination is never a labor-market state.
 const pair = y => `${y}–${Number(y)+1}`;
 const bands = [0,5,10,20,40,60,80];
@@ -63,18 +64,13 @@ function profileView({l,fmt},data,flow,isEpen,area) {
       <th scope="col">${movers}<small>${count(data.movers)}</small></th>
       <th scope="col">${stayers}<small>${count(data.stayers)}</small></th></tr></thead>
       <tbody>${rows.map(([k,[a,b]])=>`<tr><th scope="row">${fields[k]}</th>${cell(k,a,data.movers)}${cell(k,b,data.stayers)}</tr>`).join('')}</tbody></table>
-    <p class="studyHint">${l(
-      'Ingreso mensual positivo en soles corrientes y horas positivas de la ocupación principal. Se muestran promedios ponderados salvo la mediana y los porcentajes. La base de cada columna se indica de nuevo cuando cambia.',
-      'Positive monthly earnings in current soles and positive hours in the main job. Figures are weighted means except for the median and percentages. Column counts are repeated where they change.')}
+    <p class="studyHint">${inlineCopy(l,'mobility.profileGuide')}
       ${rows.some(([,stats])=>!stats[0])?l('Las rayas indican falta de muestra suficiente.','Dashes indicate insufficient sample support.'):''}</p>
     <h2>${contrast}</h2>${modelBlock}</section>`;
-  const method=[support,l('Los perfiles excluyen a quienes salen del empleo o carecen de clasificación en alguno de los dos años. Cada indicador utiliza sus propios datos válidos. La experiencia potencial es la edad menos la escolaridad y seis años, con mínimo cero. Aproxima el tiempo desde la salida de la escuela.',
-    'Profiles exclude exits from employment and missing classifications in either year. Each measure uses its own valid responses. Potential experience is age minus schooling minus six, floored at zero. It approximates time since leaving school.'),
+  const method=[support,inlineCopy(l,'mobility.profileMethod'),
     isEpen?l('Se toma INGTOTP de EPEN para el ingreso principal.','EPEN main-job earnings use INGTOTP.'):
-      l('ENAHO usa remuneración monetaria mensualizada o ganancia neta independiente. La antigüedad mide el tiempo declarado en la ocupación principal.',
-        'ENAHO uses monthly cash pay or net self-employment income. Tenure measures reported time in the main occupation.'),
-    l('Se ajusta el logaritmo del ingreso inicial mediante mínimos cuadrados ponderados en los casos completos, omitiendo los controles constantes. El porcentaje es 100 × (exp(β) − 1) para el coeficiente de cambio. Intervalo aproximado con errores agrupados por conglomerado inicial y corrección por grados de libertad. El ajuste no elimina la selección por características no observadas.',
-      'The model fits baseline log earnings by weighted least squares using complete cases and excluding constant controls. The percentage is 100 × (exp(β) − 1) for the mover coefficient. The approximate interval uses standard errors clustered at the baseline sampling unit with a degrees-of-freedom correction. Adjustment does not remove selection on unobserved characteristics.')];
+      inlineCopy(l,'mobility.tenure'),
+    inlineCopy(l,'mobility.adjustment')];
   const csv=rows.map(([k,[a,b]])=>[fields[k],a?.value,a?.n,b?.value,b?.n]);
   if(model)csv.push([contrast+' ('+raw+')',null,model.movers,null,model.stayers,model.raw],
                     [contrast+' ('+adj+')',null,model.movers,null,model.stayers,model.adjusted,model.low,model.high,model.clusters,controls]);
@@ -252,14 +248,10 @@ export function mobilityPanel(deps) {
   );
   const method=[
     ...(profile?[profile.method]:[]),
-    l('El mismo trimestre compara enero–marzo con enero–marzo del año siguiente y así sucesivamente. Se reúnen los cuatro trimestres. La separación posible es de 10 a 14 meses.',
-      'The same-quarter window compares January–March with January–March of the following year, and so on, pooling all four quarters. Interviews can be 10 to 14 months apart.'),
-    l('Residentes desde los 14 años. Para cada situación inicial, se divide la suma de pesos de quienes llegan al destino por la de todos los que tienen un destino conocido. El área, el sexo y la edad corresponden al inicio y se consultan por separado. La cobertura sin ponderar refleja también la rotación de la muestra y los filtros de identidad.',
-      'Residents aged 14 or older. Each probability divides the weight reaching a destination by total weight in the origin state with a known destination. Area, sex and age are separate baseline groups. Unweighted linkage coverage also reflects sample rotation and identity checks.'),
-    isEpen?l('EPEN usa la primera entrevista de cada persona en el año inicial. En los tres pares disponibles, todos los enlaces del mismo trimestre coinciden también en el mes. Se exige coincidencia del código de persona, sexo y fecha de nacimiento, con aumento de edad de cero o un año. Se excluyen identidades contradictorias. No se dispone de un factor longitudinal. El factor anual de origen no corrige la pérdida de seguimiento.',
-      'EPEN uses the first interview in the baseline year. For all three available year pairs, every same-quarter match is also a same-month match. The panel person code, sex and date of birth must agree, with an age increase of zero or one year. Conflicting identities are excluded. No longitudinal weight is available. The baseline annual weight does not adjust for attrition.')
-      :l('ENAHO usa el enlace oficial de personas, sexo coincidente y aumento de edad de cero a dos años. El corte del mismo mes conserva intervalos de doce meses. Las olas consecutivas incluyen entrevistas en meses distintos y pueden cambiar la composición de la muestra. El factor del par no se recalibra al restringir el mes o trimestre.',
-      'ENAHO uses official person links, consistent sex and an age increase of zero to two years. The same-month sample keeps twelve-month intervals. Consecutive waves also include interviews in different months and can change sample composition. Pair weights are not recalibrated for month or quarter restrictions.'),
+    inlineCopy(l,'mobility.interval'),
+    inlineCopy(l,'mobility.population'),
+    isEpen?inlineCopy(l,'mobility.epen')
+      :inlineCopy(l,'mobility.enaho'),
     l('La situación corresponde al empleo principal. Independientes incluye a quienes trabajan por cuenta propia y a los empleadores. Se distingue el desempleo abierto de la inactividad. ',
       'Employment status refers to the main job. Self-employment covers own-account workers and employers. Open unemployment is distinguished from inactivity. ')+
     (isEpen?l('La inactividad incluye el desempleo oculto. El trabajo sin pago incluye ayuda familiar y prácticas no remuneradas.',
@@ -267,8 +259,7 @@ export function mobilityPanel(deps) {
       :l('La condición de actividad se reconstruye con preguntas sobre trabajo, búsqueda y disponibilidad. El trabajo familiar sin pago exige al menos 15 horas por semana.',
       'Activity status is reconstructed from work, search and availability responses. Unpaid family work requires at least 15 hours per week.')),
     profiles?l('El CSV contiene el perfil elegido.','The CSV contains the selected profile.'):
-      l('Cada fila exige al menos 100 personas, 30 conglomerados y tamaño efectivo de Kish de 50. Los destinos con uno a cuatro casos se agrupan con otros de la misma fila. El CSV incluye todos los pares del grupo e intervalo seleccionados.',
-        'Rows require at least 100 people, 30 survey clusters and a Kish effective sample size of 50. Destinations with one to four observations are pooled with others in the same row. The CSV includes all year pairs for the selected group and interval.')
+      inlineCopy(l,'mobility.coverage')
   ].map(text=>`<p>${text}</p>`).join('');
   const scrollLeft=root.querySelector('.mobilityScroll')?.scrollLeft||0;
   const content=profiles?(profile?.html??`<p class="routeNotice" role="status">${l(

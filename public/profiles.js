@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 // ENAHO. Only validated codes from the current aggregate can enter the URL or HTML.
 export const ageLabels=l=>({all:l('Todas (14+)','All (14+)'),young:l('Jóvenes (15–29)','Youth (15–29)'),
   adult:l('30 años o más','Ages 30+')});
@@ -101,22 +102,16 @@ export function ageProfilesPanel(deps){
       (on&&visible.length===1?'disabled':'')+'><span>'+names[k]+'</span></button>';
   });
   plot.legend=choices.join('')+'<button class="restoreGroups" data-category="all" id="show-all">'+l('Mostrar todas','Show all')+'</button>';
-  const instructions=l('Selecciona las categorías en la leyenda. Ocultarlas conserva el denominador de cada grupo.',
-    'Select categories in the legend. Hiding categories keeps each age group’s denominator unchanged.');
-  const help=pop?l('El desempleo y la inactividad se expresan sobre la población de cada edad. La tasa de desempleo usa como base la fuerza laboral.',
-    'Unemployment and inactivity here are shares of each age group’s population. The unemployment rate uses the labor force.'):
-    l('Solo se incluyen categorías de ocupados. Para ver desempleo e inactividad, elige Población.',
-      'Only employed categories are included. Choose Population to see unemployment and inactivity.');
-  const method=l('Cada punto corresponde a un grupo de edad en el mismo año. No se sigue a las mismas personas. La ENAHO identifica la actividad de residentes de 14 años o más. Se excluyen situaciones de actividad desconocida. El corte de juventud del MTPE va de 15 a 29 años. La comparación con personas de 30 o más excluye a quienes tienen 14 años.',
-      'Each point describes one age group in the same year. Respondents are not followed over time. ENAHO covers residents aged 14 or older with known labor force status. The MTPE youth definition covers ages 15–29. The comparison with people aged 30 or older excludes 14-year-olds.')+
-    '</p><p>'+l('La ocupación principal determina la categoría. Los independientes incluyen a los empleadores. La categoría Otros ocupados reúne los casos residuales. La base de cada edad se calcula antes de seleccionar categorías. Se usa el factor anual fac500a y se tiene en cuenta el diseño muestral.',
-      'Categories use main-job status. Self-employment includes employers. Other workers covers remaining jobs. Each denominator is computed before selecting categories. Estimates use annual fac500a weights and account for the survey design.');
+  const instructions=inlineCopy(l,'ageProfiles.legend');
+  const help=pop?inlineCopy(l,'ageProfiles.population'):
+    inlineCopy(l,'ageProfiles.employed');
+  const method=copy(l,'ageProfiles.method');
   root.classList.add('ageProfiles');
   root.innerHTML=heading(l('Perfiles por edad','Age profiles'),'ENAHO ('+s.Year+')')+toolbar+
     '<p class="groupGuide">'+instructions+'</p>'+chartBlock(deps,plot)+
     '<p class="studyHint">'+help+'</p>'+
     notes(l('INEI, ENAHO. * Estimación referencial, con marcador hueco en el gráfico. Un guion indica una base insuficiente.',
-      'INEI, ENAHO. * Use with caution, shown as a hollow marker. A dash indicates an insufficient sample.'),'<p>'+method+'</p><p>'+criteria(l)+'</p>');
+      'INEI, ENAHO. * Use with caution, shown as a hollow marker. A dash indicates an insufficient sample.'),method+'<p>'+criteria(l)+'</p>');
   session.save=()=>download(['ENAHO','ages',s.Region,s.Area,s.Year,s.Sex,s.Bands,s.Base].join('_'),[
     [...header,age,l('Categoría','Category'),l('Personas','People'),baseLabel,l('Porcentaje','Percent'),l('Referencial','Flagged')],
     ...labels.flatMap((band,i)=>series.map(a=>[...values,band,a.name,base[i]?groups[i].people[a.color]:null,
@@ -161,14 +156,11 @@ export function workHoursPanel(deps){
     title:l('Densidad de horas trabajadas (% por hora)','Hours worked density (% per hour)'),
     xTitle:l('Horas trabajadas la semana anterior','Hours worked last week'),empty:insufficient(l)};
   const summary=[l('Grupo','Group'),l('Media (h)','Mean (h)'),l('Mediana (h)','Median (h)'),l('Ocupados estimados','Estimated workers')];
-  const method=l('Se incluyen ocupados con horas válidas de 0 a 168, aunque no reciban ingresos. Se cuentan las horas efectivas de la semana anterior en el trabajo principal (I513T) o se suman las de otras ocupaciones (I518), incluidas las identificadas al repreguntar (P515 y P517). La categoría corresponde al trabajo principal. Los independientes incluyen empleadores. Los cortes por edad comienzan a los 15 años y los demás a los 14.',
-      'Employed residents with 0–168 valid hours are included regardless of pay. Hours refer to actual work last week in the main job (I513T), with hours in other jobs added for the all-jobs measure (I518), including jobs identified by follow-up questions (P515 and P517). Main-job status defines the category. Self-employment includes employers. Age breakdowns start at 15, other breakdowns at 14.')+
-    '</p><p>'+l('La media y la mediana usan las horas originales y el factor anual fac500a. La mediana es el primer valor que acumula el 50 % del peso. Para la frecuencia se redondean las medias horas hacia arriba. La curva suaviza esas frecuencias con un núcleo gaussiano de ancho de banda de 2 horas y reflexión en cero.',
-      'The mean and median use reported hours and annual fac500a weights. The median is the first value reaching 50% of weight. Frequencies round half hours up. The curve smooths these frequencies with a Gaussian kernel, a two-hour bandwidth and reflection at zero.');
+  const method=copy(l,'workHours.method');
   root.innerHTML=heading(l('Horas trabajadas por semana','Hours worked per week'),'ENAHO ('+s.Year+')')+toolbar+
     chartBlock(deps,plot)+'<section class="detailBlock">'+table(summary,rows.map((row,i)=>[series[i].name,fmt(row?.mean),fmt(row?.median),fmt(row?.workers,0)]))+'</section>'+
     notes(l('INEI, ENAHO. Incluye jornadas de cero horas. * Precisión limitada de la media. Un guion señala una muestra insuficiente.',
-      'INEI, ENAHO. Zero hours are included. * Use the mean with caution. A dash indicates an insufficient sample.'),'<p>'+method+'</p><p>'+criteria(l)+'</p>');
+      'INEI, ENAHO. Zero hours are included. * Use the mean with caution. A dash indicates an insufficient sample.'),method+'<p>'+criteria(l)+'</p>');
   session.save=()=>download(['ENAHO','hours',s.Region,s.Area,s.Year,s.Jobs,s.Cut].join('_'),[
     [...header,...summary,l('Media referencial','Mean flagged'),l('Horas','Hours'),l('Densidad (% por hora)','Density (% per hour)'),l('Frecuencia observada (%)','Observed share (%)')],
     ...rows.flatMap((row,i)=>hours.map(h=>[...values,names[i],row?.mean,row?.median,row?.workers,row?+row.flag:null,h,series[i].values[h],row?(row.mass[h]??0):null]))]);

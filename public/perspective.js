@@ -1,3 +1,4 @@
+import {copy} from './pageCopy.js';
 const number = x => x.toLocaleString('en-US', {maximumFractionDigits:2});
 const soles = cut => 'S/ ' + number(cut.cents / 100);
 
@@ -171,6 +172,7 @@ export function perspective(root,l,data,imr,session={},download){
   };
   root.innerHTML=`<div class="pageTitle"><h1>${l('Mi ingreso laboral en perspectiva','My earnings in perspective')}</h1>
       <p id="compareSource" class="dataOrigin"></p></div>
+    ${copy(l,'perspective.intro')}
     <p id="compareNotice" class="routeNotice" role="status" hidden></p>
     <div class="tools incomeFilters">
       ${field('perspectiveDataset',l('Encuesta','Survey'),sources)}
@@ -232,8 +234,7 @@ export function perspective(root,l,data,imr,session={},download){
       <p id="limaWarning" class="incomeWarning"></p>
       <section id="monthlyCheck" hidden>
         <h3>${l('Verificación mensual para Lima Metropolitana y Callao','Monthly check for Metropolitan Lima and Callao')}</h3>
-        <p>${l('Para esta zona, la comparación con el IMR mensual del BCRP utiliza el ingreso sin pagos extraordinarios. La gráfica conserva el total y la referencia trimestral del INEI.',
-          'For this zone, compare the BCRP monthly threshold with earnings excluding irregular payments. The chart retains total earnings and the quarterly INEI benchmark.')}</p>
+        ${copy(l,'perspective.lima')}
         <div class="tools">
           ${field('metroMonth',l('Mes de entrevista','Interview month'),{})}
           <label><span>${l('Ingreso sin extraordinarios (S/)','Earnings excluding irregular pay (S/)')}</span>
@@ -249,6 +250,7 @@ export function perspective(root,l,data,imr,session={},download){
     </details>
     <p id="perspectivePrivacy">${l('El monto y las respuestas se procesan solo en este dispositivo. Se borran al salir o cambiar de idioma y quedan fuera del enlace compartido.',
       'Earnings and answers stay on this device. They are cleared on leaving or changing language and are excluded from shared links.')}</p>
+    ${copy(l,'perspective.reading')}
     <footer id="incomeSource"></footer>
     <details><summary>${l('Cómo se calcula','How this works')}</summary><div class="studyMethod" id="incomeMethod"></div></details>
     <div class="relatedStudy" id="incomeLinks"></div>`;
@@ -443,21 +445,9 @@ export function perspective(root,l,data,imr,session={},download){
         'Yarpuy estimates the 2025 quarterly IMR using ENAHO and INEI consumer prices. Zone options reflect those observed in the 2024 EPEN.'):
       epen?l(' El IMR del anexo de subempleo varía con la zona y el trimestre de entrevista. La distribución es anual.',
         'The IMR in the underemployment supplement varies by zone and interview quarter. The distribution is annual.'):'');
-    get('incomeMethod').innerHTML=`<p>${l(
-      'Un decil reúne aproximadamente una décima parte del grupo. Para cada corte tomamos el primer monto en céntimos que alcanza la fracción correspondiente del peso anual de la encuesta. Los empates pueden abarcar varios cortes. El cálculo incluye los ingresos que superan el eje del gráfico. Se excluyen ceros y faltantes.',
-      'Each decile represents roughly a tenth of the group. Each threshold is the first amount in cents reaching that share of the annual survey weight. Ties may span several thresholds. Earnings above the visible range are included. Zeros and missing amounts are excluded.')}</p>
-      <p>${l('La densidad muestra dónde se concentran los ingresos. Su área representa una proporción del grupo. Se estima con un núcleo gaussiano ponderado, ancho de S/ 150 y reflexión en cero. La acumulada une puntos publicados. El histograma, cuando está disponible, muestra intervalos de S/ 250 que incluyen el extremo superior. La posición se obtiene con los deciles ponderados, sin interpolar a partir del dibujo.',
-        'Density shows where earnings cluster. The area under the curve represents a share of the group. We use a weighted Gaussian kernel with a S/ 150 bandwidth and reflection at zero. The cumulative view connects published points. When available, the histogram uses S/ 250 bands including their upper endpoints. Your band comes from weighted deciles, without interpolation from the plot.')}</p>
-      ${epen?`<p>${l('La evaluación es orientativa para personas ocupadas. Se compara el ingreso mensual de todas las ocupaciones (INGTRABW) con el IMR sin redondear. Mostramos el umbral aproximado a céntimos. El IMR es una referencia estadística distinta del salario mínimo legal. El trimestre y la zona modifican solo la referencia.',
-        'This is an indicative assessment for employed people. Monthly earnings across jobs (INGTRABW) are compared with the unrounded IMR. Displayed thresholds are rounded to cents. The IMR is a statistical benchmark distinct from the legal minimum wage. Quarter and zone affect only the benchmark.')}</p>
-        ${estimated?`<p>${l('Para 2025 Yarpuy actualizó por separado los componentes alimentario y no alimentario de las líneas de pobreza de ENAHO 2024 con los precios de cada trimestre. Luego ponderó las líneas por dominio con los factores trimestrales de ENAHO 2025 y aplicó la relación entre miembros y perceptores de 2019. Al probar el método en 2024, la diferencia absoluta media con los 28 umbrales del INEI fue S/ 0.38.',
-          'For 2025 Yarpuy updated the food and nonfood components of the 2024 ENAHO poverty lines using quarterly prices. It then averaged the lines by zone using 2025 quarterly ENAHO weights and applied the 2019 ratio of household members to earners. In a 2024 check, the mean absolute difference across INEI’s 28 thresholds was S/ 0.38.')}</p>
-          <p>${l('La EPEN de 2025 no identifica la zona del IMR. Para cada departamento y área se ofrecen todas las zonas observadas durante 2024. Si hay varias, la banda abarca los cortes mínimo y máximo. La serie oficial de subempleo llega a 2024.',
-          'The 2025 EPEN does not identify the IMR zone. Each department and area offers all zones observed there in 2024. Where several apply, the band spans the lowest and highest thresholds. The official underemployment series shown ends in 2024.')}</p>`:''}
-        <p>${l('Con menos de 35 horas semanales, se identifica primero a quien deseaba y podía trabajar más. Para los demás se aplica el criterio de ingreso del anexo de 2024. En ese año, con los umbrales del INEI, esta regla reproduce los casos con ingreso positivo fuera de Lima Metropolitana y Callao. Dentro de ese ámbito hay 1,324 excepciones en 23,280 registros.',
-        'Below 35 weekly hours, willingness and availability for additional hours take priority. Everyone else is assessed using the earnings rule from the 2024 supplement. With INEI thresholds it matched positive earners outside Metropolitan Lima and Callao that year. Within that area there were 1,324 exceptions in 23,280 records.')}</p>`:
-        `<p>${l('La ENAHO mide aquí ingresos monetarios. Se consideran las ocupaciones secundarias identificadas tras las repreguntas P515. Para contrastar el IMR se requiere el ingreso de todas las ocupaciones de la EPEN del mismo año.',
-          'This ENAHO series measures cash earnings. It includes secondary jobs identified through follow-up questions P515. The IMR comparison requires all-job earnings under the EPEN definition for the same year.')}</p>`}`;
+    get('incomeMethod').innerHTML=copy(l,'perspective.method')+
+      (epen?copy(l,'perspective.epen')+(estimated?copy(l,'perspective.estimate'):'')+
+        copy(l,'perspective.hours'):copy(l,'perspective.enaho'));
     const jobs='#tendencias/'+code+'/'+(area==='rural'?'total':area)+'/secundaria/'+(epen?'annual':'history')+'/level/nominal/'+year;
     const related=epen?'#underemployment/'+code+'/'+(area==='rural'?'total':area)+'/2024/rate':
       '#distribution/'+code+'/'+(area==='rural'?'total':area)+'/'+year+'/nominal/density/level/'+group;

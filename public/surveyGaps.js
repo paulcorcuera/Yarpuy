@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 // Results are precomputed. All three comparisons use the first group minus the second.
 const parts = ['composition', 'structure'];
 const pick = (values, id, fallback) => Object.hasOwn(values, id) ? id : fallback;
@@ -103,8 +104,7 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
         `Robustness check (${methods[m].toLowerCase()}, ${models[x].toLowerCase()}).`);
   const robustness = `<details id="gapRobustness" ${robustOpen?'open':''}>
     <summary>${l('Pruebas de robustez','Robustness checks')}</summary>
-    <p>${l('Compare el modelo de referencia con un ajuste que excluye la industria o que repondera el primer grupo. La muestra y la brecha observada se conservan. La selección actualiza el análisis principal y su CSV.',
-           'Compare the benchmark with a model that omits industry or reweights the first group. The sample and observed gap stay fixed. Your choice updates the main analysis and its CSV.')}</p>
+    ${copy(l,'surveyGaps.robustness')}
     <div class="tools gapAlternatives">
       ${controls('gapMethod',l('Referencia','Reference'),methods,m)}
       ${controls('gapModel',l('Variables','Covariates'),models,x)}
@@ -201,26 +201,18 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
         'Includes employees, manual workers, domestic workers and paid trainees.')
     : l('Incluye trabajadores independientes.','Includes self-employed workers.');
   const details = [
-    l('Las cifras en soles y la población estimada corresponden a ingresos positivos. Los porcentajes de exclusión se calculan sobre todos los ocupados de cada grupo antes de aplicar ese filtro.',
-      'The amounts in soles and population estimates cover workers with positive earnings. Exclusion rates use all workers in each group before applying that filter.'),
-    l('La brecha resta el valor del segundo grupo al del primero. La descomposición es descriptiva y no identifica discriminación ni efectos causales.',
-      'The gap subtracts the second group’s value from the first. This descriptive breakdown cannot establish discrimination or causality.'),
-    l('Los controles básicos incluyen edad centrada en 40 años y su cuadrado, educación, residencia urbana, región (Lima y Callao juntos), mes de entrevista y sexo salvo en la comparación por sexo.',
-      'Basic controls include age centered at 40 and its square, education, urban residence, region (Lima and Callao combined), interview month and sex unless groups are defined by sex.'),
-    ...(x==='sector'?[l('Se añaden cinco industrias del empleo principal según la clasificación de la EPEN. Se distinguen actividades primarias, manufactura, construcción, comercio y servicios.',
-                        'We also control for the main job’s industry using EPEN’s five groups of primary activities, manufacturing, construction, trade and services.')]:[]),
-    l('Los aportes por categoría se centran con la distribución conjunta de ambos grupos. La constante absorbe el ajuste.',
-      'Categorical contributions are centered using the pooled distribution of both groups. The intercept absorbs the adjustment.'),
-    mean ? l('Oaxaca–Blinder descompone la diferencia de medias del logaritmo natural. El porcentaje para medias geométricas se obtiene con 100 × (exp(brecha) − 1).',
-             'Oaxaca–Blinder decomposes the difference in mean natural logs. The geometric mean percentage is 100 × (exp(gap) − 1).')
-    : l('Oaxaca–RIF usa funciones de influencia recentradas de cada grupo. Los rangos restan percentiles del logaritmo del ingreso. El Gini se calcula sobre ingresos en niveles y se muestra en la escala de 0 a 100.',
-        'Oaxaca–RIF uses recentered influence functions for each group. Spreads subtract percentiles of log earnings. The Gini uses earnings in levels on a 0–100 scale.'),
+    inlineCopy(l,'surveyGaps.sample'),
+    inlineCopy(l,'surveyGaps.gap'),
+    inlineCopy(l,'surveyGaps.controls'),
+    ...(x==='sector'?[inlineCopy(l,'surveyGaps.industries')]:[]),
+    inlineCopy(l,'surveyGaps.centering'),
+    mean ? inlineCopy(l,'surveyGaps.mean')
+    : inlineCopy(l,'surveyGaps.rif'),
     ...(!mean && !gini ? [stability] : []),
     reweighted
       ? l(`La mayor diferencia estandarizada absoluta de medias pasa de ${fmt(diagnostics.maxSmdBefore,3)} a ${fmt(diagnostics.maxSmdAfter,3)} al reponderar. El ${fmt(diagnostics.tailPct,2)} % tiene probabilidad estimada fuera del intervalo de 0.01 a 0.99.`,
           `The largest absolute standardized mean difference changes from ${fmt(diagnostics.maxSmdBefore,3)} to ${fmt(diagnostics.maxSmdAfter,3)} after reweighting. An estimated ${fmt(diagnostics.tailPct,2)}% have probabilities outside the range 0.01 to 0.99.`)
-      : l('La referencia estándar ajusta un modelo conjunto con un indicador de grupo.',
-          'The standard reference fits a pooled model with a group indicator.'),
+      : inlineCopy(l,'surveyGaps.standard'),
     ...(reweighted ? [l(
       `La probabilidad estimada de pertenecer al primer grupo varía entre ${fmt(diagnostics.pMin,4)} y ${fmt(diagnostics.pMax,4)}. Tras reponderarlo, el tamaño efectivo de Kish es ${fmt(diagnostics.effective,0)} y el mayor peso individual representa el ${fmt(100*diagnostics.weightMax,3)} % del total de ese grupo.`,
       `Estimated membership probabilities for the first group range from ${fmt(diagnostics.pMin,4)} to ${fmt(diagnostics.pMax,4)}. After reweighting, its Kish effective sample size is ${fmt(diagnostics.effective,0)}. Its largest individual weight accounts for ${fmt(100*diagnostics.weightMax,3)}% of that group's total weight.`
@@ -234,8 +226,7 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
     toolbar + observed + notice + breakdown + notes(source+' '+population, `<div class="gapSupport">${support}</div>`+
       details.map(p=>`<p>${p}</p>`).join('')) + robustness + (sensitivityPanel?.html || '') +
     `<aside class="relatedStudy"><a href="#gender">${l('Empresas y brecha salarial por sexo','Firms and the gender pay gap')} →</a>
-    ${l('La Planilla Electrónica permite estudiar cómo se distribuyen hombres y mujeres entre empresas del sector privado formal.',
-      'Private payroll records show how men and women are distributed across firms in formal employment.')}</aside>`;
+    ${inlineCopy(l,'surveyGaps.payroll')}</aside>`;
   root.querySelectorAll('.gapTools select, .gapAlternatives select').forEach(el=>el.onchange=()=>{
     session.gaps[el.id] = el.value;
     rerender();
@@ -352,12 +343,10 @@ function workTime({extra, c, groups, l, fmt, number, interval, ci, open, downloa
       <strong>${l('Oaxaca–Blinder con pendientes comunes e industria','Oaxaca–Blinder with pooled slopes and industry controls')}</strong>
       <button type="button" id="gapControlsCSV">${l('Descargar ajustes en CSV','Download adjustments as CSV')}</button>
     </div>
-    <p>${l('Cada fila mantiene los ajustes de la anterior, salvo el reemplazo de la edad. La brecha restante es la parte que las características observadas dejan sin explicar. Los intervalos del 95 % aparecen entre corchetes.',
-      'Each row retains the previous adjustments except when age is replaced. The remaining gap is the part left unexplained by observed characteristics. Brackets show 95% intervals.')}</p>
+    ${copy(l,'surveyGaps.adjustments')}
     ${sample.map(section).join('')}
     ${paired?'':`<div class="gapHeader"><button id="gapShowTenure" type="button">${l('Ver antigüedad entre asalariados en ENAHO','View tenure among employees in ENAHO')}</button></div>`}
-    <p>${l('Se usan las horas de la semana previa en la ocupación principal y un indicador de cero horas. La experiencia potencial es la edad menos los años de estudios y seis, con mínimo de cero. Se incluyen términos lineales y cuadráticos para edad, experiencia y, cuando se observa, antigüedad. La jornada y la permanencia pueden depender del salario. Estos ajustes son descriptivos.',
-      'We use main-job hours in the previous week and an indicator for zero hours. Potential experience equals age minus years of schooling minus six, with a floor of zero. We use linear and squared terms for age, experience and, where observed, tenure. Pay may itself influence hours and tenure. These adjustments are descriptive.')}</p>
+    ${copy(l,'surveyGaps.experience')}
     <p>${l(`Cálculos de Yarpuy con microdatos nacionales del INEI. Factores anuales y ${reps} réplicas por conglomerados dentro de estratos. Los cambios usan las mismas réplicas para cada ajuste de una encuesta.`,
       `Yarpuy estimates from national INEI microdata. Annual weights and ${reps} bootstrap draws of clusters within strata. Changes use the same draws for every model in each survey.`)}</p>
   </details>`;

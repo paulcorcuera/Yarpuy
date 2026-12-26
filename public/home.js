@@ -1,5 +1,5 @@
 import {labels,topics} from './labels.js';
-import {payrollSource} from './methods.js';
+import {copy,inlineCopy} from './pageCopy.js';
 
 // Both entry points use the same levels, periods and year-over-year comparisons.
 function nationalOverview({annual,market,release},l,fmt){
@@ -64,7 +64,7 @@ export function homePanel(deps){
     <div class="indicatorList">
       <div class="snapshot snapshotHead"><span>${l('Indicador y periodo','Indicator and period')}</span><span>${l('Nivel','Level')}</span><span>${l('Interanual','YoY')}</span></div>
       ${list}
-      <p>${l('La variación interanual compara cada dato con el mismo periodo del año anterior. Las tasas varían en puntos porcentuales.','Year-over-year changes compare the same period one year earlier. Rate changes are in percentage points.')}</p>
+      ${copy(l,'home.comparison')}
     </div>
     <div class="homeGraphic" aria-live="polite">${chartBlock(deps,plot)}
       <p>${m.base}</p>
@@ -83,9 +83,7 @@ export function homePanel(deps){
       <a href="#mapa/00/informal">${l('Informalidad por región','Informality by region')} →</a></div>
   </section>
   <div class="themeLinks">${['perfil','industry','distribution','mobility','surveyGaps'].map(id=>`<a href="#${id}">${l(...labels[id])} →</a>`).join('')}</div>`+
-  notes(l('Cálculos de Yarpuy con EPEN y ENAHO del INEI y la ','Yarpuy estimates using INEI’s EPEN and ENAHO and the ')+payrollSource(l)+'.',
-    l('EPEN y ENAHO son encuestas independientes. Usamos el último año completo y factores anuales. La variación de la planilla compara el mismo mes de dos años consecutivos. Los cambios son estimaciones puntuales y no implican transiciones individuales.',
-    'EPEN and ENAHO are separate surveys. We use the latest complete year and annual weights. Payroll changes compare the same month in consecutive years. Changes are point estimates and do not track individual moves.'));
+  notes(inlineCopy(l,'home.source'),copy(l,'home.method'));
   drawPlot(deps,plot);
   root.querySelectorAll('[data-metric]').forEach(b=>b.onclick=()=>{
     session.current=metrics.find(item=>item.id===b.dataset.metric);
@@ -135,8 +133,8 @@ export function landing(container,l,fmt,data){
   const paths=Object.keys(shapes).sort((a,b)=>name(a).localeCompare(name(b),'es')).map((c,i)=>
     `<a href="#perfil/${c}/informal/00" aria-label="${name(c)}, ${percent(c)}" data-place="${c}" tabindex="${i?-1:0}">
       <path fill="${colors[edges.filter(t=>rate(c)>=t).length]}" fill-rule="evenodd" d="${shapes[c].path}"/></a>`).join('');
-  const topicsList=topics.map(({question,links})=>`<section>
-    <h3>${l(...question)}</h3>
+  const topicsList=topics.map(({id,links})=>`<section>
+    <h3>${inlineCopy(l,'inicio.'+id)}</h3>
     <div>${links.map(k=>`<a href="#${k}">${l(...labels[k])}</a>`).join('')}</div>
   </section>`).join('');
   const step=320/colors.length;
@@ -146,8 +144,7 @@ export function landing(container,l,fmt,data){
   container.innerHTML=`<div class="opening">
     <section class="introduction">
       <h1>${l('El mercado laboral en el Perú','Peru’s labor market')}</h1>
-      <p>${l('Yarpuy es un observatorio independiente que estudia el empleo, los ingresos y la desigualdad en el Perú. Usamos encuestas del INEI y la',
-        'Yarpuy is an independent observatory studying employment, earnings and inequality in Peru. We use INEI surveys and the')} ${payrollSource(l)}.</p>
+      ${copy(l,'inicio.intro')}
       ${firstReading(data,l,fmt)}
       <div class="introLinks">
         <a class="overviewLink" href="#home">${l('Ver panorama nacional','View national overview')} <span aria-hidden="true">→</span></a>
@@ -167,7 +164,7 @@ export function landing(container,l,fmt,data){
       <div class="mapSpot"><strong>${percent('00')}</strong><span>${name('00')}</span></div>
       <svg class="miniPeru" viewBox="140 1 380 550" role="group" aria-label="${l('Elija una región para abrir su perfil. Use las flechas para recorrer el mapa.','Choose a region to open its profile. Use arrow keys to move across the map.')}">${paths}</svg>
       ${legend}
-      <p class="mapHint">${l('Seleccione una región para ver su perfil.','Select a region to view its profile.')}</p>
+      <p class="mapHint">${inlineCopy(l,'inicio.mapHint')}</p>
       <div class="regionFoot"><small>${l('Yarpuy con EPEN 2025','Yarpuy using EPEN 2025')}</small>
         <a href="#mapa/00/informal">${l('Ver mapa','Open map')} →</a></div>
     </figure>

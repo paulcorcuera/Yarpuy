@@ -96,9 +96,29 @@ Los lanzadores de Windows actualizan la vista al guardar los cambios.
 | Solo en este PC | [start.cmd](start.cmd) y entra en [Inicio](http://127.0.0.1:8765/) | **Ctrl+C** en la ventana |
 | En este PC y otros dispositivos de tu red | [ver-en-red.cmd](ver-en-red.cmd) y abre en cada dispositivo la dirección que muestra la ventana, incluido el puerto `8767` | [cerrar-red.cmd](cerrar-red.cmd) o **Ctrl+C** |
 
-Guarda los cambios en el PC que ejecuta el visor. Las pestañas visibles se actualizan en unos dos segundos. Para cambiar la portada edita [home.js](public/home.js). Las etiquetas están en [labels.js](public/labels.js) y las notas en [es.md](public/hechos/es.md) y [en.md](public/hechos/en.md). En red se recarga la página completa. Para conservar el punto seleccionado al corregir una nota, usa la vista local de la sección siguiente.
+Guarda los cambios en el PC que ejecuta el visor. Las pestañas visibles se actualizan en unos dos segundos. En red se recarga la página completa. Para mantener los filtros y la selección mientras escribes, abre la vista local.
 
 Usa la vista en red solo en una red de confianza. Cualquier equipo de la misma subred puede leer los archivos del sitio, incluidos los cambios sin publicar. La vista no permite escribir en el repositorio. Mantén el PC encendido y la ventana abierta. Si hay varias redes, ejecuta `.\ver-en-red.cmd -LanAddress 192.168.1.20` con la IPv4 de tu adaptador. Si el teléfono no conecta, comprueba que esté en la misma subred, que no use datos móviles o una red de invitados y que el firewall permita la conexión al puerto indicado.
+
+#### Editar los textos de las páginas
+
+1. Abre [start.cmd](start.cmd) y entra en la página que quieras revisar. Abre [public/textos/es.md](public/textos/es.md) en tu editor y busca el título de la página, por ejemplo `# Empleo y desempleo`.
+2. Escribe debajo del marcador correspondiente. Conserva las líneas `<!-- … -->` aunque dejes un espacio en blanco. El texto de `.intro` aparece bajo el título y el de `.reading` al final del análisis. Los demás marcadores identifican textos que ya aparecen en esa página, a veces solo con determinados filtros.
+3. Guarda en UTF-8 con **Ctrl+S**. Si se pierde o se repite un marcador, el visor muestra el error y conserva la última versión válida mientras la pestaña siga abierta. Corrige el archivo y vuelve a guardar.
+4. Edita la traducción en [public/textos/en.md](public/textos/en.md) y usa **ES** y **EN** para comparar. Los marcadores son iguales en ambos archivos. Guarda los cambios en un commit y súbelos a `main` para publicar.
+
+Por ejemplo, puedes añadir dos párrafos a la introducción de [Empleo y desempleo](http://127.0.0.1:8765/#employment) sin cambiar las series.
+
+```md
+<!-- employment.intro -->
+¿Quiénes forman parte de la **fuerza laboral**?
+
+Compara la participación con la tasa de desempleo. Consulta también las [fuentes](#methods).
+```
+
+Separa los párrafos con una línea en blanco. Puedes usar `**negrita**`, `*cursiva*` y enlaces internos. En los bloques de texto puedes añadir subtítulos con `## ` y listas con `- `, separados por líneas en blanco. Los títulos con un solo `#` organizan el archivo. Mantén `{{planilla}}`, `{{indice}}` y `{{rmv}}` en sus secciones para insertar el enlace oficial y las definiciones compartidas.
+
+La cobertura de mapa y perfil se edita en `mapa.coverage`. Las notas compartidas de territorio e industria están en `tendencias.geography` e `industry.classification`. Los hallazgos que cambian con los filtros se calculan en el visor. Las etiquetas de navegación siguen en [labels.js](public/labels.js) y los [hechos estilizados](public/hechos/es.md) conservan sus propios archivos. Cambiar cifras en Markdown activa la verificación de la edición antes de publicar.
 
 #### Editar desde otro PC
 
@@ -265,7 +285,27 @@ Open [Home](http://127.0.0.1:8765/#inicio?lang=en). Stop the server with **Ctrl+
 | Devices on a trusted local network | [ver-en-red.cmd](ver-en-red.cmd) and the address shown, including port `8767` | [cerrar-red.cmd](cerrar-red.cmd) or **Ctrl+C** |
 | Article editing with selections preserved | [ver-hechos.cmd](ver-hechos.cmd) and [Stylized facts](http://127.0.0.1:8766/#hechos?lang=en) | [cerrar-hechos.cmd](cerrar-hechos.cmd) or **Ctrl+C** |
 
-Visible tabs refresh in about two seconds. Edit [home.js](public/home.js) for the home page and [labels.js](public/labels.js) for shared labels. On a trusted local network, other devices on the same subnet can read site files, including unpublished edits. The preview is read-only. Keep the host computer running and the terminal open. To select an adapter, substitute your IPv4 address in `.\ver-en-red.cmd -LanAddress 192.168.1.20`. Check the subnet, guest network isolation and firewall if a phone cannot connect.
+Visible tabs refresh in about two seconds. On a trusted local network, other devices on the same subnet can read site files, including unpublished edits. The network preview reloads the whole page and is read-only. Keep the host computer running and the terminal open. To select an adapter, substitute your IPv4 address in `.\ver-en-red.cmd -LanAddress 192.168.1.20`. Check the subnet, guest network isolation and firewall if a phone cannot connect.
+
+#### Edit the text on a page
+
+1. Launch [start.cmd](start.cmd) and open the page in the local preview. Open [public/textos/en.md](public/textos/en.md) in your editor and search for the page title, such as `# Employment and unemployment`.
+2. Write below the relevant marker. Keep each `<!-- … -->` line even when leaving a section blank. The `.intro` section appears below the title and `.reading` appears at the end of the analysis. Other markers identify existing text, some of which appears only with specific filters.
+3. Save as UTF-8 with **Ctrl+S**. The local preview updates in place and keeps your selection. If a marker is missing or duplicated, the preview shows an error and keeps the last valid version while the tab stays open. Correct the file and save again.
+4. Edit the Spanish version separately in [public/textos/es.md](public/textos/es.md). Both files use the same markers. Switch between **ES** and **EN** to check the result. Commit and push to `main` to publish.
+
+For example, you can add two paragraphs to [Employment and unemployment](http://127.0.0.1:8765/#employment?lang=en) without changing the series.
+
+```md
+<!-- employment.intro -->
+Who is in the **labor force**?
+
+Compare participation with unemployment. See the [sources](#methods) for definitions.
+```
+
+Separate paragraphs with a blank line. Use `**bold**`, `*italics*` and internal links. In block sections you can add `## ` subheadings and `- ` lists with blank lines around them. Single `#` headings organize the file. Keep `{{planilla}}`, `{{indice}}` and `{{rmv}}` in their original sections to insert the official link and shared definitions.
+
+The regional map and profiles share `mapa.coverage`. Shared notes on geography and industry are in `tendencias.geography` and `industry.classification`. The dashboard calculates findings that depend on filters. Navigation labels remain in [labels.js](public/labels.js) and [Stylized facts](public/hechos/en.md) have separate files. Changing numbers in Markdown triggers release verification before publication.
 
 #### Work from another computer
 

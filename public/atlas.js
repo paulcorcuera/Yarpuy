@@ -104,7 +104,7 @@
   // Reuse the map's thresholds and colors in the introduction.
   window.informalScale={edges:bins.informal,colors:palette('informal')};
 
-  function renderAtlas(view,lang,container,annual,employmentQuality) {
+  function renderAtlas(view,lang,container,annual,employmentQuality,copy) {
     const en = lang==='en';
     const l = (es,english) => en ? english : es;
     const map = view==='mapa';
@@ -428,11 +428,12 @@
         `${subject} fue de ${figure(code)} ${areaText(code)} y de ${figure(refCode)} ${areaText(refCode)}, una diferencia de ${distance}.`,
         `${subject} ${focusMetric==='ingreso'?'were':'was'} ${figure(code)} ${areaText(code)} and ${figure(refCode)} ${areaText(refCode)}, a difference of ${distance}.`);
     root.innerHTML=`<div class="pageTitle"><h1 tabindex="-1">${title}</h1><p id="context">EPEN (${years})</p></div>
+      ${copy(l,view+'.intro')}
       ${tools}<section id="facts">${map?(table?mapTable():mapPanel()):profile()}</section>
       ${fact?`<section class="findings"><h2>${l('Hechos destacados','Key findings')}</h2><p>${fact}</p></section>`:''}
+      ${copy(l,view+'.reading')}
       <footer><strong>${l('Nota:','Note:')}</strong> ${source}</footer>
-      <details class="geoNote"><summary>${l('Cobertura regional','Regional coverage')}</summary><p>${l('Los 24 dominios de la EPEN corresponden a los departamentos de residencia. Lima incluye a la Provincia Constitucional del Callao. La ENAHO y la planilla los separan. La planilla ubica el puesto por establecimiento.',
-      'The 24 EPEN domains follow departments of residence. Lima includes the Constitutional Province of Callao. ENAHO and payroll data report them separately. Payroll jobs are located by establishment.')}</p></details>`;
+      <details class="geoNote"><summary>${l('Cobertura regional','Regional coverage')}</summary>${copy(l,'mapa.coverage')}</details>`;
     container.replaceChildren(root);
     if(map&&!table)bindMap();
     root.querySelectorAll('[data-width]').forEach(e=>e.style.width=e.dataset.width+'%');

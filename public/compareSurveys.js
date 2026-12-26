@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 import {serviceComparison} from './serviceComparison.js';
 // One category, two annual samples. Align calendar keys before any transformation.
 import {change,previousYear,isAnnualChange,indexPeriod,annualCaption,fixedIndex} from './changes.js';
@@ -110,10 +111,7 @@ export function compareSurveys(deps,ui){
       'Each survey uses its own index base. The 95% intervals apply to annual levels, not changes. ')+
     (lines.some(line=>line.raw.some(r=>r[4])||!line.parts)?l('* Estimación referencial. Se omiten comparaciones con insumos de baja precisión.',
       '* Flagged estimate. Comparisons involving low-precision inputs are omitted.'):'');
-  const method=l('Se emplean los factores anuales de cada encuesta. La ENAHO distingue empleados, obreros y trabajadores del hogar. La EPEN identifica además a los practicantes remunerados. Los independientes incluyen a trabajadores por cuenta propia y empleadores. Se conserva la clasificación de informalidad de cada encuesta. Cambian el diseño muestral, las preguntas y los ponderadores. La comparación no identifica por sí sola la causa de una diferencia.',
-    'We use annual weights from each survey. ENAHO distinguishes employees, laborers and domestic workers. EPEN also identifies paid trainees. Self-employment includes own-account workers and employers. We retain each survey’s informality classification. Samples, questionnaires and weights differ. This comparison alone cannot identify the cause of a divergence.')+
-    '</p><p>'+l('El número de personas es el total del grupo de referencia multiplicado por la proporción correspondiente. Se multiplica el cambio de cada factor por el promedio del otro en los dos extremos. Los aportes suman el cambio neto antes de redondear. Son descriptivos. ',
-      'Headcount equals the reference population times the relevant share. We multiply the change in each factor by the average of the other at the two endpoints. The components sum to the net change before rounding. These are descriptive estimates. ')+criterion(l);
+  const method=copy(l,'compare.method')+'<p>'+criterion(l)+'</p>';
   // National diagnostic uses only the verified national scope. Avoid applying it to an area or region.
   const national=s.code==='00'&&s.area==='total'&&group==='asal_informal'&&!rate;
   const breakdown=national?lines.map(line=>{
@@ -125,14 +123,12 @@ export function compareSurveys(deps,ui){
   }):null;
   const rateStory=national&&lines.every(({parts:p})=>p&&p.scale>0&&p.composition<0)&&
     lines[0].parts.net>0&&lines[1].parts.net<0?'<p>'+
-    l('La proporción de asalariados con empleo informal bajó en ambas encuestas. En la ENAHO, el crecimiento del número total de asalariados compensó esa caída. En la EPEN, la proporción bajó más y el empleo asalariado creció menos.',
-      'The informal share of employees fell in both surveys. In ENAHO, growth in total wage employment offset that decline. In EPEN, the share fell further and wage employment grew more slowly.')+'</p>':'';
+    inlineCopy(l,'compare.rate')+'</p>':'';
   const serviceStory=national&&breakdown.every(d=>d.other<0&&d.services>0)&&
     breakdown[0].services>-breakdown[0].other&&breakdown[1].services< -breakdown[1].other;
   const sectors=national?'<section class="pairedReading sectorCheck"><h2>'+
     l('El papel de los servicios','The role of services')+' ('+base+'–'+end+')</h2>'+(serviceStory?'<p>'+
-    l('Fuera de los servicios, ambas encuestas registran una caída. Solo en la ENAHO el aumento en servicios la compensa.',
-      'Outside services, both surveys show a decline. Only in ENAHO does the rise in services offset that decline.')+'</p>':'')+
+    inlineCopy(l,'compare.services')+'</p>':'')+
     table([l('Cambio en personas','Change in people'),...namesRow],[
       [l('Servicios (CIIU I–U)','Services (ISIC I–U)'),...breakdown.map(d=>signed(d.services))],
       [l('Resto de actividades (A–H)','Other industries (A–H)'),...breakdown.map(d=>signed(d.other))],
@@ -141,8 +137,7 @@ export function compareSurveys(deps,ui){
     'Restricting both surveys to employees and laborers, excluding household workers and separately identified trainees, the change is ')+
     signed(breakdown[0].employees,2)+l(' % en ENAHO y ','% in ENAHO and ')+signed(breakdown[1].employees,2)+l(' % en EPEN.','% in EPEN.')+'</p>':'';
   const sensitivity=national?'<div class="pairedReading"><p><strong>'+l('Sensibilidad a la población de referencia','Sensitivity to population weights')+'</strong></p><p>'+
-    l('Para cada año calculamos la proporción de asalariados informales entre residentes de 14 años o más en 20 grupos de edad, sexo y área urbana o rural. Aplicamos las proporciones de cada encuesta al promedio de las dos poblaciones estimadas para cada grupo. La tabla también muestra qué ocurre si fijamos esos tamaños en 2022. Son escenarios de comparación y el gráfico conserva los factores originales.',
-      'For each year we calculate the share of residents aged 14 and over in informal wage employment in 20 age, sex and urban or rural groups. We apply each survey’s shares to the average of the two population estimates for each group. We also hold those group sizes fixed at their 2022 values. These are sensitivity checks. The chart retains the original weights.')+'</p>'+
+    inlineCopy(l,'compare.weights')+'</p>'+
     table([l('Cambio','Change')+' '+base+'–'+end,...namesRow],[
       [l('Población común de cada año','Common population each year'),...breakdown.map(d=>signed(d.common,2)+' %')],
       [l('Población fija de 2022','Fixed 2022 population'),...breakdown.map(d=>signed(d.fixed,2)+' %')]])+'</div>':'';
@@ -151,7 +146,7 @@ export function compareSurveys(deps,ui){
     '<section class="pairedReading"><h2>'+l('El año de partida','Choosing a starting year')+'</h2><p>'+reading+'</p>'+
     table([rate?l('Cambio relativo de la participación','Relative change in share'):l('Cambio del número de personas','Change in headcount'),...namesRow],windows)+'</section>'+
     '<section class="pairedReading"><h2>'+l('Cómo cambió el número de personas','What changed in the headcount')+' ('+base+'–'+end+')</h2>'+
-    rateStory+table([metric,...namesRow],effectRows)+'</section>'+sectors+serviceComparison(deps)+notes(note,'<p>'+method+'</p>'+check+sensitivity);
+    rateStory+table([metric,...namesRow],effectRows)+'</section>'+sectors+serviceComparison(deps)+notes(note,method+check+sensitivity);
   session.save=()=>download(['ENAHO_EPEN',s.metric,s.code,s.area,s.basis].join('_'),[
     [l('Encuesta','Survey'),l('Región','Region'),l('Área','Area'),l('Categoría','Category'),l('Año','Year'),l('Medida','Measure'),
       l('Valor','Value'),l('Unidad','Unit'),l('Nivel','Level'),l('Unidad del nivel','Level unit'),

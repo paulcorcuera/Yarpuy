@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 // A comparison of growth rates. Payroll jobs and survey headcounts have different universes.
 export const benchmarkRoute=(code='15',interval='2023-2024',ref='puestos',cut='grouped')=>
   ['#methods',code,'total','n_asal_formal','benchmark',interval,ref,cut].join('/');
@@ -110,25 +111,14 @@ export function payrollComparison({root,session,l,fmt,controls,heading,notes,tab
        l(' Se incluyen en el total y quedan fuera de las ramas. Cambios en esta cobertura afectan la comparación.',
          ' They count towards the total only. Changes in industry coverage affect the comparison.'));
     const explanation={
-      puestos:l('Promedio de los doce recuentos mensuales de puestos. Una persona puede ocupar varios puestos.',
-        'Average of twelve monthly job counts. One person can have several jobs.'),
-      personas:l('Se elige un puesto por identificador cada mes, priorizando la mayor remuneración registrada en el país. Es una aproximación al número de personas.',
-        'One job per identifier each month, prioritising the highest reported pay nationwide. This approximates a worker count.'),
-      proporcional:l('Ejercicio de sensibilidad. Se supone que los puestos sin rama se distribuyen como los clasificados.',
-        'Sensitivity analysis. Jobs without industry are assumed to follow the observed industry mix.'),
-      stable:l('Ejercicio de sensibilidad. Solo se completan los puestos sin rama cuando el empleador tiene una única actividad conocida en 2023–2024.',
-        'Sensitivity analysis. Missing industries are filled only for employers with one consistent industry in 2023–2024.')
+      puestos:inlineCopy(l,'benchmark.jobs'),
+      personas:inlineCopy(l,'benchmark.people'),
+      proporcional:inlineCopy(l,'benchmark.proportional'),
+      stable:inlineCopy(l,'benchmark.stable')
     }[s.ref];
     const work=a.ALL.work&&b.ALL.work?l(` En la ENAHO, al usar el lugar de trabajo identificado, el cambio del total es ${signed(pct(a.ALL.work,b.ALL.work))}. La EPEN disponible solo permite comparar por residencia.`,
       ` Using identified workplaces in ENAHO gives an overall change of ${signed(pct(a.ALL.work,b.ALL.work))}. The available EPEN geography is residence only.`):'';
-    const method=l('Cálculos de Yarpuy con las encuestas anuales del INEI y la Planilla abierta del MTPE procesada el 22 de julio de 2026. Cada cambio compara el nivel final con el inicial. La distancia se mide en puntos porcentuales y se toma en valor absoluto. El total se evalúa por separado. El número de ramas y su peso cambian con la agrupación y la precisión de las encuestas.',
-      'Yarpuy calculations from annual INEI surveys and MTPE open payroll processed on 22 July 2026. Each change compares the final level to the initial level. Distance is the absolute difference in percentage points. Totals are assessed separately. Industry count and coverage vary with grouping and survey precision.')+
-      '</p><p>'+l('Ocupación principal, residentes de 14 años o más. Se incluyen empresas privadas e intermediación laboral. Se excluyen hogares y empleadores públicos. Las encuestas conservan su clasificación de formalidad. El MTPE registra empleo privado de quinta categoría y excluye modalidades formativas. Los puestos corresponden al establecimiento y la rama a la empresa.',
-        'Main jobs of residents aged 14 or over. Includes private employers and staffing agencies, excluding households and public employers. Each survey retains its formality definition. Payroll covers registered private employees, excluding training arrangements. Geography is assigned by establishment and industry by firm.')+work+
-      '</p><p>'+l('La correspondencia es aproximada. Las encuestas usan divisiones CIIU Rev. 4. La Planilla tiene rótulos compatibles con la Rev. 3. Se agrupan telecomunicaciones y agencias de viajes con transporte, informática con servicios empresariales, veterinaria con salud y edición con manufactura. Los grupos amplios reducen la sensibilidad a los cambios de clasificación.',
-        'The match is approximate. Surveys use ISIC Rev. 4 divisions. Payroll categories resemble Rev. 3. Telecommunications and travel agencies are included with transport, computing with business services, veterinary activities with health and publishing with manufacturing. Broader groups reduce sensitivity to classification changes.')+
-      '</p><p>'+l('Se exigen al menos 100 observaciones, 30 unidades primarias y coeficiente de variación de hasta 15 % en ambas encuestas y ambos extremos. El CSV incluye los intervalos del 95 % de los niveles. Las distancias son descriptivas y no determinan qué encuesta presenta sesgo.',
-        'Both survey endpoints require at least 100 observations, 30 primary sampling units and a coefficient of variation up to 15%. The CSV includes 95% intervals for levels. Distances are descriptive and cannot establish which survey is biased.');
+    const method=copy(l,'benchmark.method')+(work?'<p>'+work+'</p>':'')+copy(l,'benchmark.industry');
     root.classList.add('benchmarkView');
     root.innerHTML=heading(l('Empleo formal privado por rama','Formal private employment by industry'),locations[s.code]+' ('+periods[s.pair]+')')+
       '<div class="tools bmTools">'+
@@ -139,7 +129,7 @@ export function payrollComparison({root,session,l,fmt,controls,heading,notes,tab
       '<p class="bmFine">'+caveat+'</p>'+omitted+
       '<section class="pairedReading"><h2>'+gapTitle+'</h2><p>'+finding+' '+summary+'</p>'+diagnostic+'</section>'+
       notes(l('Planilla del MTPE por establecimiento. ENAHO y EPEN del INEI por residencia, personas en su ocupación principal. Lima incluye todo el departamento cuando se combina con Callao.',
-        'MTPE payroll by establishment. INEI’s ENAHO and EPEN by residence, people in their main job. Lima includes the entire department when combined with Callao.'),'<p>'+method+'</p>');
+        'MTPE payroll by establishment. INEI’s ENAHO and EPEN by residence, people in their main job. Lima includes the entire department when combined with Callao.'),method);
     if(open)root.querySelector('details').open=true;
     if(active)root.querySelector('#'+CSS.escape(active))?.focus({preventScroll:true});
     save=()=>download(['Yarpuy',s.code,s.pair,s.ref,s.cut].join('_'),[

@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 import {surveyNotes} from './surveyContributions.js';
 
 // Both files start with the total. Bounds are inclusive on the left, except zero.
@@ -9,16 +10,9 @@ const labels = (l) => ({
 });
 
 function payrollNotes(l,data) {
-  return [
-    l('Usamos la remuneración mensual permanente como aproximación a la remuneración bruta. El MTPE limita el pago publicado al percentil 99 mensual. Puede cubrir parte del mes. Faltan las bases imponibles, los días subsidiados y los montos aportados.',
-      'Regular monthly pay approximates gross earnings. The MTPE caps published pay at the monthly 99th percentile. Pay can cover part of a month. Assessment bases, subsidized days and actual contributions are unavailable.'),
-    l('Salud del empleador. Simulamos 9 % para EsSalud regular, con o sin EPS, antes de créditos y sin primas adicionales. La base mínima es una RMV y para el seguro de pescadores es 4.4 RMV. La variante sin piso elimina ambos mínimos. En los dos escenarios usamos 6 % del pago para el régimen agrario de la Ley 31110 y S/ 15 mensuales para el SIS Microempresas.',
-      'Employer health contributions. We simulate 9% for regular EsSalud, with or without EPS, before credits and excluding additional premiums. The assessment floor is one minimum wage, or 4.4 for fishery insurance. The alternative removes both floors. Both scenarios use 6% of pay for the agricultural scheme under Law 31110 and S/ 15 per month for SIS Microempresas.'),
-    l('Pensión del trabajador. Aplicamos al pago observado el 13 % para la ONP o el 10 % para el fondo privado, sin primas ni cargos por administración. Asignamos cero a quienes figuran sin régimen aplicable. Esta aproximación omite bases mínimas previsionales y reglas especiales.',
-      'Employee pensions. We apply 13% of published pay for ONP or 10% for private pension funds, excluding insurance and management fees. We assign zero when no scheme applies. This approximation omits pension assessment floors and special rules.'),
+  return copy(l,'contributions.payrollMethod')+'<p>'+
     l(`Con pago positivo, no pudimos asignar un aporte de salud a ${data.unidentifiedHealth.toLocaleString('en-US')} puestos-mes ni una pensión a ${data.unidentifiedPension.toLocaleString('en-US')}. Conservamos sus remuneraciones en el denominador y sumamos solo los aportes que pudimos estimar.`,
-      `Among job-months with positive pay, we could not assign health contributions to ${data.unidentifiedHealth.toLocaleString('en-US')} or pension contributions to ${data.unidentifiedPension.toLocaleString('en-US')}. We keep their pay in the denominator and sum only contributions we could model.`)
-  ].map(note=>`<p>${note}</p>`).join('');
+      `Among job-months with positive pay, we could not assign health contributions to ${data.unidentifiedHealth.toLocaleString('en-US')} or pension contributions to ${data.unidentifiedPension.toLocaleString('en-US')}. We keep their pay in the denominator and sum only contributions we could model.`)+'</p>';
 }
 
 export function contributionsPanel({root,payload,shapes,l,fmt,controls,table,download,heading,notes,rerender,session}) {
@@ -70,11 +64,7 @@ export function contributionsPanel({root,payload,shapes,l,fmt,controls,table,dow
   </div>`+(unavailable?`<p class="routeNotice" role="status">${l(
     'El año elegido no está disponible en esta fuente. Se muestra '+year+'.',
     'The selected year is unavailable for this source. Showing '+year+'.')}</p>`:'');
-  const intro=payroll?l(
-    'La Planilla Electrónica abierta identifica el régimen de cada puesto. Simulamos los aportes sobre el pago mensual permanente porque el MTPE no publica la remuneración bruta completa ni los aportes pagados.',
-    'Open payroll records identify each job’s scheme. We simulate contributions on regular monthly pay because the MTPE does not publish full gross earnings or actual contributions.'):l(
-    'La ENAHO recoge el descuento previsional declarado por el trabajador. Estimamos el aporte de salud cuando la persona indica que su empleador paga EsSalud. Usamos la remuneración bruta monetaria del empleo principal.',
-    'ENAHO records the pension deduction reported by the worker. We estimate health contributions when respondents say their employer pays for EsSalud. The base is gross cash earnings from the main job.');
+  const intro=payroll?inlineCopy(l,'contributions.payroll'):inlineCopy(l,'contributions.enaho');
   const coverage=payroll?l(
     `Hay pago positivo en ${num(total.count)} de ${num(data.jobs)} puestos-mes (${pct(100*total.count/data.jobs)}). Los ${num(data.jobs-total.count)} sin monto publicado quedan fuera del cálculo.`,
     `Positive pay is available for ${num(total.count)} of ${num(data.jobs)} job-months (${pct(100*total.count/data.jobs)}). We exclude ${num(data.jobs-total.count)} without published pay.`):l(
@@ -104,9 +94,7 @@ export function contributionsPanel({root,payload,shapes,l,fmt,controls,table,dow
   const finding=l(
     `Para pagos inferiores a media RMV${first.flag?' *':''}, el aporte de salud equivale al ${pct(ratio(first,'health'))} del pago con la base mínima de EsSalud y al ${pct(ratio(first,'healthNoFloor'))} sin ella.`,
     `For pay below half the minimum wage${first.flag?' *':''}, health contributions amount to ${pct(ratio(first,'health'))} of pay with the EsSalud assessment floor and ${pct(ratio(first,'healthNoFloor'))} without it.`);
-  const method=`<p>${l(
-    'En cada fila dividimos la suma de aportes entre la suma de remuneraciones y multiplicamos por 100. Cada sol de remuneración pesa lo mismo. Las pensiones se descuentan del sueldo y no se suman a los aportes de salud como costo adicional de la empresa.',
-    'For each row we divide total contributions by total pay and multiply by 100. Each sol of pay has equal weight. Pension deductions come out of wages and do not add to the employer’s health costs.')}</p>`+
+  const method=copy(l,'contributions.method')+
     (payroll?payrollNotes(l,data):surveyNotes(l,source,data));
   root.innerHTML=heading(title,`${sources[source]}, ${l('Perú','Peru')} ${period}`)+toolbar+`
     <p class="contributionIntro">${intro}</p>

@@ -209,18 +209,14 @@ export const labels = {
 export const topics = [
   {id:'territories',pages:['home','mapa','perfil','tendencias'],
     hint:['Indicadores nacionales, perfiles regionales y cambios en el tiempo','National indicators, regional profiles and trends over time'],
-    question:['¿Cómo se compara mi región con el país?','How does my region compare with Peru?'],
     links:['mapa','perfil','tendencias']},
   {id:'subjects',pages:['employment','structure','industry','workers','ageProfiles','informality','underemployment','mobility'],
     hint:['Empleo por industria, perfiles de trabajadores, subempleo y movilidad','Employment by industry, worker profiles, underemployment and mobility'],
-    question:['¿Quiénes trabajan y en qué condiciones?','Who works and under what conditions?'],
     links:['employment','informality','mobility']},
   {id:'laborIncome',pages:['earnings','distribution','perspective','workHours','hours','minimum','poverty','surveyGaps'],
     hint:['Poder adquisitivo, distribución del ingreso, salario mínimo y brechas','Purchasing power, earnings distribution, minimum wage and earnings gaps'],
-    question:['¿Cuánto ganan los trabajadores y cómo varían sus ingresos?','How much do workers earn and how do earnings vary?'],
     links:['earnings','distribution','surveyGaps']},
   {id:'formalJobs',pages:['payroll','contributions','transitions','exposure','variance','gender'],
     hint:['Puestos, remuneraciones, contratos y diferencias salariales entre empresas','Payroll jobs, pay, contracts and earnings differences across firms'],
-    question:['¿Qué papel tienen las empresas en el empleo formal privado?','How do firms shape formal private employment?'],
     links:['payroll','transitions','gender']}
 ];

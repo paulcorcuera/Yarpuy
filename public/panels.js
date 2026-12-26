@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 import {payrollComparison} from './benchmark.js';
 import {setServices,serviceRoute} from './serviceComparison.js';
 import {compareSurveys} from './compareSurveys.js';
@@ -132,7 +133,6 @@ const table=(headers,rows)=>`<div class="atlasScroll" tabindex="0"><table>
   <thead><tr>${headers.map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(([first,...cells])=>`<tr><th scope="row">${first}</th>${cells.map((v,i)=>`<td data-label="${headers[i+1].replace(/<[^>]*>/g,' ').replaceAll('"','&quot;')}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`;
-const heading=(title,subtitle)=>`<div class="pageTitle"><h1>${title}</h1><p class="dataOrigin">${subtitle}</p></div>`;
 const groupNames=l=>({formal:l('Asalariados formales','Formal employees'),informal:l('Asalariados informales','Informal employees'),independent:l('Independientes','Self-employed')});
 const scales=l=>({nominal:l('Soles corrientes','Current soles'),national:l('IPC nacional','National CPI'),lima:l('IPC de Lima','Lima CPI'),rmv:l('Múltiplos de la RMV','Minimum wage multiples')});
 const changeNames=(l,base,rate=false,compare=false)=>({level:l('Nivel','Level'),index:indexCaption(l,base),
@@ -158,7 +158,6 @@ export async function showStudy(key,lang,container,restoreTable){
   const fmt=(v,digits=1)=>v==null?'—':v.toLocaleString('en-US',{
     minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:'always'
   });
-  const notes=studyNotes(l);
   activeSession?.observer?.disconnect();
   activeSession?.dispose?.();
   const parts=location.hash.split('/');
@@ -166,6 +165,9 @@ export async function showStudy(key,lang,container,restoreTable){
   const session=activeSession={key,diagnostic,table:restoreTable??(activeSession?.key===key&&activeSession.diagnostic===diagnostic&&activeSession.table)};
   if(key==='methods'&&!['compare','benchmark','levels'].includes(diagnostic)){container.innerHTML=methods(l);return}
   if(key==='about'){container.innerHTML=about(l);return}
+  const page=diagnostic||key;
+  const heading=(title,subtitle)=>`<div class="pageTitle"><h1>${title}</h1><p class="dataOrigin">${subtitle}</p></div>`+copy(l,page+'.intro');
+  const notes=(source,method)=>copy(l,page+'.reading')+studyNotes(l)(source,method);
   const root=document.createElement('div');
   root.className='territorial study';
   root.textContent=l('Cargando datos…','Loading data…');
@@ -549,7 +551,7 @@ const metricUnit=k=>k.startsWith('ingreso')?'S/':k==='horas'?'h':
   k.startsWith('n_')||['empleados','formales','informales'].includes(k)?'count':'%';
 
 function trends(deps){
-  const {root,payload,l,fmt,s,session,notes,regionName}=deps;
+  const {root,payload,l,fmt,s,session,heading,notes,regionName}=deps;
   const metrics=measures(l);
   const longRun=s.frequency==='history',survey=longRun?'ENAHO':'EPEN';
   if(!longRun){
@@ -639,11 +641,7 @@ function trends(deps){
     (factHTML.includes(' *')||flags&&s.basis==='level'?warningNote(l):'')+
     (flags&&s.basis!=='level'?l(' Se omiten comparaciones con estimaciones referenciales.',' Comparisons involving flagged estimates are omitted.'):'')+
     (longRun?l(' En 2020 y 2021 cambió el trabajo de campo.',' Fieldwork changed in 2020 and 2021.'):'');
-  const method=longRun?l('Residentes desde los 14 años con actividad identificada, ponderados con el factor anual de la ENAHO. La informalidad se calcula dentro de cada grupo. Los independientes incluyen a empleadores. La zona urbana corresponde a los estratos 1 a 5. Las condiciones de entrevista cambiaron en 2020 y 2021. Las tasas admiten cambios en puntos porcentuales y cambios relativos. Las cantidades se comparan en porcentaje. ',
-    'Residents aged 14+ with known activity, using annual ENAHO weights. Informality is measured within each group. Self-employed workers include employers. Urban areas correspond to strata 1–5. Interview conditions changed in 2020 and 2021. Rates support percentage points and relative changes. Changes in counts are percentages. ')+criterion(l):l('Residentes de 14 años o más. Participación, ocupación y empleo formal se calculan sobre la población en edad de trabajar. Desempleo sobre la fuerza laboral. La informalidad se mide dentro de cada grupo. Los independientes incluyen a empleadores. Se suman las horas efectivamente trabajadas la semana pasada en las ocupaciones principal y secundaria (C318_T y C328_T). El cuadro de horas del anexo departamental del INEI emplea WHORAT. El ingreso principal usa INGTOTP y el secundario suma I345_1, I348, D347_T y D350. Solo el ingreso conjunto (INGTRABW) incorpora los pagos extraordinarios. Cada media excluye ceros y faltantes. El IPC corresponde al mes previo a la entrevista.',
-    'Residents aged 14 and over. Participation, employment and formal access use the working-age population. Unemployment uses the labor force. Informality is measured within each group. The self-employed include employers. Hours sum actual hours worked last week in main and secondary jobs (C318_T and C328_T). The INEI regional annex uses WHORAT. Main earnings use INGTOTP. Secondary earnings sum I345_1, I348, D347_T and D350. Only total earnings (INGTRABW) include extraordinary payments. Each mean excludes zeros and missing amounts. CPI refers to the month before interview.')+
-    '</p><p>'+l('Cada trimestre conserva los pesos anuales sin recalibrar. Los totales de personas y los cortes por tamaño solo se presentan por año. Las variaciones comparan el mismo periodo del año previo. Se marca una muestra menor de 100 personas, menos de 30 conglomerados o un coeficiente de variación mayor de 15 %.',
-    'Quarters use annual weights without recalibration. Person totals and firm size cuts are annual only. Changes compare the same period a year earlier. Estimates with fewer than 100 people, fewer than 30 clusters or a coefficient of variation above 15% are flagged.');
+  const method=longRun?copy(l,'tendencias.enaho')+'<p>'+criterion(l)+'</p>':copy(l,'tendencias.epen');
   function trendText(){
     if(categories){
       const valid=series.filter(a=>a.values.at(-1)!=null&&!a.flags.at(-1));
@@ -729,14 +727,13 @@ function trends(deps){
   const preview=!categories&&s.basis==='level'&&!last[4]?
     annualPreview(l,label,v=>fmt(v,2),periods.at(-1),previousYear(periods.at(-1)),last[0],
       prior?.[4]?null:prior?.[0],rate,base,baseEstimate?.[4]?null:baseEstimate?.[0]):'';
-  const formula=l('La variación interanual compara con el mismo periodo del año anterior. El cambio relativo es 100 × (nivel actual / nivel previo − 1). Para una tasa, los puntos porcentuales son la resta de los dos niveles. Los intervalos de confianza corresponden al nivel de cada periodo.',
-    'Year-over-year changes compare the same period a year earlier. Relative change is 100 × (current level / prior level − 1). For a rate, percentage points are the difference between levels. Confidence intervals apply to individual levels.');
+  const formula=copy(l,'tendencias.formula');
   root.innerHTML=heading(l('Tendencias del mercado laboral','Labor market trends'),survey+' ('+periods[0].slice(0,4)+'–2025)'+(byAge(s)?', '+age:''))+
     '<div class="tools trendTools">'+toolbar+'</div>'+chartBlock(deps,plot)+
     preview+(benchmark?benchmark.summary(periods.at(-1),label,series.map(a=>[a.name,a.values.at(-1)])):finding(l,trendText()))+
     `<section class="annualFacts"><div class="tools"><h2>${l('Indicadores anuales','Annual indicators')} <span class="factsScope">${scope}</span></h2>
       ${controls('study-year',l('Año','Year'),yearsOf(yearly.periods),s.year)}</div>
-      <div class="factsGrid">${factHTML}</div></section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+'<p>'+indexMethod(l)+'</p><p>'+formula+'</p><p>'+method+'</p><p>'+geoNote(l)+'</p>');
+      <div class="factsGrid">${factHTML}</div></section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+'<p>'+indexMethod(l)+'</p>'+formula+method+geoNote(l));
   session.save=()=>download([survey,s.metric,s.code,s.area,s.frequency,isIncome?s.scale:s.basis,...(isIncome?[s.basis]:[]),...(byAge(s)?[s.age]:[])].join('_'),[
     [survey,l('Área','Area'),l('Periodo','Period'),l('Indicador','Indicator'),l('Medida','Measure'),l('Valor','Value'),l('Unidad','Unit'),l('Nivel','Level'),l('Unidad original','Original unit'),'IC95 low','IC95 high',l('Población estimada','Estimated population'),l('Referencial','Flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Ponderación','Weights'),
       l('Nivel de referencia','Reference level'),l('Periodo interanual','Prior-year period'),l('Nivel un año antes','Year-ago level'),
@@ -772,7 +769,7 @@ function surveyDescription(l,s){
 const warningNote=l=>l(' * Estimación referencial.',' * Use estimate with caution.');
 const criterion=l=>l('Se marcan celdas con menos de 100 observaciones, menos de 30 conglomerados o un coeficiente de variación superior al 15 %.','Cells with fewer than 100 observations, fewer than 30 clusters or a coefficient of variation above 15% are flagged.');
 function earnings(deps){
-  const {root,payload,l,fmt,s,session,notes,regionName}=deps;
+  const {root,payload,l,fmt,s,session,heading,notes,regionName}=deps;
   const density=s.view==='density',rmv=s.scale==='rmv';
   const baseYear=indexPeriod('annual'),indexed=!density&&isIndex(s.basis);
   const labels=groupNames(l),prices=scales(l),basis=changeNames(l,baseYear,false,['national','lima'].includes(s.scale));
@@ -845,9 +842,7 @@ function earnings(deps){
       'Cumulative shares sum observed earnings weights through each tenth of a minimum wage, including ties. The denominator includes earnings above 6 minimum wages.'):'')+
     (groups.some(g=>stats[g].referential||stats[g].rmv?.belowReferential)||s.basis==='level'&&series.some(a=>a.raw.some(v=>v[4]))?warningNote(l):'')+
     (!density&&s.basis!=='level'&&series.some(a=>a.raw.some(v=>v[4]))?l(' Se omiten comparaciones con estimaciones referenciales.',' Comparisons involving flagged estimates are omitted.'):'');
-  const method=l('Ingreso monetario mensual del empleo principal para asalariados y ganancia neta para independientes. El mes de referencia precede a la entrevista. La proporción bajo la RMV se estima con los ingresos observados y no indica incumplimiento.','Monthly cash pay from the main job for employees and net earnings for the self-employed. The reference month precedes the interview. The share below the minimum uses observed earnings and does not measure compliance.')+
-    '</p><p>'+l('Densidad gaussiana ponderada con reflexión en cero. Ancho de banda de S/ 150 o 0.15 RMV. Las curvas se normalizan sobre toda la distribución, incluida la cola superior. Se marca el grupo según la precisión del ingreso medio. Las variaciones y los índices requieren dos valores sin marca. ',
-      'Weighted Gaussian density reflected at zero. Bandwidth of S/ 150 or 0.15 minimum wages. Curves use the entire distribution, including the upper tail. The group flag refers to mean earnings. Changes and indices require two unflagged values. ')+criterion(l);
+  const method=copy(l,'distribution.method')+'<p>'+criterion(l)+'</p>';
   root.innerHTML=heading(l('Ingresos por tipo de trabajador','Earnings by worker type'),'ENAHO ('+(density?s.year:'2013–2025')+')')+
     '<div class="tools">'+toolbar+'</div>'+chartBlock(deps,plot)+
     (cumulative&&!session.table?'<p class="studyHint cdfGuide">'+l('La curva muestra la densidad. Mueve el puntero o usa las flechas para ver el porcentaje que gana hasta cada umbral de 0.1 RMV. La tabla muestra los acumulados.',
@@ -855,7 +850,7 @@ function earnings(deps){
     `<button class="sectionJump" id="toPerspective">${l('Mi ingreso en perspectiva','My earnings in perspective')} (ENAHO ${s.year==='2024'?'2024':'2025'}${byAge(s)?l(', todas las edades',', all ages'):''}) →</button>`+
     (benchmark?benchmark.summary(year,String,series.map(a=>[a.name,a.values.at(-1)])):finding(l,belowFact()))+
     `<section class="detailBlock"><div class="lineHead"><h2>${l('Ingreso mensual','Monthly earnings')} (${year})</h2>
-    ${switchPanel(l('Perfiles','Worker profiles'))}</div>${table(columns,details)}</section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+'<p>'+method+'</p>'+(indexed?'<p>'+indexMethod(l)+'</p>':''));
+    ${switchPanel(l('Perfiles','Worker profiles'))}</div>${table(columns,details)}</section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+method+(indexed?'<p>'+indexMethod(l)+'</p>':''));
   root.querySelector('#toPerspective').onclick=()=>window.navigateAtlas(comparisonRoute(s));
   session.save=()=>download(['ENAHO',s.code,s.area,s.scale,s.view,density?s.year:s.basis,s.age].join('_'),[
     ['ENAHO',l('Área','Area'),l('Año','Year'),columns[0],l('Precios','Prices'),l('Serie','Series'),l('Medida','Measure'),l('Ingreso','Earnings'),l('Valor','Value'),l('Unidad','Unit'),...columns.slice(1),l('Referencial','Flagged'),l('Bajo RMV referencial','Below minimum flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Nivel de referencia','Reference level'),...(benchmark?.headers||[]),l('Edad','Age'),...(cumulative?[cdfLabel]:[])],
@@ -874,7 +869,7 @@ const demographics=l=>({
   higher:l('Superior completa','Completed tertiary education'),married:l('Casados','Married')
 });
 function profiles(deps){
-  const {root,payload,l,fmt,s,session,notes,regionName}=deps;
+  const {root,payload,l,fmt,s,session,heading,notes,regionName}=deps;
   const names=groupNames(l),fields=demographics(l),periods=payload.years.map(String);
   const groups=payload.groups;
   const industryOptions={all:l('Todas las industrias','All industries'),...industryNames(l)};
@@ -920,16 +915,14 @@ function profiles(deps){
   const unit=measure(s.profile),plot={selected:periods.indexOf(s.year),title:fields[s.profile]+' ('+unit+')',periods,labels:periods,series,unit,format:unitValue(fmt,unit)};
   const source=surveyDescription(l,s)+l(' Incluye a quienes no declararon ingresos positivos.',' Includes workers without positive earnings.')+
     (groups.some(g=>row[g].profileReferential.length)||series.some(a=>a.flags.some(Boolean))?warningNote(l):'');
-  const method=l('Las proporciones se calculan entre las respuestas válidas de cada grupo. Casados excluye a convivientes. Superior completa incluye estudios técnicos o universitarios concluidos y posgrado. Se excluye educación básica especial de los porcentajes por nivel. ',
-    'Shares use valid responses in each group. Married excludes cohabitation. Completed tertiary includes completed technical or university studies and postgraduate education. Special basic education is excluded from attainment shares. ')+criterion(l);
+  const method=copy(l,'workers.method')+'<p>'+criterion(l)+'</p>';
   root.innerHTML=heading(l('Perfil por tipo de trabajador','Profiles by worker type'),'ENAHO ('+s.year+')')+
     '<div class="tools">'+toolbar+'</div>'+(groups.every(g=>!row[g].workers)?'<p role="status">'+l('No hay base suficiente para esta selección.','Insufficient sample for this selection.')+'</p>':'')+'<section class="workerMatrix">'+table(headers,rows)+'</section>'+
     `<div class="tools"><h2>${l('Evolución','Trends')} (2013–2025)</h2>${controls('study-profile',l('Característica','Characteristic'),fields,s.profile)}
       <button id="study-table" data-study="table">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>`+
     chartBlock(deps,plot)+finding(l,profileText())+
     notes(source+(periods.some(y=>groups.some(g=>data[y][g][s.profile]==null))?l(' Un guion indica una muestra insuficiente.',' A dash indicates an insufficient sample.'):''),
-      '<p>'+method+l(' Se requiere un mínimo de 30 respuestas, 10 conglomerados y tamaño efectivo de Kish de 20 para cada indicador.',
-        'Each estimate requires at least 30 responses, 10 clusters and a Kish effective sample size of 20.')+'</p><p>'+classification(l)+'</p><p>'+geoNote(l)+'</p>');
+      method+copy(l,'workers.threshold')+classification(l)+geoNote(l));
   session.save=()=>download(['ENAHO',s.code,s.area,'profiles',s.industry,s.age].join('_'),[
     ['ENAHO',l('Área','Area'),l('Año','Year'),l('Grupo','Group'),headers[0],l('Valor','Value'),l('Unidad','Unit'),l('Trabajadores estimados del grupo','Estimated workers in group'),l('Referencial','Flagged'),l('Industria','Industry'),l('Edad','Age')],
     ...periods.flatMap(y=>groups.flatMap(g=>Object.entries(fields).map(([k,label])=>[regionName(s.code),areaName(s.area,l),y,names[g],label,data[y][g][k],measure(k),data[y][g].workers,+data[y][g].profileReferential.includes(k),industryOptions[s.industry],ageLabels(l)[s.age]])))
@@ -964,8 +957,7 @@ export function growthPanel(root,levels,lang,params=null){
   const deps={root,session,l,fmt};
   root.innerHTML=`<div class="lineHead"><h2>${l('Poder adquisitivo por percentil','Purchasing power by percentile')}</h2>
     <span>ENAHO (2012–2025)</span></div>
-    <p>${l('Perú, trabajadores de 25 a 65 años con ingreso positivo de todas sus ocupaciones. El P10, la mediana y el P90 describen distintas partes de la distribución.',
-    'Peru, workers aged 25–65 with positive earnings across all jobs. P10, the median and P90 describe different parts of the distribution.')}</p>
+    <p>${inlineCopy(l,'earnings.growth')}</p>
     <div class="tools">${controls('growthBase',l('Año base','Base year'),yearsOf(years.slice(0,-1)),session.start)}
     <div class="studyActions"><button id="growthMode">${session.table?l('Gráfico','Chart'):l('Tabla','Table')}</button>
     <button id="growthCSV">CSV</button></div></div>
@@ -973,8 +965,7 @@ export function growthPanel(root,levels,lang,params=null){
     <p>${l(`Entre ${session.start} y 2025 la razón P90/P10 cambió ${format(spread)}. La mediana varió ${fmt(Math.abs(gap))} puntos porcentuales ${gap<0?'menos':'más'} que la RMV real.`,
       `From ${session.start} to 2025 the P90/P10 ratio changed by ${format(spread)}. Median growth was ${fmt(Math.abs(gap))} percentage points ${gap<0?'below':'above'} real minimum wage growth.`)}</p>
     ${notes(l('Yarpuy con ENAHO, IPC nacional del INEI y RMV general. Muestras anuales distintas.','Yarpuy using ENAHO, INEI national CPI and statutory minimum pay. Separate annual samples.'),
-    l('Percentiles ponderados del ingreso monetario mensual y promedio de los doce mínimos de fin de mes. Cada nivel se convierte a soles de diciembre de 2025 con el IPC medio anual. La variación es 100 × (nivel final / nivel base − 1). El cambio de 2020 también refleja cambios de composición y de levantamiento.',
-      'Weighted monthly cash earnings percentiles and the average of twelve month-end wage floors. Levels use December 2025 soles and annual mean CPI. Change equals 100 × (end level / base level − 1). Composition and fieldwork also changed in 2020.'))}`;
+    copy(l,'earnings.growthMethod'))}`;
   const update=id=>{growthPanel(root,levels,lang);root.querySelector('#'+id).focus({preventScroll:true})};
   root.querySelector('#growthBase').onchange=e=>{e.stopPropagation();session.start=e.target.value;update('growthBase')};
   root.querySelector('#growthMode').onclick=()=>{session.table=!session.table;update('growthMode')};

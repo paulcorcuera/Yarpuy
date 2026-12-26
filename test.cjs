@@ -8,6 +8,7 @@ const data = require('./public/data.json').datasets;
 const base = 'http://127.0.0.1:18765/';
 const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLima.json','surveyBreakdown.json','compareSurveys.js','serviceComparison.js','minimumReference.json','changes.js','payrollTrends.json','figures.js','methods.js','growth.json','perspective.js','perspective.css','incomeGroups.json','imr.json','deciles.json','home.js','piura.json','yarpuy.css','market.js','market.json','favicon.svg','mobility.js','mobility.json','mobility.css','app.js','atlas.css','atlas.js','data.json','fonts/Montserrat-Regular.ttf','fonts/Montserrat-SemiBold.ttf',
   'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
+  'pageCopy.js','textos/es.md','textos/en.md',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
   'gender.js','gender.css','gender.json',
@@ -28,7 +29,21 @@ assert.equal(mitText(path.join(publicDir,'LICENSE.txt')),mitText(path.join(__dir
 assert.match(mitText(path.join(publicDir,'LICENSE.txt')),/^MIT License\n\nCopyright \(c\) 2026 Paul J\. Corcuera\n/);
 const {about}=require('./public/market.js');
 const {methods}=require('./public/methods.js');
+const {copy,setPageCopy}=require('./public/pageCopy.js');
 for(const language of [0,1]){
+  const lang=language?'en':'es',local=(es,en)=>language?en:es;
+  const source=mitText(path.join(publicDir,'textos',lang+'.md'));
+  const marker='<!-- employment.intro -->';
+  const draft=source.replace(marker,marker+'\n**Test** <b> & *a* [Home](#inicio)\n\n- x\n- y\n\n');
+  setPageCopy(lang,draft.replaceAll('\n','\r\n'));
+  const rendered=copy(local,'employment.intro');
+  assert(rendered.includes('<strong>Test</strong> &lt;b&gt; &amp; <em>a</em> <a href="#inicio">Home</a>'));
+  assert(rendered.includes('<ul><li>x</li><li>y</li></ul>'));
+  for(const bad of [source+'\n'+marker,source.replace(marker,''),source.replace('{{planilla}}',''),source+'\n<!-- typo.intro -->']){
+    assert.throws(()=>setPageCopy(lang,bad));
+    assert.equal(copy(local,'employment.intro'),rendered);
+  }
+  setPageCopy(lang,source);
   const html=about((...variants)=>variants[language]);
   for(const url of [ccBy,'./LICENSE.txt','./fonts/OFL.txt'])assert(html.includes('href="'+url+'"'),url);
   assert(html.includes(language?'Reuse and attribution':'Cómo reutilizar y citar'));
@@ -44,8 +59,8 @@ for (const asset of assets) {
     assert(content.includes('href="'+repository+'"'));
     content=content.replace('href="'+repository+'"','');
   }
+  if(asset==='pageCopy.js')content=content.replace(payrollSourceUrl,'');
   if(asset==='methods.js'){
-    content=content.replace(payrollSourceUrl,'');
     for(const url of sourceRepos)content=content.replace("'"+url+"'","''");
   }
   if(asset==='market.js')content=content.replace(ccBy,'').replace('https://repositorio.minedu.gob.pe/handle/20.500.12799/11159','').replace('https://bdpi.cultura.gob.pe/pueblos/quechuas','');
@@ -1417,6 +1432,14 @@ async function test(){
         assert(await p.getByRole('link',{name:lang?'Yarpuy repository on GitHub':'Repositorio de Yarpuy en GitHub'}).isVisible());
         const box=await github.boundingBox();
         assert(box.width>=44 && box.height>=44 && box.x+box.width<=width);
+        const subtitle=p.locator(width<976?'.compactBrand small':'.brand small');
+        assert.equal(await subtitle.innerText(),lang?'Peruvian Labor Market Observatory':'Observatorio del Mercado Laboral Peruano');
+        assert(await subtitle.isVisible());
+        assert(await subtitle.evaluate(el=>{
+          const rect=el.getBoundingClientRect();
+          return getComputedStyle(el).clipPath==='none' && rect.width>100 && rect.height>10 &&
+            rect.left>=0 && rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight;
+        }),'Clipped brand subtitle at '+width+'px');
         for(const id of ['mapa','perfil',...Object.keys(data),...panels]){
           if(width<976)await p.click('[data-action="menu"]');
           await click('nav',id);
@@ -1506,10 +1529,10 @@ async function test(){
         if(width<976)await p.click('[data-action="menu"]');
         await click('nav','about');
         await p.waitForSelector('.about');
-        assert.equal(await p.locator('.about a').count(),5);
+        assert.equal(await p.locator('.about a:not([data-copy] a)').count(),5);
         assert.equal(await p.locator('.about a[rel~="license"]').getAttribute('href'),ccBy);
         assert((await text('.about')).includes(lang?'Reuse and attribution':'Cómo reutilizar y citar'));
-        assert((await text('.about')).includes('Inkawasi-Kañaris'));
+        assert.equal(await p.locator('.about [data-copy="about.intro"]').getAttribute('data-language'),lang?'en':'es');
         assert((await p.locator('.brand small').textContent()).includes(lang?'Peruvian':'Peruano'));
         await fits();
       }
@@ -1575,6 +1598,25 @@ async function test(){
     await select('profile','2026Q2');
     await select('group','rural');
     assert((await text('#note')).includes('referencial'));
+    // Editing a page should leave the figure, focus, selection and URL alone.
+    const editedPath='**/textos/es.md',original=mitText(path.join(publicDir,'textos/es.md'));
+    const originalUrl=p.url(),figure=await p.locator('#visual').elementHandle();
+    await p.focus('#group');
+    let edited=original.replace('<!-- employment.intro -->','<!-- employment.intro -->\n**Vista previa**\n\n');
+    await p.route(editedPath,r=>r.fulfill({body:edited,contentType:'text/markdown'}));
+    const preview='#seriesIntro strong:text-is("Vista previa")';
+    await p.waitForSelector(preview);
+    edited+='\n<!-- employment.intro -->';
+    await p.waitForSelector('#copyWarning');
+    assert(await p.isVisible(preview));
+    await p.unroute(editedPath);
+    await p.waitForSelector('#copyWarning',{state:'hidden'});
+    assert(!await p.isVisible(preview));
+    assert.equal(await p.inputValue('#group'),'rural');
+    assert.equal(await p.inputValue('#profile'),'2026Q2');
+    assert(await p.locator('#group').evaluate(el=>document.activeElement===el));
+    assert(await figure.evaluate(el=>el.isConnected));
+    assert.equal(p.url(),originalUrl);
     await p.goto(base+'#earnings');
     await select('growthBase','2020');
     await png('#growth .png');

@@ -5,7 +5,7 @@ const routes = {
   subempleo: 'underemployment', ingresos: 'mobility'
 };
 
-function inline(text) {
+export function inline(text) {
   const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   return escaped.replace(/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g, (_, bold, italic) =>

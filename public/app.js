@@ -1,3 +1,4 @@
+import {copy,loadPageCopy} from './pageCopy.js';
 import {observeFigures} from './figures.js';
 import {annualCaption,annualPreview,change as relativeChange,isAnnualChange,previousYear,
   fixedIndex,indexPeriod,indexCaption,indexGuide,indexMethod,periodBars,isIndex,
@@ -301,7 +302,7 @@ function render(){
   if(!isStudy()){leaveStudy();$('studies').replaceChildren();}
   if(isTerritory()){
     $('atlas').replaceChildren();
-    window.renderAtlas(key,lang?'en':'es',$('atlas'),annual,employmentQuality);
+    window.renderAtlas(key,lang?'en':'es',$('atlas'),annual,employmentQuality,copy);
     territorialRoutes[key]=location.hash;
   } else {
     $('atlas').replaceChildren();
@@ -471,6 +472,7 @@ function renderSeries(){
   const d=sheet(),s=state[key],p=d.periods,groups=Object.keys(d.groups);
   const surveyName=d.survey==='PLAME'?t('payrollSource'):d.survey;
   const intro=paySeries()?'payHeading':key==='earnings'&&s.mode!=='raw'?'intro_earnings2025':'intro_'+key;
+  $('seriesIntro').innerHTML=copy(local,key+'.intro');
   $('heading').innerHTML=`<h1>${comparingWages()?local('Ingresos reales y remuneración mínima','Real earnings and the minimum wage'):t(intro)}</h1><p>${surveyName} (${selectionYears()})</p>`;
   let controls='';
   if(key==='structure')controls=`<button class="industryJump" data-action="nav" data-id="industry">${t('industry')} →</button>`;
@@ -536,7 +538,7 @@ function renderSeries(){
   const benchmark=earningsFloor();
   const summary=benchmark?.summary(last.period,period,indicators().slice(0,-1).map((id,j)=>[label(id),last.y[j]]));
   const shortcut=key==='earnings'&&!benchmark?`<button type="button" class="compareLink" data-growth="indexRmv">${local('Comparar los ingresos con la RMV real','Compare earnings with the real minimum wage')} →</button>`:'';
-  $('seriesInsights').innerHTML=preview+shortcut+(summary||finding(local,seriesFact(data)));
+  $('seriesInsights').innerHTML=preview+shortcut+(summary||finding(local,seriesFact(data)))+copy(local,key+'.reading');
   if(benchmark)issues.push(wageSource(local)+' '+local('La referencia es el promedio del periodo.','The reference is the period average.'));
   $('note').innerHTML=`<strong>${t('note')}</strong> ${citation()} ${note} ${issues.join(' ')}`;
   const jump={minimum:'exposure',payroll:'exposure',earnings:'distribution',hours:'distribution',
@@ -555,7 +557,7 @@ function renderSeries(){
     $('note').append(link);
   }
   $('method').innerHTML=`<summary>${icon('method')}${t('methodology')}${icon('down')}</summary><div>
-    <p>${methodText()}</p>${key==='earnings'?sampleNote():key==='minimum'?legalNote():''}${warnings.filter(x=>['field','extension'].includes(x)).map(k=>'<p>'+t(k)+'</p>').join('')}
+    ${methodText(true)}${key==='earnings'?sampleNote():key==='minimum'?legalNote():''}${warnings.filter(x=>['field','extension'].includes(x)).map(k=>'<p>'+t(k)+'</p>').join('')}
     <dl>
       <dt>${t('survey')}</dt><dd>${source()}</dd>
       <dt>${t('updated')}</dt><dd>${date(d.source_date)}</dd>
@@ -572,7 +574,7 @@ function renderSeries(){
     shared=null;
   }
 }
-function methodText() {
+function methodText(forPage=false) {
   const design={ENAHO:'household',EPEN:'laborSurvey'}[sheet().survey];
   const mode=state[key].transform;
   const transform=isIndex(mode)?measureLabel(mode)+'. '+indexMethod(local)
@@ -583,9 +585,14 @@ function methodText() {
   const price=key==='earnings'&&!mainPay()&&t('priceNote_'+state[key].mode);
   const spec=mainPay()?'mainPay':key==='minimum'?'monthRmv':key;
   const december=key==='minimum'&&state.minimum.calendar==='december'&&(lang?'Annual observations refer to December, at the end of each year.':'Las observaciones anuales corresponden al cierre de diciembre.');
-  return [transform,comparingWages()&&wageNote(local,!mainPay()),paySeries()?t('payMethod'):t('method_'+spec),
+  const before=[transform,comparingWages()&&wageNote(local,!mainPay())].filter(Boolean).join(' ');
+  const after=[
     paySeries()&&t('payNote'),paySeries()&&sheet().unit==='real2025'&&t('payRealNote'),
     key==='payroll'&&sheet().frequency!=='month'&&t('pooledJobs'),december,price,design&&t(design),state[key].mode==='adjusted'&&t('x13')].filter(Boolean).join(' ');
+  // CSV metadata stays independent of editorial changes on the page.
+  if(!forPage)return [before,paySeries()?t('payMethod'):t('method_'+spec),after].filter(Boolean).join(' ');
+  const name=paySeries()?'payroll.pay':mainPay()?'earnings.main':key+'.method';
+  return (before?'<p>'+before+'</p>':'')+copy(local,name)+(after?'<p>'+after+'</p>':'');
 }
 function download() {
   const d=sheet(),s=state[key],g=d.groups[s.group];
@@ -889,7 +896,7 @@ function draw(){
 async function start(){
   try{lang=sessionStorage.getItem('language')==='en'?1:0}catch{}
   let pay;
-  [release,market,growth,{annual},{data:employmentQuality},pay,minimums]=await Promise.all([file('data'),file('market'),file('growth'),file('trends'),file('underemployment'),file('payrollTrends'),file('minimumReference')]);
+  [release,market,growth,{annual},{data:employmentQuality},pay,minimums]=await Promise.all([file('data'),file('market'),file('growth'),file('trends'),file('underemployment'),file('payrollTrends'),file('minimumReference'),loadPageCopy()]);
   payrollSheets=payrollViews(release.datasets.payroll,pay);
   observeFigures($('main'));
   const m=market.minimum,december=a=>a.filter((_,i)=>i%12===11);

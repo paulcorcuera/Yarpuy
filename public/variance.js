@@ -1,3 +1,4 @@
+import {inlineCopy} from './pageCopy.js';
 // Each network is estimated separately. Only the five adjacent pairs enter a trend.
 const parts=['firm','worker','sorting','total'];
 const moments=['firm','worker','covariance','correlation','r2'];
@@ -198,16 +199,13 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   const source=l('Planilla privada abierta del MTPE, total nacional. El tope del percentil 99 limita la dispersión observable. Se supone que los identificadores anónimos permanecen estables al cambiar de empleo.',
                  'National open private payroll records from MTPE. The 99th percentile cap limits observable dispersion. Estimates assume stable anonymous identifiers across jobs.');
   const methodology=[
-    l('Se elige el empleador con mayor remuneración anual y se exige pago positivo en febrero en ese empleo. Se usa el logaritmo natural de la remuneración mensual permanente publicada, en soles de junio de 2026 según el IPC de Lima. Cada persona pesa una vez por febrero.',
-      'Each worker must have positive February pay from the employer with the highest annual pay. We take the natural log of published regular monthly pay in June 2026 soles using the Lima CPI. Each worker contributes once per February.'),
+    inlineCopy(l,'variance.sample'),
     l(`La planilla original de estos febreros contiene ${count(payroll.n)} puestos, ${count(payroll.workers)} trabajadores y ${count(payroll.firms)} empresas identificables. Una persona puede tener varios puestos. Para cada recuento se excluyen las claves faltantes y se cuenta una sola vez a cada persona o empresa en todo el periodo.`,
       `The original February payroll covers ${count(payroll.n)} jobs, ${count(payroll.workers)} identifiable workers and ${count(payroll.firms)} identifiable firms. One person can hold several jobs. Each distinct worker or firm is counted once across the selected period, excluding missing identifiers from the corresponding count.`),
     l(`De ${count(samples.all.n)} pagos de empleos principales, ${count(samples.eligible.n)} corresponden a trabajadores con dos o más febreros. Los ${count(samples.all.movers)} Movers cambian de empleador principal entre febreros. La cobertura de Movers del cuadro I se refiere a este último total.`,
       `Of ${count(samples.all.n)} main-job payments, ${count(samples.eligible.n)} belong to workers observed in at least two Februaries. The ${count(samples.all.movers)} Movers switch their main employer across Februaries. Table I uses this count as the denominator for Movers.`),
-    l('Los cuadros adaptan los de Kline, Saggio y Sølvsten (2020). El Largest Connected Set es el componente conectado por movilidad con más observaciones. En el Leave-out Connected Set se mantiene la conexión al retirar un vínculo completo trabajador–empresa para los Movers o una observación para quienes permanecen. En este último grupo se supone independencia de las perturbaciones entre años.',
-      'The tables follow Kline, Saggio and Sølvsten (2020). The Largest Connected Set is the mobility component with the most observations. The Leave-out Connected Set remains connected after dropping a full worker–firm match for Movers or one observation for stayers. Stayer disturbances are assumed independent across years.'),
-    l('El modelo de Abowd, Kramarz y Margolis (AKM) incluye efectos de trabajador, empresa y año. Cada red descuenta del logaritmo de la remuneración su efecto anual estimado y lo mantiene fijo durante las exclusiones. Las varianzas usan como divisor el número de observaciones. La correlación divide la covarianza simple entre el producto de las dos desviaciones estándar.',
-      'The Abowd, Kramarz and Margolis (AKM) model includes worker, firm and year effects. Each network subtracts its estimated year effect from log earnings and holds this adjustment fixed during deletion. Variances use the observation count as divisor. Correlation divides the covariance by the product of the two standard deviations.'),
+    inlineCopy(l,'variance.network'),
+    inlineCopy(l,'variance.model'),
     l(`En ${networks[active]}, la varianza del logaritmo del pago después de ajustar por año es ${level(fit.adjusted)}. La estimación ${shortName[method]} atribuye el ${pct(fit.r2)} de esa varianza a la suma de ambos efectos. El cambio entre las dos columnas PI también refleja un cambio de muestra.`,
       `On the ${networks[active]}, year-adjusted log pay has variance ${level(fit.adjusted)}. The ${shortName[method]} estimate assigns ${pct(fit.r2)} of this variance to the combined effects. The difference between the PI columns also reflects a change of sample.`),
     ...(leverage?[l(`El apalancamiento máximo en el Leave-out Connected Set es ${level(samples.leaveout.maxLeverage,6)}, el mayor valor de la diagonal de la matriz de proyección.`,

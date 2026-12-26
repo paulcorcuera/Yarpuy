@@ -54,6 +54,9 @@ $types = @{
     '/facts.css' = 'text/css'
     '/hechos/es.md' = 'text/markdown'
     '/hechos/en.md' = 'text/markdown'
+    '/pageCopy.js' = 'text/javascript'
+    '/textos/es.md' = 'text/markdown'
+    '/textos/en.md' = 'text/markdown'
     '/profiles.js' = 'text/javascript'
     '/profiles.css' = 'text/css'
     '/ageProfiles.json' = 'application/json'
@@ -140,7 +143,7 @@ foreach ($route in $types.Keys) {
     $files[$route] = "$PSScriptRoot/public$route"
 }
 if ($Live) {
-    # On loopback, facts.js already updates Markdown in place and preserves chart state.
+    # On loopback, facts.js and pageCopy.js refresh Markdown in place to preserve chart state.
     $watch = foreach ($route in $types.Keys) {
         if ($Lan -or $types[$route] -ne 'text/markdown') { $files[$route] }
     }

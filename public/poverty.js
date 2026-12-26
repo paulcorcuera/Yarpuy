@@ -1,3 +1,4 @@
+import {copy} from './pageCopy.js';
 import {finding} from './market.js';
 // The two mutually exclusive partitions each sum to all employed residents.
 const formal = ['formal','informal'];
@@ -112,21 +113,12 @@ export function povertyPanel({root,payload,l,fmt,controls,table,download,heading
     `Estimates from INEI’s ENAHO (${year}). Workers aged 14+ by main job and household monetary poverty status.`
   ) + (cautions ? l(' * Estimación referencial.',' * Use estimate with caution.') : '') +
     (missing ? l(' — Base insuficiente.',' — Insufficient support.') : '');
-  const method = l(
-    'La clasificación de Sumaria agrupa la pobreza extrema y la no extrema. Las cifras de personas se estiman con el factor individual de empleo. Los independientes incluyen empleadores. Los demás ocupados incluyen a familiares sin pago y a quienes quedan fuera de los tres grupos.',
-    'The Sumaria household classification combines extreme and non-extreme poverty. Population estimates use individual employment weights. Self-employment includes employers. Other workers include unpaid family workers and remaining occupations.'
-  ) + '</p><p>' + l(
-    'Los porcentajes del empleo total usan a todos los ocupados del ámbito como denominador. La tasa de pobreza de cada grupo se calcula entre sus integrantes. El porcentaje por columna muestra la composición del empleo en cada condición de pobreza.',
-    'The share of all workers uses total employment in the selected area. Each poverty rate uses its own worker group. Column shares describe employment composition within each poverty status.'
-  ) + '</p><p>' + l(
-    'Se marcan estimaciones con base reducida, varianza nula o coeficiente de variación superior al 15 %. Las diferencias de redondeo pueden afectar las sumas.',
-    'Flags indicate limited data, zero estimated variance or a coefficient of variation above 15%. Totals may differ due to rounding.'
-  );
+  const method=copy(l,'poverty.method');
   root.innerHTML = heading(l('Empleo y pobreza monetaria','Employment and monetary poverty'),'ENAHO ('+year+')')+
     toolbar+panels+finding(l,formal.every(g=>data[g]?.poorRate!=null&&!data[g].flagged.includes('poorRate'))?
       l(`En ${year}, el ${fmt(data.informal.poorRate)} % de los trabajadores informales y el ${fmt(data.formal.poorRate)} % de los formales vivían en hogares pobres.`,
         `In ${year}, ${fmt(data.informal.poorRate)}% of informal workers and ${fmt(data.formal.poorRate)}% of formal workers lived in poor households.`):
-      data.all.poorRate==null||data.all.flagged.includes('poorRate')?'':l(`En ${year}, el ${fmt(data.all.poorRate)} % de los ocupados vivía en hogares pobres.`,`In ${year}, ${fmt(data.all.poorRate)}% of workers lived in poor households.`))+notes(source,'<p>'+method+'</p>');
+      data.all.poorRate==null||data.all.flagged.includes('poorRate')?'':l(`En ${year}, el ${fmt(data.all.poorRate)} % de los ocupados vivía en hogares pobres.`,`In ${year}, ${fmt(data.all.poorRate)}% of workers lived in poor households.`))+notes(source,method);
 
   root.querySelectorAll('.povertyTools select').forEach(el=>{
     el.onchange = () => {

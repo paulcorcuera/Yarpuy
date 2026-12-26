@@ -1,3 +1,4 @@
+import {copy,inlineCopy} from './pageCopy.js';
 import {finding} from './market.js';
 import {labels} from './labels.js';
 // Only aggregate ratios, firm means and counts reach the browser.
@@ -129,8 +130,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
         ${button('benchmark',benchmark)}${button('between',sensitivity)}
         <div class="rmvDelta"><span>${l('Cambio','Change')}</span><b>${points(sensitivity[metric]-benchmark[metric])}</b></div>
       </div>
-      <p>${l('Elige el criterio que quieres destacar. Los pagos menores a la RMV anterior siguen en la base y solo cuentan como expuestos en la referencia.',
-        'Choose which definition to highlight. Pay below the old minimum remains in both denominators and counts as exposed only in the benchmark.')}</p>
+      ${copy(l,'exposure.rule')}
     </section>`;
   }
 
@@ -440,7 +440,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
       <details><summary>${l('Desglose de puestos-mes bajo la nueva RMV','Breakdown of job-months below the new minimum')}</summary>
         ${table([l('Pago mensual','Monthly pay'),l('Puestos-mes','Job-months'),l('Media por empresa','Average per firm'),l('% del total','% of total')],
           bands.map(([label,n,mean]) => [label,number(n),percent(mean),percent(100*n/local.jobs)]))}
-        <p class="precision">${l('La última columna divide cada conteo entre todos los puestos-mes con pago positivo. Un mismo puesto puede aparecer en los tres meses.','The final column divides each count by all job-months with positive pay. A job may appear in all three months.')}</p>
+        <p class="precision">${inlineCopy(l,'exposure.breakdown')}</p>
       </details>
     </section>`;
   }
@@ -585,13 +585,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
   const method = '<p>' + coverageNote + l(
     `${code === '00' ? 'A nivel nacional' : 'En ' + place}, para el conjunto de sectores, ${number(local.jobs)} de ${number(local.allJobs)} puestos-mes tienen remuneración permanente positiva publicada. El costo salarial suma esos pagos, sin aportes adicionales. El MTPE limita los montos en el percentil 99 mensual. El cálculo sin tiempo parcial excluye esos contratos y las empresas que quedan sin pagos válidos. El cambio en puntos porcentuales se calcula antes de redondear las dos medias.`,
     `${code === '00' ? 'Nationally' : 'In ' + place}, across all industries, ${number(local.jobs)} of ${number(local.allJobs)} job-months have positive reported regular pay. Wage costs sum those payments and exclude additional contributions. MTPE caps pay at the monthly 99th percentile. The calculation excluding part-time contracts also removes firms left without valid payments. The change in percentage points is calculated before rounding the two means.`
-  ) + '</p><p>' + l(
-    'Se agrupan los tres meses. Para cada empresa, el aumento porcentual es 100 × suma de los faltantes para alcanzar la nueva RMV / suma de remuneraciones. La referencia suma el faltante de todos los pagos positivos inferiores a la nueva RMV. La sensibilidad suma solo el de aquellos que alcanzaban al menos la RMV anterior. La proporción de puestos expuestos divide los puestos-mes que cumplen el criterio elegido entre todos los que tienen pago positivo. Se mantienen las mismas empresas y denominadores. Los cuartiles y el grupo de empresas expuestas se recalculan. En el cálculo agregado, las ponderaciones son el costo salarial previo y los puestos-mes con pago positivo, respectivamente. Es una simulación con el empleo constante, sin predecir el ajuste efectivo.',
-    'The three months are combined. Each firm’s percentage increase is 100 × total shortfall from the new minimum / sum of wages. The benchmark counts shortfalls for all positive payments below the new minimum. The sensitivity analysis counts only those that also reached the old minimum. The job share divides qualifying job-months by all job-months with positive pay. Both criteria use the same firms and denominators. Quartiles and the group of exposed firms are recalculated. Pooled figures weight firms by previous wage costs and by paid job-months, respectively. The simulation holds employment fixed and does not predict actual adjustments.'
-  ) + '</p><p>' + l(
-    'Se asignan el departamento y el sector más frecuentes de cada empresa. Para los cruces se mantienen el sector y el tamaño aunque cambie el criterio de exposición. Las participaciones por tamaño dentro de un sector se calculan sobre su propio total. Los grupos de actividades y los límites de tamaño pueden variar entre periodos y territorios. El perfil usa todos los puestos de esas empresas, con tamaño medio por mes activo. Cada territorio tiene sus propios cuartiles. Los empates se distribuyen proporcionalmente.',
-    'Firms are assigned their most frequent department and industry. Firm size and industry stay fixed across exposure definitions. Within each industry, size group shares use that industry’s totals. Industry groups and size limits can vary across periods and territories. Profiles cover all their jobs and average size over active months. Quartiles are local to each territory, with ties split proportionally.'
-  ) + '</p>';
+  ) + '</p>' + copy(l,'exposure.method');
   root.innerHTML = heading(l('Exposición al aumento de la RMV','Exposure to the minimum wage increase'),
     payroll + ' (' + period(months) + '), ' + rules[selection.rule]) + toolbar + ruleChoice() + views +
     (crossMode ? matrixView() : sizeMode || sectorMode ? breakdownView() : view === 'tabla' ? tableView() : mapView()) +
