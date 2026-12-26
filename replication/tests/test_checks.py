@@ -82,6 +82,17 @@ class Agreement(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "intermedias"):
             release.check_inputs(records)
 
+    def test_plame_in_parts(self):
+        records = {name: [dict(command=c, passed=True, log_sha256="a" * 64) for c in commands]
+                   for name, commands in release.SOURCE_CHECKS.items()}
+        parts = [dict(command=c, passed=True, log_sha256="b" * 64) for c in release.PLAME_PARTS]
+        records["PLAME-Peru-public"] = parts
+        self.assertEqual(len(parts), 78)
+        release.check_inputs(records)
+        parts[-1] = parts[0]
+        with self.assertRaisesRegex(ValueError, "PLAME"):
+            release.check_inputs(records)
+
     def test_edition_coverage(self):
         base = json.loads((release.RELEASES / "83316a9.json").read_text("utf8"))["files"]
         inventory = release.read("coverage.csv")

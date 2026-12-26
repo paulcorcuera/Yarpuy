@@ -1,4 +1,5 @@
-"""Armar una edición local completa. Ningún paso modifica public/ ni publica en la red."""
+"""Armar una edición local verificada. Ningún paso modifica public/ ni publica en la red."""
+import argparse
 import json
 from pathlib import Path
 import shutil
@@ -54,14 +55,18 @@ def verify_inputs():
     return records
 
 
-def assemble():
+def assemble(contracts_only=False, *, intermediate=None):
     proof = EDITION / "releases/comparison.json"
     require(not EDITION.exists(), "Ya existe work/edition. Conserve o retire la copia anterior antes de continuar.")
     versions = sources()
     coverage = release.read("coverage.csv")
     blocked = [r["asset"] for r in coverage if r["status"] not in ("paired", "geometry")]
     require(not blocked, "Falta verificar " + ", ".join(blocked))
-    intermediate = verify_inputs()
+    # Al continuar la misma corrida se conservan las constancias de los cotejos
+    # ya ejecutados, incluidos los 78 archivos de PLAME si se procesaron por partes.
+    if intermediate is None:
+        intermediate = verify_inputs()
+    release.check_inputs(intermediate)
     expected = {r["topic"]: r for r in release.read("keys.csv")}
     results = {}
     for topic, spec in expected.items():
@@ -83,6 +88,8 @@ def assemble():
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":
             continue
+        if contracts_only and asset != "payrollContracts.json":
+            continue
         shutil.copyfile(CANDIDATE / asset, public / asset)
     for name in ("test_hechos.mjs", "test.cjs", "serve.ps1", "LICENSE", "README.md", "package.json", "preview.js"):
         shutil.copyfile(ROOT / name, EDITION / name)
@@ -92,6 +99,12 @@ def assemble():
     assets = release.inventory(public)
     report = dict(revision=git(ROOT, "rev-parse", "HEAD"), files=assets, code=release.implementation(),
                   sources=versions, intermediate=intermediate, comparison=results, passed=True)
+    if contracts_only:
+        base = json.loads((release.RELEASES / "83316a9.json").read_bytes())
+        for name, digest in base["files"].items():
+            if name.endswith((".json", ".pdf")) or name == "territories.js":
+                require(assets.get(name) == digest, f"Cambio ajeno al hecho de contratos en {name}")
+        report.update(scope="payrollContracts.json", retained_from=base["revision"])
     release.verify(assets, {}, report)
     proof.parent.mkdir(exist_ok=True)
     proof.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -99,4 +112,7 @@ def assemble():
 
 
 if __name__ == "__main__":
-    assemble()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--contracts-only", action="store_true",
+                     help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
+    assemble(cli.parse_args().contracts_only)

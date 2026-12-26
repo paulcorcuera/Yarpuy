@@ -18,7 +18,7 @@ surveyGaps.json,surveyGaps,ENAHO+EPEN,2025,asalariados y cuenta propia,contraste
 surveyControls.json,surveyControls,ENAHO+EPEN,2025,muestra común,controles,Descomposición de brechas,factores individuales,log ingreso,499 repeticiones,paired
 payrollTrends.json,payroll+prices,PLAME,2020-25,puestos privados,mes y ubicación,Stock y distribución de remuneración nominal y real,puesto,puestos y PEN,IPC del mes,paired
 transitions.json,payroll,PLAME,2020-25,trabajo principal,departamento y tipo,Contrato a doce meses y empresa,persona,personas,reserva complementaria,paired
-payrollContracts.json,payroll,PLAME,202002-202512,puestos y altas,mes y contrato,Alta si par elegible ausente el mes anterior,vínculo,puestos,conteos exactos,draft
+payrollContracts.json,payroll,PLAME,202002-202512,puestos y nuevos contratos,mes y contrato,Nuevo contrato si el vínculo elegible no figuraba el mes anterior,vínculo,puestos,conteos exactos,paired
 contributions.json,contributions,PLAME,2024-25,puestos,mes y tramo de RMV,Acceso a aportes,puesto,%,regímenes válidos,paired
 surveyContributions.json,surveyContributions,ENAHO,2023-25,asalariados privados y formales,tramo RMV,Aportes a salud y pensión sobre masa salarial,fac500a,PEN y %,mes anterior y CV,paired
 exposure.json,exposure,PLAME+RMV,2022+2025,puestos,evento mes y ubicación,Fracción expuesta al incremento,puesto,%,ventana del evento,paired

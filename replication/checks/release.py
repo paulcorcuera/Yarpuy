@@ -17,6 +17,12 @@ SOURCE_CHECKS = {
     "EPEN-Peru": [["tests/compare.py"]],
     "PLAME-Peru-public": [["tests/comparar.py"]],
 }
+# El cotejo de PLAME se puede repartir entre procesos. En ese caso deben
+# constar exactamente los mismos 72 meses y seis selecciones de febrero.
+PLAME_PARTS = [
+    ["tests/comparar.py", f"{year}{month:02d}"]
+    for year in range(2020, 2026) for month in range(1, 13)
+] + [["tests/comparar.py", "--febrero", str(year)] for year in range(2020, 2026)]
 
 
 def require(ok, message):
@@ -79,6 +85,8 @@ def check_differences(topic, pair):
 def check_inputs(records):
     require(set(records) == set(SOURCE_CHECKS), "Falta el cotejo de las bases intermedias")
     for name, commands in SOURCE_CHECKS.items():
+        if name == "PLAME-Peru-public" and len(records[name]) > 1:
+            commands = PLAME_PARTS
         require([entry["command"] for entry in records[name]] == commands,
                 f"Cotejo incompleto en {name}")
         for entry in records[name]:
