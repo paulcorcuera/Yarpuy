@@ -2,6 +2,27 @@
 
 Observatorio del Mercado Laboral Peruano. Esta edición reúne el visor, cinco hechos estilizados en español e inglés y los datos agregados necesarios para explorar los gráficos. Funciona sin servicios externos.
 
+## Vista previa en Windows
+
+Con una copia del repositorio, elige cómo ver tus cambios. No necesitas instalar dependencias ni esperar a que funcione el dominio.
+
+| Para ver el sitio | Abre con doble clic | Para detenerlo |
+|---|---|---|
+| Solo en este PC | [start.cmd](start.cmd) y entra en [Inicio](http://127.0.0.1:8765/) | **Ctrl+C** en la ventana |
+| En este PC y otros dispositivos de tu red | [ver-en-red.cmd](ver-en-red.cmd) y abre en cada dispositivo la dirección que muestra la ventana, incluido el puerto `8767` | [cerrar-red.cmd](cerrar-red.cmd) o **Ctrl+C** |
+
+Guarda los cambios en el PC que ejecuta el visor. Las pestañas visibles se actualizan en unos dos segundos. Para cambiar la portada edita [home.js](public/home.js). Las etiquetas están en [labels.js](public/labels.js) y las notas en [es.md](public/hechos/es.md) y [en.md](public/hechos/en.md). En red se recarga la página completa. Para conservar el punto seleccionado al corregir una nota, usa la vista local de la sección siguiente.
+
+Usa la vista en red solo en una red de confianza. Cualquier equipo de la misma subred puede leer los archivos del sitio, incluidos los cambios sin publicar. La vista no permite escribir en el repositorio. Mantén el PC encendido y la ventana abierta. Si hay varias redes, ejecuta `.\ver-en-red.cmd -LanAddress 192.168.1.20` con la IPv4 de tu adaptador. Si el teléfono no conecta, comprueba que esté en la misma subred, que no use datos móviles o una red de invitados y que el firewall permita la conexión al puerto indicado.
+
+## Editar desde otro PC
+
+1. Inicia sesión con una cuenta que tenga acceso al [repositorio privado](https://github.com/paulcorcuera/Yarpuy). Clónalo con GitHub Desktop o con `git clone https://github.com/paulcorcuera/Yarpuy.git`. Si ya tienes una copia, selecciona tu rama y actualízala con **Pull origin** o `git pull --ff-only`.
+2. Para trabajar en un borrador, crea una rama, por ejemplo con `git switch -c borrador`. Abre la carpeta en tu editor e inicia la vista previa que prefieras. Para editar desde el navegador también puedes usar [github.dev](https://github.dev/paulcorcuera/Yarpuy) con esa rama.
+3. Para continuar en otro PC, guarda los cambios en un commit y sube la rama a GitHub. En el otro equipo, selecciona y actualiza esa rama antes de editar. Cada visor lee su propia copia. Los cambios hechos en GitHub aparecen al actualizarla.
+
+**Publicación.** Al integrar cambios de `public/` en `main` se activa la publicación de GitHub Pages. Las herramientas de vista previa se guardan en la raíz del repositorio privado y quedan fuera del sitio publicado.
+
 ## Editar una nota y ver el resultado
 
 1. En Windows, abre [ver-hechos.cmd](ver-hechos.cmd) con doble clic y deja la ventana abierta. Si el visor ya está activo, entra en [Hechos estilizados](http://127.0.0.1:8766/#hechos).
@@ -40,7 +61,9 @@ Mueve el puntero, toca el gráfico o usa las flechas con el gráfico enfocado. *
 
 ## Datos y control de calidad
 
-Las cifras que escribes en el relato son fijas. Cambiar una selección permite contrastarlas con otras poblaciones o períodos. Los gráficos consultan los agregados de `public/` a través de [factsData.js](public/factsData.js). Para renovar la edición, genera y valida los agregados en el proyecto de investigación, traslada los JSON aprobados y verifica ambos textos. Reinicia el servidor si cambias JSON, CSS o JavaScript. La recarga automática se aplica al Markdown en local.
+Las cifras que escribes en el relato son fijas. Cambiar una selección permite contrastarlas con otras poblaciones o períodos. Los gráficos consultan los agregados de `public/` a través de [factsData.js](public/factsData.js). Para renovar la edición, genera y valida los agregados en el proyecto de investigación, traslada los JSON aprobados y verifica ambos textos. Al guardar JSON, CSS, HTML o JavaScript del visor, los lanzadores de Windows recargan la página. Si añades un archivo, registra su ruta en `serve.ps1` y en la lista de archivos de `test.cjs`.
+
+En Windows, `node test_preview.cjs` comprueba el acceso local de solo lectura y la detección de cambios en una copia temporal. Para probar también la vista en red, añade `--lan 192.168.1.20` con tu IPv4 privada. La prueba comparte la copia en el puerto `18767` durante unos segundos.
 
 Con Node 22.7 o posterior, `node test_hechos.mjs` contrasta cifras, rangos y filtros en ambos idiomas, y valida el formato. La prueba espera encontrar los porcentajes citados en esta edición. Si cambias el argumento, revisa también esa expectativa. Con Chrome instalado, `npm install` y `npm test` permiten ejecutar además la prueba del visor en Windows en el puerto 18765. Como alternativa, `node test.cjs --offline` simula las respuestas HTTP con los mismos archivos.
 

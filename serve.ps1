@@ -1,17 +1,48 @@
-param([switch]$NoBrowser, [switch]$Hechos, [switch]$StopPreview, [ValidateRange(1024,65535)][int]$Port=8765)
+param(
+    [switch]$NoBrowser, [switch]$Hechos, [switch]$StopPreview,
+    [ValidateRange(1024,65535)][int]$Port=8765,
+    [switch]$Live, [switch]$Lan, [string]$LanAddress
+)
 $ErrorActionPreference = 'Stop'
-$address = "127.0.0.1:$Port"
+$bind = [Net.IPAddress]::Loopback
+if ($Lan -and !$StopPreview) {
+    # Only use a private IPv4 address on an active interface. Never bind to all interfaces.
+    $choices = @(foreach ($adapter in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($adapter.OperationalStatus -ne 'Up') { continue }
+        $ip = $adapter.GetIPProperties()
+        if (!$LanAddress -and !($ip.GatewayAddresses | Where-Object { $_.Address.AddressFamily -eq 'InterNetwork' })) { continue }
+        foreach ($entry in $ip.UnicastAddresses) {
+            if ($entry.Address.AddressFamily -ne 'InterNetwork') { continue }
+            $addr = $entry.Address.ToString()
+            if ($addr -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)') { continue }
+            if (!$LanAddress -or $LanAddress -eq $addr) { $entry }
+        }
+    })
+    if (!$choices.Count) { throw 'No hay una IPv4 privada disponible. Revisa la red o usa start.cmd para ver el sitio solo en este equipo.' }
+    if ($choices.Count -gt 1) {
+        throw "Elige una red ($($choices.Address -join ', ')). Ejemplo: .\ver-en-red.cmd -LanAddress $($choices[0].Address)"
+    }
+    $bind = $choices[0].Address
+    $mask = [BitConverter]::ToUInt32($choices[0].IPv4Mask.GetAddressBytes(), 0)
+    if (!$mask) { throw 'La red no tiene una mascara IPv4 valida.' }
+    $subnet = [BitConverter]::ToUInt32($bind.GetAddressBytes(), 0) -band $mask
+    $Live = $true
+}
+$address = "$($bind):$Port"
 $url = "http://$address/"
+if ($Hechos) { $url += '#hechos' }
 $stopEvent = $null
-if ($Hechos -or $StopPreview) {
+if ($Hechos -or $Lan -or $StopPreview) {
     # One preview per working directory and port. No PID files in the repository.
-    $url += '#hechos'
     $name = "Local\Yarpuy-$Port-" + $PSScriptRoot.Replace('\', '_')
     $created = $false
     $stopEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, $name, [ref]$created)
     if ($StopPreview -or !$created) {
         if ($StopPreview) { $null = $stopEvent.Set() }
-        elseif (!$NoBrowser) { Start-Process $url }
+        else {
+            Write-Host "Yarpuy   $url   Vista previa activa"
+            if (!$NoBrowser) { Start-Process $url }
+        }
         $stopEvent.Dispose()
         return
     }
@@ -102,29 +133,46 @@ $types = @{
     '/perfiles-departamentales.pdf' = 'application/pdf'
 }
 # Route names are exact, including case. No path from a request reaches the filesystem.
-$files = [Collections.Generic.Dictionary[string,byte[]]]::new([StringComparer]::Ordinal)
-$editable = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$files = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 foreach ($route in $types.Keys) {
-    if ($types[$route] -eq 'text/markdown') {
-        $editable[$route] = "$PSScriptRoot/public$route"
-    } else {
-        $files[$route] = [IO.File]::ReadAllBytes("$PSScriptRoot/public$route")
+    $files[$route] = "$PSScriptRoot/public$route"
+}
+if ($Live) {
+    # On loopback, facts.js already updates Markdown in place and preserves chart state.
+    $watch = foreach ($route in $types.Keys) {
+        if ($Lan -or $types[$route] -ne 'text/markdown') { $files[$route] }
+    }
+    $files['/__preview.js'] = "$PSScriptRoot/preview.js"
+    $types['/__preview.js'] = 'text/javascript'
+    function Get-PreviewVersion {
+        $times = foreach ($file in $watch) { [IO.File]::GetLastWriteTimeUtc($file).Ticks }
+        $stamp = $times -join ','
+        if ($stamp -ne $script:lastStamp) {
+            $script:lastStamp = $stamp
+            $script:version = [DateTime]::UtcNow.Ticks.ToString()
+        }
+        return $script:version
     }
 }
 $policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
+$listener = [Net.Sockets.TcpListener]::new($bind, $Port)
 $listener.ExclusiveAddressUse = $true
 $waiting = [Collections.ArrayList]::new()
 try {
     $listener.Start()
     Write-Host "Yarpuy   $url   Ctrl+C para detener"
+    if ($Lan) { Write-Host 'Solo lectura. Cualquier dispositivo de esta subred puede ver los cambios guardados.' }
     if (!$NoBrowser) { Start-Process $url }
     while (!$stopEvent -or !$stopEvent.WaitOne(0)) {
         # Browsers may preconnect without sending a request.
         if ($listener.Pending()) {
             $client = $listener.AcceptTcpClient()
+            if ($Lan) {
+                $peer = [BitConverter]::ToUInt32($client.Client.RemoteEndPoint.Address.GetAddressBytes(), 0)
+                if (($peer -band $mask) -ne $subnet) { $client.Dispose(); continue }
+            }
             $client.ReceiveTimeout = 1500
-            $client.SendTimeout = 1500
+            $client.SendTimeout = 10000
             $null = $waiting.Add(@{client=$client; since=[DateTime]::UtcNow})
         }
         foreach ($entry in $waiting.ToArray()) {
@@ -147,17 +195,23 @@ try {
                 if ($request -cmatch '^GET (/[^ ?]*) HTTP/1\.[01]$' -and $headers.Host -eq $address) {
                     $path = $Matches[1]
                     if ($path -eq '/') { $path = '/index.html' }
-                    if ($editable.ContainsKey($path)) {
+                    if ($Live -and $path -ceq '/__preview-version') {
+                        $body = [Text.Encoding]::ASCII.GetBytes((Get-PreviewVersion))
+                        $status = '200 OK'
+                    } elseif ($files.ContainsKey($path)) {
                         # Editors can briefly lock a file while saving. Keep serving other routes.
                         try {
-                            $body = [IO.File]::ReadAllBytes($editable[$path])
+                            $file = $files[$path]
+                            if ($Live -and $path -ceq '/index.html') {
+                                $scriptTag = '<script src="/__preview.js" data-version="' + (Get-PreviewVersion) + '" defer></script>'
+                                $html = [IO.File]::ReadAllText($file).Replace('</head>', "$scriptTag</head>")
+                                $body = [Text.Encoding]::UTF8.GetBytes($html)
+                            } else {
+                                $body = [IO.File]::ReadAllBytes($file)
+                            }
                             $status = '200 OK'
                             $mime = $types[$path]
                         } catch { $status = '503 Service Unavailable' }
-                    } elseif ($files.ContainsKey($path)) {
-                        $status = '200 OK'
-                        $body = $files[$path]
-                        $mime = $types[$path]
                     }
                 }
                 if ($mime -match '^(text/|application/json$|image/svg\+xml$)') { $mime += '; charset=utf-8' }
