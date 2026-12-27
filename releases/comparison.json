@@ -1143,7 +1143,7 @@
     "transitions.json": "4888e962ca21ed8a4b9d824c007bdc74fbaeb4a80152306eb5cad72b60583c1d",
     "trends.json": "651078a475cb929be1f4c3a96a3f636623e56d3b7012c7ad49eb47397d6c42df",
     "underemployment.json": "780b94c3dbf7a08a5909356b107de515505353bc74a16e73eb52ce6f0351e7cf",
-    "variance.js": "272153c71e08df3802240eb4b3751bf619778accabcce3a65abe68eeca8e179d",
+    "variance.js": "a27759d0bf2600795c66e06c1025fa7c477884de78e5b6d75372870a3b750427",
     "variance.json": "2e78922f33dfbc08ac88969528055344ea20b51c413f9843c026a0b47f2534ff",
     "workHours.json": "51e015cb2330cc93563ba993ac944c140d820e3f172a017de973fab4b8ff52ee"
   },
@@ -1817,7 +1817,7 @@
   },
   "passed": true,
   "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
-  "revision": "32339560e6c83177c09718b31fe0935e57d8043a",
+  "revision": "b5f2740cd811aa6dcb774e4d4e39ace01e417e1a",
   "scope": "businesses.json+earningsCdf.json+netEarnings.json+payrollContracts.json+payrollCreation.json+pensions.json+salariedSize.json",
   "sources": [
     {

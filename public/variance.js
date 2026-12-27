@@ -8,6 +8,9 @@ const network=m=>m==='largest'?'largest':'leaveout';
 const period=d=>d.start+'–'+String(d.end).slice(-2);
 const shortName={largest:'PI',plugin:'PI',ho:'HO',kss:'KSS'};
 
+// Use the same year-adjusted log pay variance as R², within each period and network.
+export const varianceShare=(fit,k)=>fit[k]/fit.adjusted;
+
 // Separately scaled plots keep the smaller components and their signs legible.
 function trend(windows, series, active, label, number, axis) {
   const low=Math.min(...series), high=Math.max(...series), range=high-low;
@@ -43,11 +46,11 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   const names={
     firm:l('Empresa','Firm'),worker:l('Trabajador','Worker'),covariance:l('Covarianza simple','Covariance'),
     correlation:l('Correlación','Correlation'),r2:'R²',sorting:l('Doble covarianza','Twice covariance'),
-    total:l('Varianza predicha','Fitted variance'),adjusted:l('Varianza ajustada por año','Year-adjusted variance')
+    total:l('Varianza explicada','Explained variance'),adjusted:l('Varianza ajustada por año','Year-adjusted variance')
   };
   const methods=Object.fromEntries(Object.entries(shortName).map(([k,v])=>[k,v+' ('+networks[network(k)]+')']));
   const units={
-    level:l('Nivel','Level'),share:l('% de la varianza predicha','% of fitted variance'),
+    level:l('Nivel','Level'),share:l('% de la varianza total','% of total variance'),
     change:l('Cambio desde ','Change since ')+period(first)
   };
   if(!session.variance){
@@ -143,20 +146,20 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
     ${note(outcome+' '+l(
       'AKM ajusta el logaritmo del pago por año en cada red. Las últimas tres columnas comparten muestra.',
       'AKM adjusts log pay for year effects within each network. The last three columns share a sample.')+' '+legend+' '+l(
-      'La covarianza entra dos veces en la varianza predicha. R² divide esta última por la varianza ajustada por año.',
-      'Covariance enters fitted variance twice. R² divides fitted variance by year-adjusted variance.'))}
+      'La varianza explicada es la suma de ambas varianzas y el doble de la covarianza. Al dividirla entre la varianza del logaritmo del pago ajustado por año se obtiene R².',
+      'Explained variance equals the two variances plus twice the covariance. R² is the fraction of year-adjusted log pay variance explained by worker and firm effects.'))}
   </section>`;
 
-  // ANOVA shares always use the fitted total, including signed sorting.
+  const contribution=k=>pct(varianceShare(fit,k));
   const transform=(d,k)=>{
-    const v=d.fits[method][k];
-    return share?v/d.fits[method].total:change?v-first.fits[method][k]:v;
+    const estimate=d.fits[method];
+    return share?varianceShare(estimate,k):change?estimate[k]-first.fits[method][k]:estimate[k];
   };
   const number=v=>share?pct(v):(change&&v>=.000005?'+':'')+level(v);
   const axis=v=>v===0?'0':share?level(100*v,2):level(v,4);
   const plot=showTrend&&!session.table;
   const anovaRows=parts.map(k=>{
-    const fraction=pct(fit[k]/fit.total), amount=level(fit[k]);
+    const fraction=contribution(k), amount=level(fit[k]);
     const secondary=change?amount+' ('+fraction+')':share?amount:fraction;
     const series=plot?windows.map(d=>transform(d,k)):[];
     return `<div class="varianceLine ${k}"><h3>${names[k]}</h3>
@@ -167,12 +170,12 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
     `<button id="pair${d.start}" data-window="${d.start}" aria-pressed="${d===selected}">${period(d)}</button>`,
     ...parts.map(k=>number(transform(d,k)))
   ]));
-  const hint=change?l(`Cambio desde ${period(first)} en unidades de varianza, con el nivel y su porcentaje de la varianza predicha.`,
-                      `Change in variance units since ${period(first)}, with level and share of fitted variance.`):
-    share?l('Porcentaje de la varianza predicha y nivel en unidades de varianza.',
-            'Percentage of fitted variance and level in variance units.'):
-          l('Niveles en unidades de varianza y porcentaje de la varianza predicha.',
-            'Levels in variance units and shares of fitted variance.');
+  const hint=change?l(`Cambio en unidades de varianza desde ${period(first)}, con el nivel y el porcentaje del período seleccionado.`,
+                      `Change in variance units since ${period(first)}, with the level and share for the selected period.`):
+    share?l('Porcentaje de la varianza total y nivel en unidades de varianza.',
+            'Share of total variance and level in variance units.'):
+          l('Nivel en unidades de varianza y porcentaje de la varianza total.',
+            'Level in variance units and share of total variance.');
   const anova=`<section class="panel varianceAnova ${isPool?'variancePooled':'varianceTrend'}">
     <div class="lineHead"><h2>ANOVA, ${methods[method]}, <span>${caption}</span></h2>
       ${showTrend?`<button type="button" id="varianceTable">${session.table?l('Ver gráficos','Show charts'):l('Ver tabla','Show table')}</button>`:''}
@@ -183,16 +186,17 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
     ${note((isPool?outcome:l(
         'Cada par de febreros de 2020 a 2025 incluye un pago mensual permanente positivo por persona y febrero del empleo principal anual.',
         'Each February pair from 2020 to 2025 includes one positive regular monthly payment per worker and February at the main annual job.'))+
-        ' '+methods[method]+'. '+l('Tras ajustar el logaritmo del pago por año, la varianza predicha suma las dos varianzas y el doble de la covarianza del cuadro II.',
-           'After adjusting log pay for year effects, fitted variance adds the two variances and twice the covariance in Table II.')+
+        ' '+methods[method]+'. '+l(
+          `Los porcentajes se calculan sobre la varianza del logaritmo del pago tras descontar el efecto del año (${level(fit.adjusted)} en ${period(selected)}). Antes del redondeo, los tres aportes suman el ${pct(fit.r2)} (R²). El ${pct(1-fit.r2)} restante queda sin explicar.`,
+          `Shares use the variance of year-adjusted log pay (${level(fit.adjusted)} in ${period(selected)}). Before rounding, the three contributions sum to ${pct(fit.r2)} (R²). The remaining ${pct(1-fit.r2)} is unexplained.`)+
        (plot?l(' Cada gráfico usa su propia escala. Seleccione un punto para cambiar de par.',
                 ' Each chart has its own scale. Select a point to change the pair.') : ''))}
   </section>`;
 
   const correction = (fits.kss.firm/fits.plugin.firm - 1)*100;
   const interpretation=l(
-    `En ${period(selected)}, ${shortName[method]} atribuye a los efectos de trabajador el ${pct(fit.worker/fit.total)} de la varianza predicha y a los de empresa el ${pct(fit.firm/fit.total)}. El doble de la covarianza aporta ${pct(fit.sorting/fit.total)}.`,
-    `In ${period(selected)}, ${shortName[method]} attributes ${pct(fit.worker/fit.total)} of fitted variance to worker effects and ${pct(fit.firm/fit.total)} to firm effects. Twice the covariance contributes ${pct(fit.sorting/fit.total)}.`);
+    `Según ${shortName[method]}, en ${period(selected)} los efectos de empresa explican el ${contribution('firm')} de la varianza del logaritmo del pago tras descontar el efecto del año. Los efectos de trabajador explican el ${contribution('worker')} y el doble de la covarianza aporta el ${contribution('sorting')}.`,
+    `In ${period(selected)}, ${shortName[method]} estimates that firm effects account for ${contribution('firm')} of the variance of year-adjusted log pay. Worker effects account for ${contribution('worker')} and twice the covariance contributes ${contribution('sorting')}.`);
   const bias=l(
     `En el Leave-out Connected Set, la varianza de empresa estimada por KSS es ${fmt(Math.abs(correction),1)} % ${correction<0?'menor':'mayor'} que la estimada por PI sobre los mismos pagos.`,
     `On the Leave-out Connected Set, KSS estimates firm variance ${fmt(Math.abs(correction),1)}% ${correction<0?'below':'above'} the plug-in estimate for the same payments.`);
@@ -214,8 +218,8 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
       `Tras descontar los efectos de año del modelo completo, se usaron ${count(samples.leaveout.sketches)} proyecciones gaussianas para detectar las observaciones con mayor apalancamiento. Se volvió a calcular cada valor candidato mediante una resolución individual del sistema.`,
       `After removing the full model’s year effects, ${count(samples.leaveout.sketches)} Gaussian projections screened worker-year observations for high leverage. The final candidates were checked by solving the system separately for each observation.`)]:[]),
     ...(fits.ho?.probes&&Number.isFinite(fits.ho.traceMCSE)?[l(
-      `HO usa ${count(fits.ho.probes)} proyecciones para estimar la traza. Las varianzas de empresa y trabajador y la covarianza simple tienen el mismo error estándar de Monte Carlo en niveles (${level(fits.ho.traceMCSE,8)}). La varianza predicha se calcula de forma exacta a partir del rango del modelo.`,
-      `HO uses ${count(fits.ho.probes)} projections to estimate the trace. Firm variance, worker variance and the covariance share a Monte Carlo standard error of ${level(fits.ho.traceMCSE,8)} in levels. Fitted variance is computed exactly from the model rank.`)]:[]),
+      `HO usa ${count(fits.ho.probes)} proyecciones para estimar la traza. Las varianzas de empresa y trabajador y la covarianza simple tienen el mismo error estándar de Monte Carlo en niveles (${level(fits.ho.traceMCSE,8)}). La varianza explicada se calcula de forma exacta a partir del rango del modelo.`,
+      `HO uses ${count(fits.ho.probes)} projections to estimate the trace. Firm variance, worker variance and the covariance share a Monte Carlo standard error of ${level(fits.ho.traceMCSE,8)} in levels. Explained variance is computed exactly from the model rank.`)]:[]),
     l(`KSS usa ${count(probes)} proyecciones aleatorias. Todos los cálculos aleatorios usan la semilla ${seed}. Los errores estándar de Monte Carlo miden precisión numérica. No hay intervalos de confianza. El redondeo puede afectar las sumas.`,
       `KSS uses ${count(probes)} random projections. All randomized calculations use seed ${seed}. Monte Carlo standard errors measure numerical precision. Confidence intervals are unavailable. Rounding can affect sums.`)
   ];
@@ -248,7 +252,7 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
       'Movers',l('Empresas','Firms'),l('Media del logaritmo','Mean log earnings'),l('Varianza observada','Observed variance'),
       l('Pagos en el tope','Payments at cap'),l('Pagos en el tope (%)','Payments at cap (%)'),maxP,names.adjusted,
       ...moments.map(k=>labels[k]),names.sorting,names.total,
-      ...parts.map(k=>names[k]+' (% '+names.total+')'),
+      ...parts.map(k=>names[k]+l(' (% de la varianza ajustada por año)',' (% of year-adjusted variance)')),
       ...parts.map(k=>names[k]+' / '+l('Cambio desde ','Change since ')+period(first)),
       ...simulation.map(k=>names[k]+' / '+l('Error MC en nivel','MC error in levels')),
       l('Proyecciones KSS','KSS projections'),l('Proyecciones HO','HO projections'),
@@ -266,7 +270,7 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
         r.n,100*r.n/d.samples.all.n,r.workers,r.movers,r.firms,r.mean,r.variance,
         r.atCap,100*r.atCap/r.n,r.maxLeverage,values?.adjusted,
         ...moments.map(k=>values?.[k]),values?.sorting,values?.total,
-        ...parts.map(k=>values?100*values[k]/values.total:null),
+        ...parts.map(k=>values?100*varianceShare(values,k):null),
         ...parts.map(k=>values&&first.fits[m]&&d!==pooled?values[k]-first.fits[m][k]:null),
         ...simulation.map(k=>m==='kss'?d.mcse[k]:null),m==='kss'?probes:null,
         m==='ho'?values.probes:null,m==='ho'?values.traceMCSE:null,r.sketches,key==='leaveout'?seed:null,

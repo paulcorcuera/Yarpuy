@@ -104,7 +104,11 @@ assert _N == 432
 list group metric estimate if period=="2020-2025" & group=="fits.kss", noobs
 ~~~
 
-La columna `group` identifica la muestra o el método. Compara `fits.largest` en la mayor red conectada con `fits.plugin`, `fits.ho` y `fits.kss` en la red que admite la exclusión de vínculos. La contribución de la asignación de trabajadores a empresas (`sorting`) equivale a dos veces la covarianza. Para reconstruir `total`, suma `worker`, `firm` y `sorting`. Las filas `mcse` miden la incertidumbre de la simulación.
+La columna `group` identifica la muestra o el método. Compara `fits.largest` en la mayor red conectada con `fits.plugin`, `fits.ho` y `fits.kss` en la red que admite la exclusión de vínculos. Las filas `mcse` miden la incertidumbre de la simulación.
+
+El cuadro II presenta los componentes en niveles, como en [Kline, Saggio y Sølvsten (2020, sección 9.2)](https://eml.berkeley.edu/~pkline/papers/KSS2020.pdf#page=26). Para calcular la varianza explicada (`total`), suma `worker`, `firm` y `sorting`. Este último término equivale al doble de la covarianza del cuadro II y conserva su signo.
+
+Para reproducir los porcentajes del visor y del CSV, divide cada componente entre `adjusted` y multiplica por 100. El denominador es la varianza del logaritmo del pago tras descontar el efecto del año en la misma red y período. El cuadro I muestra la varianza antes de ese ajuste. Los tres aportes suman `100 × r2`, donde `r2 = total / adjusted`. La parte sin explicar es `100 × (1 − r2)`.
 
 ### Comprobación en Python
 

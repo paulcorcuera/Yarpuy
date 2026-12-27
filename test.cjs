@@ -86,6 +86,7 @@ for(const [id,g] of Object.entries(payExtra.groups)){
   }
 }
 const variance=require('./public/variance.json');
+const {varianceShare}=require('./public/variance.js');
 function validateVariance(){
   assert.deepEqual(variance.windows.map(w=>[w.start,w.end]),[[2020,2021],[2021,2022],[2022,2023],[2023,2024],[2024,2025]]);
   assert.deepEqual([variance.pooled.start,variance.pooled.end],[2020,2025]);
@@ -114,6 +115,10 @@ function validateVariance(){
       near(d.total,d.worker+d.firm+d.sorting,1e-8);
       near(d.correlation,d.covariance/Math.sqrt(d.firm*d.worker),1e-8);
       near(d.r2,d.total/d.adjusted,1e-8);
+      near(varianceShare(d,'worker'),d.worker/d.adjusted,1e-10);
+      near(varianceShare(d,'firm'),d.firm/d.adjusted,1e-10);
+      near(varianceShare(d,'sorting'),2*d.covariance/d.adjusted,1e-10);
+      near(varianceShare(d,'total'),d.r2,1e-8);
       if(m!=='largest')near(d.adjusted,fits.kss.adjusted,1e-8);
     }
     for(const key of ['worker','firm','covariance','sorting','total'])assert(Number.isFinite(mcse[key])&&mcse[key]>=0);
@@ -1489,7 +1494,10 @@ async function test(){
       assert.equal(await p.locator('.varianceCompare [data-fit]').count(),last.fits.ho?4:3);
       assert((await text('.varianceCompare')).includes('Covarianza simple'));
       assert((await text('.varianceAnova')).includes('Doble covarianza'));
-      assert((await text('.varianceAnova')).includes('Varianza predicha'));
+      assert((await text('.varianceAnova')).includes('Varianza explicada'));
+      assert.equal(await text('.varianceLine.firm span'),'7.17 %');
+      assert.equal(await text('.varianceLine.total span'),'93.89 %');
+      assert((await text('.varianceAnova .varianceNote')).includes('6.11 %'));
       assert.equal(await text('.varianceCompare tbody tr:nth-child(3) td.chosen'),last.fits.kss.covariance.toFixed(5));
       assert.equal(await text('.varianceLine.sorting strong'),last.fits.kss.sorting.toFixed(5));
       assert.equal(await text('.varianceLine.firm strong'),variance.windows.at(-1).fits.kss.firm.toFixed(5));
@@ -1504,6 +1512,7 @@ async function test(){
       const firstSorting=variance.windows[0].fits.largest.sorting;
       assert(firstSorting<0);
       assert.equal(await text('.varianceLine.sorting strong'),firstSorting.toFixed(5).replace('-','−'));
+      assert.equal(await text('.varianceLine.sorting span'),'−1.02 %');
       assert((await text('.varianceCompare')).includes('−'));
       await p.click('.varianceLine.worker [data-window="2022"]');
       assert.equal(await p.inputValue('#varianceWindow'),'2022');
@@ -1511,6 +1520,7 @@ async function test(){
       await select('varianceUnit','change');
       const delta=variance.windows[2].fits.plugin.worker-variance.windows[0].fits.plugin.worker;
       near(+((await text('.varianceLine.worker strong')).replace('−','-')),delta);
+      assert((await text('.varianceLine.total span')).includes((100*variance.windows[2].fits.plugin.r2).toFixed(2)+' %'));
       await p.reload();
       await p.waitForSelector('#varianceTable');
       assert(p.url().endsWith('#variance/pairs/plugin/change/2022'));
@@ -1526,7 +1536,13 @@ async function test(){
       await select('varianceUnit','share');
       await select('varianceFit','largest');
       const w=variance.windows[1];
-      assert.equal(await text('.varianceLine.firm strong'),(100*w.fits.largest.firm/w.fits.largest.total).toFixed(2)+' %');
+      assert.equal(await text('.varianceLine.firm strong'),(100*w.fits.largest.firm/w.fits.largest.adjusted).toFixed(2)+' %');
+      const totals=variance.windows.map(d=>(100*d.fits.largest.r2).toFixed(2)+' %');
+      const chart=await p.locator('.varianceLine.total svg').getAttribute('aria-label');
+      for(const total of totals)assert(chart.includes(total));
+      await p.click('#varianceTable');
+      assert.deepEqual(await p.locator('.varianceTrend tbody td:last-child').allInnerTexts(),totals);
+      await p.click('#varianceTable');
       await select('varianceFit','kss');
       await select('varianceWindow','pooled');
       assert(p.url().endsWith('#variance/pooled/kss/share'));
@@ -1537,9 +1553,13 @@ async function test(){
       assert((await text('.varianceCompare')).includes('Correlation'));
       assert(!/Monte Carlo|residual|error variance/i.test(await text('.varianceTables')));
       assert.equal(await text('.varianceCompare tbody tr:last-child td.chosen'),variance.pooled.fits.kss.r2.toFixed(5));
-      assert.equal(await text('.varianceLine.firm strong'),'14.65 %');
-      assert.equal(await text('.varianceLine.total strong'),'100.00 %');
-      assert((await text('.varianceAnova')).includes('Fitted variance'));
+      assert.equal(await text('.varianceLine.firm strong'),'13.00 %');
+      assert.equal(await text('.varianceLine.worker strong'),'57.62 %');
+      assert.equal(await text('.varianceLine.sorting strong'),'18.10 %');
+      assert.equal(await text('.varianceLine.total strong'),'88.71 %');
+      assert((await text('.varianceAnova')).includes('Explained variance'));
+      assert((await text('.varianceAnova .varianceNote')).includes('11.29 %'));
+      assert((await text('#studies .findings')).includes('13.00 %'));
       await p.click('#studies summary');
       assert((await text('.varianceMC')).includes('Monte Carlo'));
       if(variance.pooled.fits.ho)assert((await text('#studies details')).includes('trace'));
@@ -1549,13 +1569,30 @@ async function test(){
       assert(exported.includes('Covariance')&&exported.includes(String(variance.pooled.fits.kss.sorting)));
       assert(exported.includes(String(variance.pooled.mcse.sorting)));
       assert(exported.includes('R²') && exported.includes(String(variance.pooled.fits.kss.r2)));
+      const [header,...rows]=exported.trim().split(/\r?\n/).map(row=>row.slice(1,-1).split('","'));
+      const firms=header.indexOf('Firm (% of year-adjusted variance)');
+      assert(firms>0);
+      for(const row of rows){
+        const adjusted=Number(row[header.indexOf('Year-adjusted variance')]);
+        if(!adjusted){
+          assert.deepEqual(row.slice(firms,firms+4),['','','','']);
+          continue;
+        }
+        const [firm,worker,sorting,explained]=row.slice(firms,firms+4).map(Number);
+        near(firm,100*row[header.indexOf('Firm variance')]/adjusted);
+        near(worker,100*row[header.indexOf('Worker variance')]/adjusted);
+        near(sorting,200*row[header.indexOf('Covariance')]/adjusted);
+        near(firm+worker+sorting,explained);
+        near(explained,100*row[header.indexOf('R²')]);
+      }
       assert(!/residual|error variance/i.test(exported));
       if(variance.pooled.fits.ho)assert(exported.includes(String(variance.pooled.fits.ho.traceMCSE)));
       if(variance.pooled.samples.leaveout.maxLeverage!=null)assert(exported.includes(String(variance.pooled.samples.leaveout.maxLeverage)));
       assert(exported.includes('Payments at cap') && exported.includes(String(variance.pooled.samples.leaveout.atCap)));
       await click('lang',0);
       await p.waitForSelector('#varianceCSV');
-      assert((await csv(rowCount,'#varianceCSV')).includes('Covarianza simple'));
+      const spanish=await csv(rowCount,'#varianceCSV');
+      assert(spanish.includes('Covarianza simple')&&spanish.includes('Empresa (% de la varianza ajustada por año)'));
       await p.goto(base+'#variance/pooled/kss/change');
       await p.waitForURL('**/#variance/pooled/kss/level');
       await p.goto(base+'#variance/20/invalid/invalid/invalid');
