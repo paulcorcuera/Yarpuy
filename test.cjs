@@ -79,15 +79,32 @@ const workerFlows=['informal:formal','formal:informal','wage:independent','indep
   'wageInformal:wageFormal','wageFormal:wageInformal','wageInformal:independent','independent:wageInformal'];
 for(const [survey,first] of [['enaho',2007],['epen',2022]]){
   assert.equal(Object.keys(workerProfiles[survey]).length,2025-first);
-  const origin=workerEvents.origin[survey];
+  const origin=workerEvents.origin[survey],gap=workerEvents.gap[survey];
+  assert.deepEqual(Object.keys(gap).sort(),Object.keys(origin).sort());
   assert.deepEqual(Object.keys(origin).sort(),Object.keys(workerEvents[survey]).sort());
   for(const [year,studies] of Object.entries(workerEvents[survey])){
+    assert.deepEqual(Object.keys(gap[year]).sort(),Object.keys(studies).sort());
     assert.deepEqual(Object.keys(origin[year]).sort(),Object.keys(studies).sort());
     for(const [flow,points] of Object.entries(studies)){
       const shares=origin[year][flow],central=points.find(p=>p.t===0);
+      const coefficients=gap[year][flow];
+      assert.deepEqual(coefficients.map(p=>p.t),shares.map(p=>p.t));
       assert.deepEqual(shares.map(p=>p.t),shares.map((_,i)=>shares[0].t+i));
       if(survey==='epen')assert.deepEqual(shares.map(p=>p.t),[-1,0]);
-      for(const p of shares){
+      for(const [i,p] of shares.entries()){
+        const g=coefficients[i];
+        assert.equal(g.pairs,p.pairs);
+        assert.deepEqual([g.movers,g.stayers],[p.movers.n,p.stayers.n]);
+        assert(g.clusters>=Math.max(p.movers.clusters,p.stayers.clusters)&&
+          g.clusters<=p.movers.clusters+p.stayers.clusters);
+        if(p.t===-1||p.t===0){
+          const fixed=p.t===-1?0:-100;
+          assert.deepEqual([g.estimate,g.se,g.lower,g.upper],[fixed,0,fixed,fixed]);
+        }else{
+          assert(g.se>0);
+          near(g.lower,g.estimate-1.95996398454*g.se);
+          near(g.upper,g.estimate+1.95996398454*g.se);
+        }
         assert(p.t>=-3&&p.t<=2);
         if(year==='pooled')assert.equal(p.pairs,points.find(q=>q.t===p.t).pairs);
         else assert(+year+1+p.t>=first&&+year+1+p.t<=2025);
@@ -1451,12 +1468,47 @@ async function test(){
     await p.click('#study-table');
     assert.equal(await text('.workerEvent tbody tr:first-child td:last-child'),'16');
     await p.click('#study-table');
+    await p.click('[data-study=gap]');
+    assert(p.url().includes('#workers/events/enaho/pooled/informal:formal/gap'));
+    assert.equal(await p.locator('.eventCI').count(),4);
+    assert.equal(await p.locator('.eventDot').count(),6);
+    assert.equal(await text('.eventReadout strong'),'−46.0 pp');
+    assert.equal(await text('.originReadout .movers strong'),'37.2%');
+    await p.locator('.eventPlot').press('ArrowLeft');
+    assert.equal(await text('.eventReadout strong'),'−100 pp');
+    assert((await text('.eventReadout')).includes('Por definición'));
+    await p.locator('.eventPlot').press('ArrowLeft');
+    assert.equal(await text('.eventReadout strong'),'0 pp');
+    await p.locator('.eventPlot').press('End');
+    assert.equal(await text('.eventReadout strong'),'−40.8 pp');
+    assert((await text('.eventReadout')).includes('[−43.5, −38.1]'));
+    await p.click('#study-table');
+    assert.equal(await p.locator('.workerEvent tbody tr').count(),6);
+    assert((await text('.workerEvent tbody tr:last-child')).includes('−40.8'));
+    const gapCsv=await csv(6,studyCsv);
+    assert(gapCsv.includes('puntos porcentuales')&&gapCsv.includes('-40.7920521')&&gapCsv.includes('-43.5175099'));
+    await p.click('#study-table');
+    await select('worker-year','2022');
+    assert.equal(await p.getAttribute('[data-study=gap]','aria-pressed'),'true');
+    assert.equal(await p.locator('.eventCI').count(),4);
+    await select('worker-year','pooled');
+    await p.click('[data-study=earnings]');
+    assert((await text('.eventReadout strong')).startsWith('S/'));
+    assert.equal(await p.locator('.eventCI').count(),5);
     await select('worker-survey','epen');
     assert.equal(await p.inputValue('#worker-year'),'pooled');
     assert.equal(await p.locator('#worker-year option').count(),4);
     assert.equal(await p.locator('.eventCI').count(),1);
     assert.equal(await text('.eventReadout div:last-child b'),'3');
     await fits();
+    await p.goto(base+'#workers/events/epen/pooled/formal:informal/gap');
+    await p.waitForSelector('[data-study=gap][aria-pressed=true]');
+    assert.equal(await p.locator('.eventCI').count(),0);
+    assert.equal(await p.locator('.eventDot').count(),2);
+    assert.equal(await text('.eventReadout strong'),'−100 pp');
+    assert((await text('.workerEvent h2')).includes('Empleo formal'));
+    assert((await text('.studyHint')).includes('seguimiento'));
+    await p.click('[data-study=earnings]');
     await select('worker-survey','enaho');
     await select('worker-flow','wageFormal:wageInformal');
     await select('worker-year','2009');

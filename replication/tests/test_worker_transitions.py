@@ -39,6 +39,8 @@ def origin_rows(base):
             value = "100" if one else "0"
             yield dict(base, metric=f"{arm}_{t}", n=n, num=n if one else "0",
                        estimate=value, lower=value, upper=value)
+        gap = "0" if t == -1 else "-100"
+        yield dict(base, metric=f"gap_{t}", estimate=gap, lower=gap, upper=gap)
 
 
 class WorkerTransitions(unittest.TestCase):
@@ -113,7 +115,8 @@ class WorkerTransitions(unittest.TestCase):
                      [base, dict(event, metric="hours_0")]):
             with self.assertRaises(ValueError):
                 worker_events(rows + shares)
-        for bad in ([], shares[1:], shares + shares, shares[:-1] + [dict(shares[-1], num="0")]):
+        for bad in ([], shares[1:], shares + shares, shares[:-1],
+                    shares[:-1] + [dict(shares[-1], estimate="0", lower="0", upper="0")]):
             with self.assertRaises(ValueError):
                 worker_events([event, base, *bad])
 
@@ -127,14 +130,22 @@ class WorkerTransitions(unittest.TestCase):
         m = dict(base, metric="movers_1", n="105", num="25", estimate="30", se="5",
                  lower="20.2001800773", upper="39.7998199227")
         s = dict(m, metric="stayers_1", n="200", num="60")
-        data = worker_events(rows + [m, s])
+        gap = dict(base, metric="gap_1", n="105", num="200", se="5",
+                   lower="-9.7998199227", upper="9.7998199227")
+        data = worker_events(rows + [m, s, gap])
         self.assertEqual(len(data["enaho"]["2023"]["informal:formal"]), 2)
         series = data["origin"]["enaho"]["2023"]["informal:formal"]
         self.assertEqual([p["movers"]["estimate"] for p in series], [100, 0, 30])
         self.assertEqual([p["stayers"]["estimate"] for p in series], [100, 100, 30])
+        points = data["gap"]["enaho"]["2023"]["informal:formal"]
+        self.assertEqual([p["estimate"] for p in points], [0, -100, 0])
+        for extra in ([], [dict(gap, n="104")], [dict(gap, num="201")], [dict(gap, den="94")],
+                      [dict(gap, lower="0")], [dict(gap, lower="0", upper="0", se="0")]):
+            with self.assertRaises(ValueError):
+                worker_events(rows + [m, s] + extra)
         for extra in ([], [dict(m, n="121")], [dict(m, num="4")], [dict(m, lower="0")]):
             with self.assertRaises(ValueError):
-                worker_events(rows + [s] + extra)
+                worker_events(rows + [s, gap] + extra)
 
     def test_pool_requires_full_survey_coverage(self):
         rows = []
@@ -150,6 +161,6 @@ class WorkerTransitions(unittest.TestCase):
         data = worker_events(rows)["epen"]
         self.assertEqual([p["pairs"] for p in data["pooled"]["formal:informal"]], [3, 3])
         self.assertNotIn("pairs", data["2024"]["formal:informal"][0])
-        for partial in (rows[:-6], [r for r in rows if r["period"] != "2022"]):
+        for partial in (rows[:-8], [r for r in rows if r["period"] != "2022"]):
             with self.assertRaises(ValueError):
                 worker_events(partial)

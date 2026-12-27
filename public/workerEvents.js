@@ -2,7 +2,7 @@ import {copy} from './pageCopy.js';
 
 const signed=t=>t>0?'+'+t:String(t).replace('-','−');
 
-function earningsScale(points,fmt){
+function coefficientScale(points,fmt){
   const lo=Math.min(...points.map(p=>p.lower)),hi=Math.max(...points.map(p=>p.upper));
   const rough=(hi-lo)/6||1,power=10**Math.floor(Math.log10(rough));
   const step=power*[1,1.5,2,2.5,3,4,5,7.5,10].find(v=>v*power>=rough);
@@ -16,8 +16,8 @@ function whisker(x,a,b,cap,cls){
     d="M0 ${a}V${b}M-${cap} ${a}h${2*cap}M-${cap} ${b}h${2*cap}"/>`;
 }
 
-function earningsMarks(points,x,y,cap,r){
-  const bars=points.map((p,i)=>p.t===-1?'':whisker(x(i),y(p.upper),y(p.lower),cap,'eventCI')).join('');
+function coefficientMarks(points,x,y,cap,r){
+  const bars=points.map((p,i)=>p.se===0?'':whisker(x(i),y(p.upper),y(p.lower),cap,'eventCI')).join('');
   const path=points.map((p,i)=>`${i?'L':'M'}${x(i)} ${y(p.estimate)}`).join('');
   return bars+`<path class="eventPath" d="${path}"/>`+points.map((p,i)=>
     `<g data-point="${i}" transform="translate(${x(i)} 0)">
@@ -139,38 +139,43 @@ export function workerEvents(deps,top,state,jobs){
   const {survey,year,flow}=state;
   const {root,payload,session,l,fmt,notes,table,buttons,download}=deps;
   const [from,to]=flow.split(':'),pooled=year==='pooled',eventYear=pooled?null:+year+1;
-  const points=payload[survey][year][flow];
-  const unit=l('S/ de dic. 2025','Dec. 2025 soles'),outcome=l('Ingreso laboral mensual real','Real monthly labor earnings');
+  const gap=state.outcome==='gap';
+  const points=(gap?payload.gap:payload)[survey][year][flow];
+  const unit=gap?l('puntos porcentuales','percentage points'):l('S/ de dic. 2025','Dec. 2025 soles');
+  const outcome=gap?jobs[from]+l(' · Brecha de probabilidad',' · Probability gap'):l('Ingreso laboral mensual real','Real monthly labor earnings');
   const title=outcome+' <small>('+unit+')</small>';
-  const metric=l('Cambio relativo a quienes permanecen','Change relative to stayers');
+  const selector=`<div class="eventOutcomes" role="group" aria-label="${l('Resultado del estudio','Study outcome')}">
+    <button data-study="earnings" aria-pressed="${!gap}">${l('Ingreso laboral','Labor earnings')}</button>
+    <button data-study="gap" aria-pressed="${gap}">${l('Probabilidad de estar en la categoría inicial','Probability of being in the starting category')}</button>
+  </div>`;
   const method=copy(l,'workers.events')+copy(l,'workers.'+survey);
-  const source='INEI, '+survey.toUpperCase()+l('. Ingresos estimados con cdid en R y porcentajes ponderados por grupo.',
-    '. Earnings estimates use cdid in R. Group percentages use survey weights.')+(pooled?l(' Una persona puede contar en más de un par.',
+  const source='INEI, '+survey.toUpperCase()+l('. Estudios de eventos con cdid en R y porcentajes ponderados por grupo.',
+    '. Event studies use cdid in R. Group percentages use survey weights.')+(pooled?l(' Una persona puede contar en más de un par.',
     ' Each worker can be counted in more than one pair.'):'');
   if(!points){
     session.save=null;
     root.innerHTML=top+`<p role="status" class="routeNotice">${l(
-      'Muestra insuficiente para estimar el cambio de ingresos. Elige otro par de años.',
-      'Insufficient sample to estimate the earnings change. Choose another year pair.')}</p>`+notes(source,method);
+      'Muestra insuficiente para estimar esta transición. Elige otro par de años.',
+      'Insufficient sample for this transition. Choose another year pair.')}</p>`+notes(source,method);
     return;
   }
   const ci=l('IC del 95 %','95% CI'),movers=l('Cambian','Movers'),stayers=l('Permanecen','Stayers');
   const ref=l('Referencia','Reference'),offset=l('Años desde el cambio','Years from the move');
   const pairs=l('Pares de años','Year pairs'),estimate=l('Estimación','Estimate');
-  const value=v=>fmt(v,0).replace('-','−');
-  const interval=p=>p.t===-1?ref:'['+value(p.lower)+', '+value(p.upper)+']';
+  const value=v=>fmt(v,gap&&v!==0&&v!==-100?1:0).replace('-','−');
+  const interval=p=>p.t===-1?ref:gap&&p.t===0?l('Por definición','By definition'):'['+value(p.lower)+', '+value(p.upper)+']';
   const label=p=>{
     const time='t = '+signed(p.t);
     const moment=p.t===0?l('Cambio','Move'):p.t===-1?ref:'';
     return pooled?[time,moment].filter(Boolean).join(' — '):`${eventYear+p.t} (${moment||time})`;
   };
   const describe=p=>`<div><span>${label(p)}</span>
-      <strong>S/ ${value(p.estimate)}</strong></div>
+      <strong>${gap?value(p.estimate)+' pp':'S/ '+value(p.estimate)}</strong></div>
     <div><span>${ci}</span><b>${interval(p)}</b></div>
     <div><span>${movers}</span><b>${fmt(p.movers,0)}</b></div>
     <div><span>${stayers}</span><b>${fmt(p.stayers,0)}</b></div>
     ${pooled?`<div><span>${pairs}</span><b>${p.pairs}</b></div>`:''}`;
-  const columns=pooled?[offset,estimate]:[l('Año','Year'),offset,estimate];
+  const columns=[...(pooled?[]:[l('Año','Year')]),offset,estimate+(gap?' (pp)':'')];
   const pairColumn=pooled?[pairs]:[];
   const headers=[...columns,ci,movers,stayers,...pairColumn];
   const dates=p=>pooled?[]:[eventYear+p.t];
@@ -182,17 +187,22 @@ export function workerEvents(deps,top,state,jobs){
     wageFormal:l('eran asalariados formales','were formal employees')
   };
   const center=points.find(p=>p.t===0);
-  const caption=pooled?l(
-    `Se combinan los ${center.pairs} pares de años de ${survey.toUpperCase()}. En cada par se compara a quienes cambiaron con quienes permanecieron en la categoría de origen.`,
-    `All ${center.pairs} ${survey.toUpperCase()} year pairs are pooled. Each pair compares movers with workers who stayed in the starting category.`):
+  const selected=gap?points.find(p=>p.t===1)||center:center;
+  const caption=gap?l(
+    'Una brecha negativa indica que quienes cambiaron tienen menor probabilidad de estar en la categoría inicial que quienes permanecieron. Por definición, la brecha es de 0 en el año −1 y de −100 puntos porcentuales en el año del cambio.',
+    'A negative gap means movers are less likely than stayers to be in the starting category. By definition, the gap is zero at −1 and −100 percentage points in the year of the move.'):pooled?l(
+    `Se combinan los ${center.pairs} pares de años de ${survey.toUpperCase()}. Se compara la variación del ingreso de quienes cambiaron con la de quienes permanecieron en la categoría inicial.`,
+    `All ${center.pairs} ${survey.toUpperCase()} year pairs are pooled. The chart compares earnings changes for movers with those for workers who stayed in the starting category.`):
     l(`En ${year}, todos ${status[from]}. El gráfico compara la variación de sus ingresos desde ese año según si cambiaron de categoría en ${eventYear} o permanecieron en la inicial.`,
     `In ${year}, all workers ${status[from]}. Each estimate compares their earnings changes since then, grouping workers by whether they moved or stayed in ${eventYear}.`);
-  const limited=points.length===2?l(
+  const limited=gap&&!points.some(p=>p.t>0)?l(
+    'Sin seguimiento anual suficiente después del cambio, no se puede medir la brecha posterior.',
+    'There is insufficient annual follow-up to estimate the gap after the year of the move.'):points.length===2?l(
     'Solo se puede comparar el año del cambio con el anterior. No hay observaciones anuales suficientes para evaluar tendencias previas ni la evolución posterior.',
     'Only the year of the move and the preceding year can be compared. There are too few annual observations to assess earlier trends or later changes.'):'';
   const legend=`<div class="eventLegend">
     <span><svg aria-hidden="true" width="31" height="20"><path d="M1 10H30"/><circle cx="15" cy="10" r="5"/></svg>${estimate}</span>
-    <span><svg aria-hidden="true" width="16" height="20"><path d="M8 2V18M2 2H14M2 18H14"/></svg>${l('Intervalo de confianza del 95 %','95% confidence interval')}</span>
+    ${points.some(p=>p.se>0)?`<span><svg aria-hidden="true" width="16" height="20"><path d="M8 2V18M2 2H14M2 18H14"/></svg>${l('Intervalo de confianza del 95 %','95% confidence interval')}</span>`:''}
   </div>`;
   const content=session.table?table(headers,points.map(p=>[...dates(p),signed(p.t),value(p.estimate),interval(p),
     fmt(p.movers,0),fmt(p.stayers,0),...counts(p)])):
@@ -200,13 +210,13 @@ export function workerEvents(deps,top,state,jobs){
       <svg aria-hidden="true" text-anchor="middle"></svg>
     </div>
     <p class="axisTitle">${offset} ${l('(−1 = referencia)','(−1 = reference)')}</p>
-    <div class="eventReadout">${describe(center)}</div>`;
+    <div class="eventReadout">${describe(selected)}</div>`;
   const origin=originPanel(deps,state,jobs,eventYear,offset,label);
-  root.innerHTML=top+`<div class="tools workerEventTools"><h2>${metric}</h2>${buttons(deps)}</div>
+  root.innerHTML=top+`<div class="tools workerEventTools">${selector}${buttons(deps)}</div>
     <p class="eventIntro">${caption}</p>
     <section class="panel workerEvent"><div class="lineHead"><h2>${title}</h2>${session.table?'':legend}</div>${content}</section>
     ${limited?`<p class="studyHint">${limited}</p>`:''}`+origin.html+notes(source,method);
-  session.save=()=>download([survey,'event',year,from,to,'earnings'].join('_'),[
+  session.save=()=>download([survey,'event',year,from,to,gap?'gap':'earnings'].join('_'),[
     [l('Encuesta','Survey'),l('Origen','Origin'),l('Destino','Destination'),l('Año base','Reference year'),
       l('Resultado','Outcome'),l('Unidad','Unit'),...columns,l('Error estándar','Standard error'),
       ci+' (−)',ci+' (+)',movers,stayers,l('Conglomerados','Clusters'),...pairColumn],
@@ -215,7 +225,7 @@ export function workerEvents(deps,top,state,jobs){
   ]);
   const plots=new Map();
   const box=root.querySelector('.eventPlot');
-  if(box)plots.set(box,eventPlot(box,points,eventYear,describe,earningsScale(points,fmt),earningsMarks,0));
+  if(box)plots.set(box,eventPlot(box,points,eventYear,describe,coefficientScale(points,fmt),coefficientMarks,selected.t));
   if(!session.originTable)plots.set(root.querySelector('.originPlot'),origin.draw());
   session.observer=new ResizeObserver(entries=>entries.forEach(e=>plots.get(e.target)()));
   for(const plot of plots.keys())session.observer.observe(plot);

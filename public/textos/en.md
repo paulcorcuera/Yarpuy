@@ -130,9 +130,11 @@ Monthly earnings from the main job are expressed in December 2025 soles using th
 
 We fit a chained difference-in-differences model using cdid in R without covariates. Pointwise 95% intervals use standard errors clustered by the initial sampling unit across years. Each group must have at least 100 observations, 30 clusters and a Kish effective sample size of 50 at each date shown. The pooled study applies these thresholds to the combined sample, which can include pairs too small to publish separately. ENAHO can link up to two more annual interviews on either side of the pair.
 
-The second chart shows the percentage of each group in the starting category at each interview. At −1 both groups are in that category. At 0 only stayers are. These percentages are fixed by definition. Later percentages measure current status at each interview. A worker who returns at +1 and leaves again at +2 counts as back only at +1.
+For “Probability of being in the starting category”, the outcome is 1 for workers in that category and 0 for any other known status. We use cdid to estimate the change in probability since −1 for movers minus the change for stayers, in percentage points (pp). Both groups start in that category at −1 and only stayers are in it at 0. This fixes the gap at 0 and −100 pp respectively, with no uncertainty at either date.
 
-The initial groups are the same as in the earnings study. Outside the initial pair, anyone with known status counts, even if earnings are missing. Unemployed workers and people outside the labor force count as outside the starting category. Missing interviews and unclassifiable responses are excluded. The charts can therefore differ in sample sizes and years shown. Each additional date requires at least five observations inside and five outside the starting category in each group.
+The second chart shows the weighted percentage of each group in the starting category at each interview. The chained cdid estimate combines available comparisons in the incomplete panel and can differ from the direct difference between these percentages. A worker who returns at +1 and leaves again at +2 counts as back only at +1.
+
+The probability gap and group percentages use the same initial groups as the earnings study. Outside the initial pair, anyone with known status counts, even if earnings are missing. Unemployed workers and people outside the labor force count as outside the starting category. Missing interviews and unclassifiable responses are excluded. Sample sizes and years shown can therefore differ from the earnings study. Each additional date requires at least five observations inside and five outside the starting category in each group.
 
 <!-- workers.reading -->
 

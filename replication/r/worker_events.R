@@ -107,13 +107,18 @@ origin_shares <- function(waves, ok, a, mover, w, psu, years, year, group) {
                metric = paste0(name, "_", t), n = length(z), num = sum(z), den = nrow(scores),
                estimate = p, se = se, lower = max(0, p - radius), upper = min(100, p + radius), flag = 0)
   }
-  rows <- lapply(seq_along(times), function(i) {
+  indicator <- matrix(NA_real_, nrow(status), ncol(status), dimnames = dimnames(status))
+  rows <- vector("list", length(times))
+  for (i in seq_along(times)) {
     v <- in_origin(a, status[, i], formal[, i])
     m <- arm(v, mover, "movers", times[i])
     s <- arm(v, !mover, "stayers", times[i])
-    if (!is.null(m) && !is.null(s)) rbind(m, s)
-  })
-  do.call(rbind, rows)
+    if (!is.null(m) && !is.null(s)) {
+      indicator[, i] <- as.numeric(v)
+      rows[[i]] <- rbind(m, s)
+    }
+  }
+  list(shares = do.call(rbind, rows), indicator = indicator[, lengths(rows) > 0, drop = FALSE])
 }
 
 estimate <- function(d, waves, a, move, stay, year, group) {
@@ -147,9 +152,18 @@ estimate <- function(d, waves, a, move, stay, year, group) {
     supported(w[a], psu[a]) && supported(w[b], psu[b])
   })
   if (!usable["0"]) return(NULL)
-  shares <- origin_shares(waves, ok, a, mover, w, psu, d$year[ok], year, group)
-  x <- x[, usable, drop = FALSE]
+  origin <- origin_shares(waves, ok, a, mover, w, psu, d$year[ok], year, group)
+  earnings <- event_fit(x[, usable, drop = FALSE], mover, w, psu, year, group, "earnings")
+  gap <- event_fit(origin$indicator, mover, w, psu, year, group, "gap")
+  rbind(earnings, origin$shares, gap)
+}
+
+event_fit <- function(x, mover, w, psu, year, group, outcome) {
+  pooled <- year == "pooled"
   times <- as.integer(colnames(x))
+  binary <- outcome == "gap"
+  # Con solo dos entrevistas, los dos valores binarios son deterministas.
+  fixed_only <- binary && length(times) == 2
   # cdid reserva 0 para quienes permanecen. En el panel alineado, 4 representa
   # la segunda entrevista de cada par y deja fechas positivas desde t = -3.
   t0 <- if (pooled) 4 else year + 1
@@ -160,9 +174,16 @@ estimate <- function(d, waves, a, move, stay, year, group) {
   fit <- cdid::att_gt(yname = "outcome", tname = "date", idname = "id", gname = "cohort",
                       data = panel, mode = "chained", est_method = "ipw",
                       weightsname = "weight", clustervars = "cluster",
+                      compute_inffunc = !fixed_only,
                       control = if (pooled) list(numeric_workspace_bytes = 4 * 1024^3) else NULL,
                       base_period = "universal", bstrap = FALSE, cband = FALSE)
-  result <- cdid::tidy(cdid::aggte(fit, type = "dynamic"))
+  if (fixed_only) {
+    stopifnot(all(fit$t - fit$group == times), max(abs(fit$att - c(0, -1))) < 1e-8)
+    result <- data.frame(available = TRUE, event.time = times, estimate = fit$att,
+                         std.error = 0, conf.low = fit$att, conf.high = fit$att)
+  } else {
+    result <- cdid::tidy(cdid::aggte(fit, type = "dynamic"))
+  }
   stopifnot(all(result$available), identical(as.integer(result$event.time), times),
             all(is.finite(result$estimate)), all(is.finite(result$std.error)),
             result$estimate[times == -1] == 0)
@@ -171,14 +192,23 @@ estimate <- function(d, waves, a, move, stay, year, group) {
     check <- weighted.mean(change[mover], w[mover]) - weighted.mean(change[!mover], w[!mover])
     stopifnot(abs(check - result$estimate[times == 0]) < 1e-6)
   }
-  earnings <- data.frame(period = year, region = "00", area = "total", group = group,
-             metric = paste0("earnings_", times),
+  if (binary) {
+    fixed <- times %in% -1:0
+    stopifnot(max(abs(result$estimate[fixed] - c(0, -1))) < 1e-8,
+              all(result$std.error[fixed] < 1e-8), all(result$std.error[!fixed] > 0))
+    # Expresar en puntos porcentuales. Eliminar residuos de redondeo en −1 y 0.
+    for (k in c("estimate", "std.error", "conf.low", "conf.high")) {
+      result[[k]] <- 100 * result[[k]]
+      result[[k]][fixed] <- if (k == "std.error") 0 else c(0, -100)
+    }
+  }
+  data.frame(period = year, region = "00", area = "total", group = group,
+             metric = paste0(outcome, "_", times),
              n = colSums(is.finite(x[mover, , drop = FALSE])),
              num = colSums(is.finite(x[!mover, , drop = FALSE])),
              den = apply(x, 2, function(v) length(unique(psu[is.finite(v)]))),
              estimate = result$estimate, se = result$std.error,
              lower = result$conf.low, upper = result$conf.high, flag = 0, row.names = NULL)
-  rbind(earnings, shares)
 }
 
 estimate_flows <- function(survey, year, d, waves) {

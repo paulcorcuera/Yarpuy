@@ -16,6 +16,10 @@
 .study .workerPanel .atlasScroll :is(th,td){padding-block:8px}
 .study .workerPanel .atlasScroll small{font-size:12px}
 .study .workerEventTools{margin:22px 0 6px;align-items:center}
+.eventOutcomes{display:flex;grid-column:1/-1;gap:3px;padding:3px;background:#edf3f6;border-radius:7px}
+.study .tools .eventOutcomes button{border:none;background:transparent;color:var(--ink);min-height:38px;line-height:1.35;white-space:normal}
+.study .tools .eventOutcomes button:hover{background:white}
+.study .tools .eventOutcomes button[aria-pressed=true]{color:white;background:var(--teal)}
 .study .eventIntro{margin:0 0 18px;color:var(--muted);line-height:1.6;font-size:14px}
 .workerEvent,.originPanel{--estimate:#184f82;--interval:#c26524}
 :is(.eventLegend,.originLegend),:is(.eventLegend,.originLegend) span{display:flex;align-items:center;gap:6px}
@@ -31,7 +35,7 @@
 .eventGrid{stroke:#e1e8ef}
 .eventZero{stroke:#758aa0;stroke-width:1.3;stroke-dasharray:5 4}
 .eventPath,.eventLegend span:first-child path{stroke:var(--estimate);stroke-width:3.2;stroke-linejoin:round;fill:none}
-.eventCI,.eventLegend span:last-child path{stroke:var(--interval);stroke-width:1.9;stroke-linecap:round;fill:none}
+.eventCI,.eventLegend span:nth-child(2) path{stroke:var(--interval);stroke-width:1.9;stroke-linecap:round;fill:none}
 .eventHalo{fill:var(--estimate);opacity:0}
 :is(.eventPlot,.originPlot) .active .eventHalo{opacity:.14}
 .eventDot,.eventLegend circle{stroke:white;stroke-width:1.6;fill:var(--estimate)}
@@ -53,12 +57,14 @@
 .originReadout strong{font-size:23px;font-weight:600}
 .originPanel td small{display:block;margin-top:4px}
 @container(max-width:740px){
-  .study .originPanel .atlasScroll :is(table,tbody){display:block}
-  .study .originPanel .atlasScroll thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-  .study .originPanel .atlasScroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:6px;border-bottom:1px solid var(--line)}
-  .study .originPanel .atlasScroll tr :is(th,td){border:0;min-width:0;padding:4px;white-space:normal;text-align:left}
-  .study .originPanel .atlasScroll tr th:first-child{min-width:0;position:static;align-self:center}
-  .study .originPanel .atlasScroll td:before{content:attr(data-label);display:block;font-weight:600;color:var(--teal);font-size:12px;margin-bottom:3px}
+  .study :is(.workerEvent,.originPanel) .atlasScroll :is(table,tbody){display:block}
+  .study :is(.workerEvent,.originPanel) .atlasScroll thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .study :is(.workerEvent,.originPanel) .atlasScroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:6px;border-bottom:1px solid var(--line)}
+  .study :is(.workerEvent,.originPanel) .atlasScroll tr :is(th,td){border:0;min-width:0;padding:4px;white-space:normal;text-align:left}
+  .study :is(.workerEvent,.originPanel) .atlasScroll tr th:first-child{min-width:0;position:static;align-self:center}
+  .study :is(.workerEvent,.originPanel) .atlasScroll td:before{content:attr(data-label);display:block;font-weight:600;color:var(--teal);font-size:12px;margin-bottom:3px}
+  .study:has(#worker-year option[value=pooled]:checked) .workerEvent .atlasScroll td:last-child{grid-area:1/2}
+  .study:has(#worker-year option[value=pooled]:checked) :is(.workerEvent,.originPanel) tbody th:before{content:"t = "}
   .study .originPanel .atlasScroll td:not(:has(small)){grid-area:1/2}
   .study .originPanel .atlasScroll td:not(:has(small)):before{display:inline;font-size:11px;color:var(--muted);margin-right:5px;font-weight:400}
   .study .originPanel .atlasScroll td:has(small):has(+ td small):before{color:var(--estimate)}
@@ -81,6 +87,8 @@
   .originReadout div:first-child{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;font-size:13px}
   .originReadout span{font-size:11px}
   .study .workerEventTools .studyActions{justify-self:start}
+  .study .tools .eventOutcomes button{flex:2 1 0;padding:6px;font-size:12px}
+  .study .tools .eventOutcomes button:first-child{flex:1 1 0}
   .study .workerEvolution button{grid-column:1/-1}
   .study .workerPanel tr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .study .workerPanel tr>:only-child,.study .workerPanel tr>:nth-child(2):last-child{grid-column:1/-1}

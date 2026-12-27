@@ -65,6 +65,7 @@ def worker_events(rows):
     origins = {"enaho": 2007, "epen": 2022}
     data = {}
     origin = {}
+    gap = {}
     for row in rows:
         survey, a, b = row["group"].split(":")
         flow = f"{a}:{b}"
@@ -72,7 +73,7 @@ def worker_events(rows):
         metric, offset = row["metric"].split("_")
         t = int(offset)
         require(survey in origins and flow in EVENT_FLOWS
-                and metric in ("earnings", "movers", "stayers") and row["flag"] == "0"
+                and metric in ("earnings", "movers", "stayers", "gap") and row["flag"] == "0"
                 and row["region"] == "00" and row["area"] == "total", row)
         first = origins[survey]
         require(t in WINDOWS[survey] and (year == "pooled" or
@@ -80,7 +81,7 @@ def worker_events(rows):
         values = {k: float(row[k]) for k in ("estimate", "se", "lower", "upper")}
         value, se, low, high = values.values()
         require(all(map(isfinite, values.values())) and low <= value <= high and se >= 0, row)
-        if metric != "earnings":
+        if metric in ("movers", "stayers"):
             series = origin.setdefault(survey, {}).setdefault(year, {}).setdefault(flow, {})
             point = series.setdefault(t, dict(t=t))
             require(metric not in point, row)
@@ -90,26 +91,32 @@ def worker_events(rows):
         require(min(movers, stayers) >= 100 and 30 <= clusters <= movers + stayers, row)
         if t == -1:
             require(all(v == 0 for v in values.values()), row)
+        elif metric == "gap" and t == 0:
+            require(low == value == high == -100 and se == 0, row)
         else:
-            require(isclose(value-low, 1.95996398454*se, abs_tol=1e-7)
+            require((metric != "gap" or se > 0)
+                    and isclose(value-low, 1.95996398454*se, abs_tol=1e-7)
                     and isclose(high-value, value-low, abs_tol=1e-7), row)
-        series = data.setdefault(survey, {}).setdefault(year, {}).setdefault(flow, {})
+        target = gap if metric == "gap" else data
+        series = target.setdefault(survey, {}).setdefault(year, {}).setdefault(flow, {})
         require(t not in series, row)
         series[t] = dict(t=t, movers=movers, stayers=stayers, clusters=clusters,
                          **{k: round(v, 7) for k, v in values.items()})
-    require(data.keys() == origin.keys(), "Faltan encuestas del indicador de origen")
+    require(data.keys() == origin.keys() == gap.keys(), "Faltan encuestas del indicador de origen")
     for survey, years in data.items():
-        require(years.keys() == origin[survey].keys(), survey)
+        require(years.keys() == origin[survey].keys() == gap[survey].keys(), survey)
         first = origins[survey]
         if "pooled" in years:
             require(set(years) == {"pooled", *map(str, range(origins[survey], 2025))}, survey)
             require(set(years["pooled"]) == EVENT_FLOWS, survey)
         for year, groups in years.items():
             targets = origin[survey][year]
-            require(groups.keys() == targets.keys(), (survey, year))
+            gaps = gap[survey][year]
+            require(groups.keys() == targets.keys() == gaps.keys(), (survey, year))
             for flow, series in groups.items():
                 shares = targets[flow]
-                for points in (series, shares):
+                require(shares.keys() == gaps[flow].keys(), (year, flow))
+                for points in (series, shares, gaps[flow]):
                     require(-1 in points and 0 in points, (year, flow))
                     require(sorted(points) == list(range(min(points), max(points)+1)), (year, flow))
                     if year == "pooled":
@@ -123,7 +130,14 @@ def worker_events(rows):
                     require(all(arm in p and p[arm]["n"] <= series[0][arm] for p in shares.values())
                             and shares[-1][arm]["n"] == shares[0][arm]["n"] == series[0][arm],
                             (year, flow, arm))
+                for t, point in gaps[flow].items():
+                    counts = [shares[t][arm]["clusters"] for arm in ("movers", "stayers")]
+                    require(max(counts) <= point["clusters"] <= sum(counts)
+                            and all(point[arm] == shares[t][arm]["n"] for arm in ("movers", "stayers")),
+                            (year, flow, t))
                 groups[flow] = [series[t] for t in sorted(series)]
                 targets[flow] = [shares[t] for t in sorted(shares)]
+                gaps[flow] = [gaps[flow][t] for t in sorted(gaps[flow])]
     data["origin"] = origin
+    data["gap"] = gap
     return data

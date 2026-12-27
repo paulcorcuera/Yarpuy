@@ -40,6 +40,7 @@ export function workerTransitions(deps){
   const field=valid(fields,metric,'age');
   const state=events?{survey,year,flow}:
     {survey,year,flow,mode:compare?'both':'movers',field};
+  if(events&&mode==='gap')state.outcome='gap';
   const write=()=>history.replaceState(null,'',['#workers',view,...Object.values(state)].join('/'));
   write();
   root.onchange=e=>{
@@ -52,6 +53,13 @@ export function workerTransitions(deps){
   };
   root.onclick=e=>{
     const action=e.target.closest('button')?.dataset.study;
+    if(action==='gap'||action==='earnings'){
+      if(action==='gap')state.outcome=action;
+      else delete state.outcome;
+      write();
+      rerender();
+      root.querySelector(`[data-study="${action}"]`)?.focus({preventScroll:true});
+    }
     if(action==='csv')session.save();
     if(action==='table'){session.table=!session.table;rerender()}
     if(action==='origin-csv')session.saveOrigin();
