@@ -10,7 +10,8 @@ program define exportar_enlaces
     args encuesta year
     isid id_o, sort
     isid id_d
-    assert anio_o==`year' & anio_d==`year'+1 & peso>0 & !missing(peso,he_upm)
+    confirm string variable psu
+    assert anio_o==`year' & anio_d==`year'+1 & peso>0 & !missing(peso,he_upm,psu)
     foreach ola in o d {
         assert mes_ref_`ola'==ym(anio_`ola',mes_`ola')-1 & !missing(mes_ref_`ola')
     }
@@ -18,7 +19,7 @@ program define exportar_enlaces
     local campos peso he_upm estado_o estado_d formal_o formal_d mes_ref_o mes_ref_d ///
         ingreso_o ingreso_d
     format `campos' %24.17g
-    export delimited id_o id_d `campos' using "$out/workerEvents/`encuesta'_`year'.csv", ///
+    export delimited id_o id_d psu `campos' using "$out/workerEvents/`encuesta'_`year'.csv", ///
         replace nolabel datafmt
 end
 
@@ -36,6 +37,7 @@ quietly forvalues fin=`desde'/`hasta' {
         gen id_`ola' = string(conglome_`ola')+"-"+string(vivienda_`ola')+"-"+ ///
             string(hogar_`ola')+"-"+string(codperso_`ola')
     }
+    gen psu = string(conglome_o)
     exportar_enlaces enaho `y'
 
     if `y'<2022 continue
@@ -48,11 +50,15 @@ quietly forvalues fin=`desde'/`hasta' {
     clonevar id_d = id_o
     foreach ola in o d {
         local anio = cond("`ola'"=="o",`y',`fin')
-        local upm = cond("`ola'"=="o","he_upm","")
+        local upm = cond("`ola'"=="o","he_upm conglomerado","")
         preserve
             use `id' mes estado `upm' formal mes_ref ingreso ///
                 using "$epen/entrevistas_`anio'.dta", clear
-            if "`ola'"=="o" bysort llave_panel (mes): keep if _n==1
+            if "`ola'"=="o" {
+                bysort llave_panel (mes): keep if _n==1
+                * Conservar ceros iniciales del código original junto al índice anual.
+                rename conglomerado psu
+            }
             rename (formal mes_ref ingreso) (=_`ola')
             save "`visita'", replace
         restore

@@ -79,6 +79,33 @@ const workerFlows=['informal:formal','formal:informal','wage:independent','indep
   'wageInformal:wageFormal','wageFormal:wageInformal','wageInformal:independent','independent:wageInformal'];
 for(const [survey,first] of [['enaho',2007],['epen',2022]]){
   assert.equal(Object.keys(workerProfiles[survey]).length,2025-first);
+  const {pooled,...individual}=workerEvents[survey];
+  assert.deepEqual(Object.keys(pooled).sort(),[...workerFlows].sort());
+  assert.deepEqual(Object.keys(individual),Object.keys(workerProfiles[survey]));
+  for(const flow of workerFlows){
+    const series=pooled[flow];
+    assert.deepEqual(series.map(p=>p.t),survey==='enaho'?[-3,-2,-1,0,1,2]:[-1,0]);
+    for(const p of series){
+      const n=Object.keys(individual).filter(y=>+y+1+p.t>=first&&+y+1+p.t<=2025).length;
+      assert.equal(p.pairs,n);
+      assert(Math.min(p.movers,p.stayers)>=100&&p.clusters>=30);
+      if(p.t===-1)assert.deepEqual([p.estimate,p.se,p.lower,p.upper],[0,0,0,0]);
+      else assert(p.se>0);
+      near(p.upper-p.estimate,1.95996398454*p.se);
+      near(p.estimate-p.lower,1.95996398454*p.se);
+    }
+    const center=series.find(p=>p.t===0);
+    const years=Object.values(individual).flatMap(d=>d[flow]||[]).filter(p=>p.t===0);
+    const sum=k=>years.reduce((total,p)=>total+p[k],0);
+    if(years.length===center.pairs){
+      near(center.estimate,sum('estimate')/years.length);
+      assert.equal(center.movers,sum('movers'));
+      assert.equal(center.stayers,sum('stayers'));
+    }else{
+      assert.equal(survey+':'+flow,'enaho:wageFormal:wageInformal');
+      assert.equal(center.movers-sum('movers'),86);
+    }
+  }
   for(let year=first;year<2025;year++){
     const groups=workerProfiles[survey][year],events=workerEvents[survey][year];
     assert.equal(Object.keys(groups).length,14);
@@ -1354,6 +1381,35 @@ async function test(){
     await p.click('#study-table');
     assert.equal(await p.locator('.workerEvent tbody tr').count(),6);
     await p.click('#study-table');
+    await p.goto(base+'#workers/events');
+    await p.waitForSelector('.eventPlot');
+    assert.equal(await p.inputValue('#worker-year'),'pooled');
+    assert.equal(await p.locator('#worker-year option').count(),19);
+    assert.equal(await p.locator('.eventCI').count(),5);
+    assert(await p.locator('.eventPlot svg').evaluate(svg=>{
+      const points=Array.from(svg.querySelectorAll('.eventDot'),el=>
+        [el.parentNode.transform.baseVal[0].matrix.e,el.cy.baseVal.value]);
+      const path=svg.querySelector('.eventPath'),ci=svg.querySelector('.eventCI');
+      const segments=path.getAttribute('d').match(/[ML][^ML]+/g);
+      const zero=svg.querySelector('.eventZero').getPointAtLength(0).y;
+      return segments.length===points.length&&Math.abs(points[2][1]-zero)<.01&&
+        segments.every((s,i)=>s[0]===(i?'L':'M')&&s.slice(1).split(' ').every((v,j)=>Math.abs(+v-points[i][j])<.01))&&
+        getComputedStyle(path).stroke!==getComputedStyle(ci).stroke;
+    }));
+    await p.locator('.eventPlot').press('Home');
+    assert.equal(await text('.eventReadout div:last-child b'),'16');
+    const pooledCsv=await csv(6,studyCsv);
+    assert(pooledCsv.includes('Pares de años')&&!/NaN|undefined|null/.test(pooledCsv));
+    await p.click('#study-table');
+    assert.equal(await text('.workerEvent tbody tr:first-child td:last-child'),'16');
+    await p.click('#study-table');
+    await select('worker-survey','epen');
+    assert.equal(await p.inputValue('#worker-year'),'pooled');
+    assert.equal(await p.locator('#worker-year option').count(),4);
+    assert.equal(await p.locator('.eventCI').count(),1);
+    assert.equal(await text('.eventReadout div:last-child b'),'3');
+    await fits();
+    await select('worker-survey','enaho');
     await select('worker-flow','wageFormal:wageInformal');
     await select('worker-year','2009');
     assert(await p.isVisible('#studies [role=status]'));

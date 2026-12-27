@@ -122,11 +122,13 @@ Se usan los enlaces oficiales entre personas y el factor longitudinal de cada pa
 Se enlaza la primera entrevista de la EPEN con la del mismo mes del año siguiente. Se usa el peso de la entrevista inicial. La muestra enlazada puede diferir de la población total.
 
 <!-- workers.events -->
-El año 0 es la segunda entrevista del par y el año −1 es la referencia. Un valor positivo indica que el resultado de quienes cambiaron aumentó más o cayó menos que el de quienes permanecieron. Se conservan los grupos definidos por ese par aunque las personas cambien de situación en otros años. El gráfico describe diferencias y no identifica por sí solo el efecto causal de cambiar de empleo.
+El año 0 es la segunda entrevista del par y el año −1 es la referencia. El valor en −1 se fija en cero y por eso no lleva intervalo. Un valor positivo indica que el ingreso de quienes cambiaron aumentó más o cayó menos que el de quienes permanecieron. Los grupos se mantienen aunque las personas vuelvan a cambiar de situación. El gráfico describe diferencias y no identifica por sí solo un efecto causal.
 
-Se usa el ingreso mensual de la ocupación principal en soles de diciembre de 2025, ajustado con el IPC de Lima del mes de referencia. Se exige un ingreso observado en ambos años del par. Se conservan los ceros y las pérdidas declaradas. Los conteos indican personas con dato en cada año.
+Se usa el ingreso mensual de la ocupación principal en soles de diciembre de 2025, ajustado con el IPC de Lima del mes de referencia. Se exige un ingreso observado en ambos años del par. Se conservan los ceros y las pérdidas declaradas.
 
-Para cada par se estima un modelo de diferencias en diferencias encadenadas con cdid en R, sin covariables. Los intervalos del 95 % son puntuales, con errores agrupados por conglomerado de origen. Cada grupo requiere al menos 100 personas, 30 conglomerados y un tamaño efectivo de Kish de 50 en cada año mostrado. La ENAHO permite enlazar hasta dos entrevistas anuales adicionales a cada lado del par. Las pérdidas de seguimiento pueden afectar la comparación.
+Al elegir «Todos los pares» se alinean las entrevistas según el año del cambio dentro de cada encuesta. Cada par recibe el mismo peso en los años −1 y 0, conservando los pesos relativos de la encuesta dentro de cada grupo. Una persona cuenta una vez por cada par en que participa. En los extremos de la serie pueden contribuir menos pares y personas por los años disponibles y las pérdidas de seguimiento.
+
+Se estima un modelo de diferencias en diferencias encadenadas con cdid en R, sin covariables. Los intervalos del 95 % son puntuales, con errores agrupados por conglomerado de origen a través de los años. En cada fecha se exigen al menos 100 observaciones, 30 conglomerados y un tamaño efectivo de Kish de 50 por grupo. En la estimación conjunta se aplican estos mínimos al conjunto, que puede incluir pares con muestra insuficiente para publicarse por separado. La ENAHO permite enlazar hasta dos entrevistas anuales adicionales a cada lado del par.
 
 <!-- workers.reading -->
 

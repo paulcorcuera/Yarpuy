@@ -23,8 +23,9 @@ export function workerTransitions(deps){
   const surveys={enaho:'ENAHO',epen:'EPEN'};
   const [,view,source,start,transition,mode,metric]=location.hash.split('/');
   const events=view==='events';
-  const survey=valid(surveys,source,'enaho'),data=payload[survey],years=Object.keys(data);
-  const year=valid(data,start,events&&!start?'2022':years.at(-1));
+  const survey=valid(surveys,source,'enaho'),data=payload[survey];
+  const years=Object.keys(data).filter(y=>y!=='pooled');
+  const year=valid(data,start,events&&data.pooled?'pooled':years.at(-1));
   const flows={};
   for(const [a,b] of [['informal','formal'],['wage','independent'],['wageInformal','wageFormal'],['wageInformal','independent']]){
     flows[a+':'+b]=jobs[a]+' → '+jobs[b];
@@ -54,11 +55,16 @@ export function workerTransitions(deps){
     if(action==='csv')session.save();
     if(action==='table'){session.table=!session.table;rerender()}
   };
-  const options=Object.fromEntries(years.map(y=>[y,pair(y)]));
+  // Keep the pooled option above numeric year keys.
+  const options=new Map();
+  const all=l('Todos los pares','All pairs');
+  if(events&&data.pooled)options.set('pooled',all);
+  for(const y of years)options.set(y,pair(y));
+  const selected=year==='pooled'?years[0]+'–'+(+years.at(-1)+1):pair(year);
   const sourceName=surveys[survey],period=l('Par de años','Year pair');
   const top=heading(events?l('Estudios de eventos','Event studies'):l('Perfil del trabajador','Worker profiles'),
-    sourceName+' — '+l('Nacional','National')+' ('+pair(year)+')')+
-    workerNav(l,view,deps.byType,[survey,year,flow].join('/'))+
+    sourceName+' — '+l('Nacional','National')+' ('+selected+')')+
+    workerNav(l,view,deps.byType,[survey,year==='pooled'?years.at(-1):year,flow].join('/'))+
     `<div class="tools workerFilters">
       ${controls('worker-survey',l('Encuesta','Survey'),surveys,survey)}
       ${controls('worker-year',period,options,year)}
@@ -66,7 +72,7 @@ export function workerTransitions(deps){
       ${events?'':
         `<button data-tool="csv" data-study="csv">${l('Descargar CSV','Download CSV')}</button>`}
     </div>`+(start&&year!==start?`<p class="routeNotice" role="status">${l(
-      'El par anterior no está disponible. Se muestra ','The previous pair is unavailable. Showing ')}${pair(year)}.</p>`:'');
+      'El par anterior no está disponible. Se muestra ','The previous pair is unavailable. Showing ')}${year==='pooled'?all:selected}.</p>`:'');
   if(events)return workerEvents(deps,top,state,jobs);
 
   const arms=[{key:flow,label:l('Cambian','Movers'),job:jobs[to]}];

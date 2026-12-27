@@ -1,4 +1,4 @@
-# Cada par define su propia cohorte. Ninguna persona aporta dos veces al mismo ajuste.
+# Cada par define una cohorte. En el ajuste conjunto la unidad es la persona-par.
 stopifnot(getNamespaceVersion("cdid") == "1.4.0.0")
 options(digits = 16)
 args <- commandArgs(trailingOnly = TRUE)
@@ -12,9 +12,10 @@ factor_lima <- price[["791"]] / price # soles de diciembre de 2025
 
 read_pair <- function(survey, year) {
   path <- file.path(folder, sprintf("%s_%d.csv", survey, year))
-  d <- read.csv(path, colClasses = c(id_o = "character", id_d = "character"))
+  d <- read.csv(path, colClasses = c(id_o = "character", id_d = "character", psu = "character"))
   stopifnot(!anyDuplicated(d$id_o), !anyDuplicated(d$id_d), all(d$peso > 0),
-            !anyNA(d[c("id_o", "id_d", "peso", "he_upm")]))
+            !anyNA(d[c("id_o", "id_d", "peso", "he_upm", "psu")]), all(nzchar(d$psu)))
+  d$year <- year
   for (wave in c("o", "d")) {
     k <- paste0("ingreso_", wave)
     month <- d[[paste0("mes_ref_", wave)]]
@@ -72,6 +73,22 @@ estimate <- function(d, x, move, stay, year, group) {
   w <- d$peso[ok]
   psu <- d$he_upm[ok]
   observed <- is.finite(x)
+  pooled <- year == "pooled"
+  if (pooled) {
+    # Igual masa por par y grupo en las fechas centrales. Los pesos relativos
+    # de la encuesta se conservan y quedan fijos en las visitas adicionales.
+    origin <- d$year[ok]
+    w <- w / ave(w, origin, mover, FUN = sum) * mean(table(origin, mover))
+    # he_upm se renumera cada año. Mantener juntas las visitas de la misma UPM.
+    psu <- match(d$psu[ok], unique(d$psu[ok]))
+    # Comprobar que cada par con cobertura de calendario aporta ambos grupos.
+    for (t in as.integer(colnames(x))) {
+      eligible <- unique(d$year)
+      eligible <- eligible[eligible + 1 + t >= min(eligible) & eligible + t <= max(eligible)]
+      v <- observed[, as.character(t)]
+      stopifnot(setequal(origin[v & mover], eligible), setequal(origin[v & !mover], eligible))
+    }
+  }
   usable <- apply(observed, 2, function(v) {
     a <- mover & v
     b <- !mover & v
@@ -80,7 +97,9 @@ estimate <- function(d, x, move, stay, year, group) {
   if (!usable["0"]) return(NULL)
   x <- x[, usable, drop = FALSE]
   times <- as.integer(colnames(x))
-  t0 <- year + 1
+  # cdid reserva 0 para quienes permanecen. En el panel alineado, 4 representa
+  # la segunda entrevista de cada par y deja fechas positivas desde t = -3.
+  t0 <- if (pooled) 4 else year + 1
   panel <- data.frame(id = rep(seq_along(w), length(times)),
                       date = rep(t0 + times, each = length(w)),
                       cohort = ifelse(mover, t0, 0), weight = w, cluster = psu,
@@ -88,6 +107,7 @@ estimate <- function(d, x, move, stay, year, group) {
   fit <- cdid::att_gt(yname = "outcome", tname = "date", idname = "id", gname = "cohort",
                       data = panel, mode = "chained", est_method = "ipw",
                       weightsname = "weight", clustervars = "cluster",
+                      control = if (pooled) list(numeric_workspace_bytes = 4 * 1024^3) else NULL,
                       base_period = "universal", bstrap = FALSE, cband = FALSE)
   result <- cdid::tidy(cdid::aggte(fit, type = "dynamic"))
   stopifnot(all(result$available), identical(as.integer(result$event.time), times),
@@ -107,6 +127,18 @@ estimate <- function(d, x, move, stay, year, group) {
              lower = result$conf.low, upper = result$conf.high, flag = 0, row.names = NULL)
 }
 
+estimate_flows <- function(survey, year, d, x) {
+  message(survey, " ", year)
+  start <- groups(d$estado_o, d$formal_o)
+  end <- groups(d$estado_d, d$formal_d)
+  lapply(seq_len(nrow(flows)), function(j) {
+    a <- flows[j, 1]
+    b <- flows[j, 2]
+    estimate(d, x, start[[a]] & end[[b]], start[[a]] & end[[a]],
+             year, paste(survey, a, b, sep = ":"))
+  })
+}
+
 rows <- list()
 for (survey in c("enaho", "epen")) {
   origin <- if (survey == "enaho") 2007 else 2022
@@ -114,21 +146,22 @@ for (survey in c("enaho", "epen")) {
   years <- max(origin, first-1):(last-1)
   links <- if (survey == "enaho") max(origin, first-3):min(2024, last+1) else years
   pairs <- setNames(lapply(links, function(y) read_pair(survey, y)), links)
+  windows <- list()
   for (year in years) {
-    message(survey, " ", year, " - ", year+1)
-    d <- pairs[[as.character(year)]]
-    start <- groups(d$estado_o, d$formal_o)
-    end <- groups(d$estado_d, d$formal_d)
+    key <- as.character(year)
     # La EPEN no ofrece una tercera observación a doce meses del mismo enlace.
-    waves <- if (survey == "enaho") pairs else pairs[as.character(year)]
-    x <- earnings(waves, year)
-    for (j in seq_len(nrow(flows))) {
-      a <- flows[j, 1]
-      b <- flows[j, 2]
-      group <- paste(survey, a, b, sep = ":")
-      rows[[length(rows)+1]] <- estimate(d, x, start[[a]] & end[[b]], start[[a]] & end[[a]],
-                                         year, group)
-    }
+    windows[[key]] <- earnings(if (survey == "enaho") pairs else pairs[key], year)
+    rows <- c(rows, estimate_flows(survey, year, pairs[[key]], windows[[key]]))
+  }
+  # No etiquetar como conjunto de todos los pares una ejecución parcial.
+  if (min(years) == origin && max(years) == 2024) {
+    times <- as.character(if (survey == "enaho") -3:2 else -1:0)
+    aligned <- lapply(windows, function(x) {
+      panel <- matrix(NA_real_, nrow(x), length(times), dimnames = list(NULL, times))
+      panel[, colnames(x)] <- x
+      panel
+    })
+    rows <- c(rows, estimate_flows(survey, "pooled", do.call(rbind, pairs), do.call(rbind, aligned)))
   }
 }
 table <- do.call(rbind, rows)

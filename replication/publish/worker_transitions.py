@@ -6,6 +6,8 @@ from common import require
 
 PAIRS = import_module("23_workerTransitions").PAIRS
 FLOWS = {f"{a}:{b}" for pair in PAIRS for a in pair for b in pair}
+EVENT_FLOWS = {f"{a}:{b}" for pair in PAIRS for a in pair for b in pair if a != b}
+WINDOWS = {"enaho": range(-3, 3), "epen": range(-1, 1)}
 METRICS = {"n", "age", "female", "secondary", "higher", "hours", "rural"}
 
 
@@ -45,6 +47,7 @@ def worker_transitions(rows):
 
 
 def worker_events(rows):
+    origins = {"enaho": 2007, "epen": 2022}
     data = {}
     for row in rows:
         survey, a, b = row["group"].split(":")
@@ -52,11 +55,12 @@ def worker_events(rows):
         year = row["period"]
         metric, offset = row["metric"].split("_")
         t = int(offset)
-        require(survey in ("enaho", "epen") and flow in FLOWS and a != b
+        require(survey in origins and flow in EVENT_FLOWS
                 and metric == "earnings" and row["flag"] == "0"
                 and row["region"] == "00" and row["area"] == "total", row)
-        require(-3 <= t <= 2 and 2007 <= int(year)+1+t <= 2025
-                and (survey != "epen" or t in (-1, 0)), row)
+        first = origins[survey]
+        require(t in WINDOWS[survey] and (year == "pooled" or
+                (first <= int(year) < 2025 and first <= int(year)+1+t <= 2025)), row)
         movers, stayers, clusters = (int(row[k]) for k in ("n", "num", "den"))
         require(min(movers, stayers) >= 100 and 30 <= clusters <= movers + stayers, row)
         values = {k: float(row[k]) for k in ("estimate", "se", "lower", "upper")}
@@ -71,10 +75,18 @@ def worker_events(rows):
         require(t not in series, row)
         series[t] = dict(t=t, movers=movers, stayers=stayers, clusters=clusters,
                          **{k: round(v, 7) for k, v in values.items()})
-    for years in data.values():
+        if year == "pooled":
+            # El estimador comprueba que cada par posible aporte ambos grupos.
+            series[t]["pairs"] = sum(first <= y+1+t <= 2025 for y in range(first, 2025))
+    for survey, years in data.items():
+        if "pooled" in years:
+            require(set(years) == {"pooled", *map(str, range(origins[survey], 2025))}, survey)
+            require(set(years["pooled"]) == EVENT_FLOWS, survey)
         for year, groups in years.items():
             for flow, series in groups.items():
                 require(-1 in series and 0 in series, (year, flow))
+                if year == "pooled":
+                    require(set(series) == set(WINDOWS[survey]), flow)
                 require(sorted(series) == list(range(min(series), max(series)+1)), (year, flow))
                 for arm in ("movers", "stayers"):
                     require(series[-1][arm] == series[0][arm] == max(p[arm] for p in series.values()),

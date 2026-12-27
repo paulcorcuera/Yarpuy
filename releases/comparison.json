@@ -26,7 +26,7 @@
     "publish/series.py": "3dc0e86dbf97d4ecd81969596738a417459f30635dc34de9c1b8572b81e03629",
     "publish/survey.py": "a0c4434985855960d1b77cb7ea872f48dcaa705801f9bd680bb760502f9a5a66",
     "publish/survey_contributions.py": "509e242800c321fdd5208e713f112204b325ec80eb8423ed5b74bb1cd6dc4af6",
-    "publish/worker_transitions.py": "9546a0488a43176303ae7ab6abd3d26693a3fc98662fd89a9d8c6cb8499e697b",
+    "publish/worker_transitions.py": "789a8b83e33b86395a763d599b4818ff791e328b51d54fed77f70795627aa4dd",
     "python/01_prices.py": "44bb6b27755c0164008c30722a2e170a9e5b2343ca93b0325e15fbeb3220df34",
     "python/02_poverty.py": "c22950be69d7480289b191382f7e47fef836eed0e2ea05978602a5f3333a07aa",
     "python/03_history.py": "7d4d534f0a3e1a662ffd67be66b16e30d7893a658d59076dceab4177e1187155",
@@ -63,7 +63,7 @@
     "python/21_earningsCdf.py": "5cd9201d68b929aa1254ba60fe8ebbca6ecdad95078b1a6ffbe1b4e9f0e710a8",
     "python/22_pensions.py": "ee16e0129b7c12114a8ead81e7c29fc65ae475ba020fe1065ca4e18be029eab7",
     "python/23_workerTransitions.py": "b445c124f97f4a3ca2a4763be165dc36ec21d9540eb176ea1638a4fff492ba3f",
-    "python/24_workerEvents.py": "7175549b5af22cb43007fe7cd8f5afaa93aa7c0583ba608444e2022a15d047c2",
+    "python/24_workerEvents.py": "5790bd3c34d2ebdcdde11ce9fcdf84a9f81facbacd776929bdc7f0626d245ddf",
     "python/FEVC-LICENSE.txt": "47100fd2c51004029814aa82abe009e48e19d1b4596ee33b09433c1b70dff8a9",
     "python/akm_projection.cpp": "3470fc2da96ca10d1df865fadfcbf76cf593632cff4bcaea56a8d3a9628a6656",
     "python/browser_tables.py": "a08452ec215b31e8bf004069117bdeddd84355ecfd95f1579da36d5095180363",
@@ -80,7 +80,7 @@
     "python/worker_effects.cpp": "12c7cfb103a81b98a899f7a3a60cf0e74b0bb695d5e299f71ba3f7a8d0bd20af",
     "python/worker_effects.py": "d70f84adf318f8c2e0656790f553c85698bcbc74f0c2eeb2599295c259a4b7db",
     "python/worker_graph.py": "08d947ec9aeb06c3be5724ab7cc2f2963eba17c4b299d76ac567b5d045fb0d6d",
-    "r/worker_events.R": "47e75ad666ab0a7907f2ba05996f510ee843e10d73c5c1388e9eb8c773482edc",
+    "r/worker_events.R": "b4e89f174033ba9f8b2685f6fbbd1476be7792bc8eca0abeda05ca7f1c9fa5d8",
     "reference/README.md": "cf58a1e2dd1d00967e70f5c84e42f9107a0a123fa01eb68bc37cb7a4106c2599",
     "reference/epen_shapes.json": "515f7ef614065140d92ce2a0b2ea26d68ebfc716d8425094b10b97c65ce5b716",
     "reference/imr_lima.csv": "a0d05d6d8d6c39d01a5b9cf77acd9ca47e5f9c0f6e89b551d99e2aece8193786",
@@ -92,8 +92,8 @@
     "reference/rao_wu.csv": "1c5a41870ddf2bd6a095743bd121979707a43ae70a56bb2804d0e4f353016469",
     "reference/rmv.csv": "5e6fa21f53ffb793680abef762eef55e9cacddf71fbf96603127ae76cdf0cdc7",
     "requirements.txt": "8b8ab1477005ffa068a77905115badd3274b0e5907d409ae0a06b871c4141215",
-    "spec/coverage.csv": "847b5392677791827cff31e195a0359cd02ff1906c488c6fe10fa469dcf67fa4",
-    "spec/keys.csv": "d5f7e358eb11dca783e1c7534f7aa8a4b1dd4491a2ca1710853b20ccd35a79d4",
+    "spec/coverage.csv": "ac8145f26ced6497e317d0d59c2f941052bae6b7224aaac3846b7e5e02a8b4d1",
+    "spec/keys.csv": "68e9d82bd674d9f4857603a485911723bebf0812f77340ee155b8760e2371c8c",
     "spec/keys_surveys.csv": "579a73097d7c6d33d3cb907f56c0238b3ced1cc05bdfb3b8d7d1cca4cc4a6133",
     "spec/sources.csv": "2939aa80ae211ad8d444a8c48c33f51d39219991e6d69c1fd0a2d37cfb92efe4",
     "spec/tolerances.csv": "281b33567011fdb864a8d002fe81573ef199e750bc56bd1df5fdd0510e24f428",
@@ -138,7 +138,7 @@
     "stata/21_earningsCdf.do": "83cda5b1fc29054a6e7efdf5afb0f4658781d9c948e622dd27fe816a19ec133f",
     "stata/22_pensions.do": "d957b6c32b44584daa95e81e340576b1de66b993364f21a4bc71600bae3d8d53",
     "stata/23_workerTransitions.do": "0a023fb74dc26ec8a3203515bfe1e2ab8a81347dcf6415e30cf3b728540b4b87",
-    "stata/24_workerEvents.do": "4eb337b836f92353b95e4acff74033111e6b3e54f582f0451a8884a2a5580c46",
+    "stata/24_workerEvents.do": "df27dbb7546d5c8f0419b0ee037614f42c679031e5d97c1b20f3e16a17638e26",
     "stata/Projection.java": "7529813b219fe07cc3f428ff8cea0d3e33bfdbf8791f9296e8d44aedde556d83",
     "stata/benchmark_payroll.do": "c8cd4438da03957b881b4de741e7c27d79e588384a621065123f747ba3c5e41c",
     "stata/browser_tables.do": "49423d95514359713cb63474c476992a18ad4b28625209867082c182ead942dd",
@@ -164,7 +164,7 @@
     "tests/test_payroll.py": "fbbb1de81c6cc4674f02804bd35f7e6bef3d1f1ccce51f3bb5e24c318b977aa2",
     "tests/test_pensions.py": "27dd7844d56f79eb2eeb693cc53b8a3b1a41f489971cdadcaa8bcd0f66e9d8d5",
     "tests/test_salaried_size.py": "baac77b131916996f04e0de66cb6fa5988fd99fedc1808241983d11f0b662778",
-    "tests/test_worker_transitions.py": "845999eccef2a66d24706abab0fe929ea0610c4d36a34368a34a86ac88c201e9"
+    "tests/test_worker_transitions.py": "f1d8567d3a4bce4ffe762ce674a435e802298f55012e3b53b9c8601b3b74ec0d"
   },
   "comparison": {
     "benchmark": {
@@ -1078,7 +1078,7 @@
       "stata": "833c4be68b0a395fbc3195bf76415173ae88e9562ab0530bb7c255914f606b18"
     },
     "workerEvents": {
-      "keys": "7a9189f6f1974c2b0b97dde5bc2b06a3638b215f76b2ccd62f35dd497bec8768",
+      "keys": "3b1d1f125f1a113b3cc77a7b3066073858cd4e011cd1107af2e3e62870ce1aae",
       "maximum_difference": {
         "den": 0.0,
         "estimate": 0.0,
@@ -1099,9 +1099,9 @@
         "se": 0.0,
         "upper": 0.0
       },
-      "python": "99c4c0a6a0daf173c3d8486fab73d5839912df113271ab559f2fbfee851f8254",
-      "rows": 696,
-      "stata": "21a1a5c6a68bb04f13d1ef56cc9c5fc70f9a7053c0a693aa3da6717ea712ccb7"
+      "python": "12f23daef66f6390e960f60e5eceaf9b60c22173771fcd3357f6b48edc1855d5",
+      "rows": 760,
+      "stata": "a9a5d24019fedc7e56ad27929f3e98d96171f76660a3f9e5b86433e991ad5bbc"
     },
     "workerTransitions": {
       "keys": "b6d8f03a468c7156454b5c5e1936af2cef95f2411584bcb8391871570e6ebc29",
@@ -1176,7 +1176,7 @@
     "mobility.json": "ebe0c45405ecfe5654abff77e058d53b754dcf5d3139f0c71cb1f034c5930f33",
     "netEarnings.json": "75841ac0b65888ec2e02cf82c1b186dbde069bcc5625af629f21b854dd97b351",
     "pageCopy.js": "d802590941ab550cc09ab6ba0e5700fd5d55704e9bb82c03a0f9304dae85ef78",
-    "panels.js": "94c7832d275efb35d25a96a6f532f2808921cceeefbdc0611da4293f57facd74",
+    "panels.js": "f73e52920ce1d9e3cc23d4fdd9bba6ffc9189084b5d47fff9f63b731f9641a4c",
     "payrollContracts.json": "8cd14b860d773aed4a58f25ec778a9d5f496ae865aa787d4fdf08f8c9cedf4e8",
     "payrollCreation.json": "bdd88f1f0b68508977e2d970dee321eecd956ace78995b81cbd31d4e02eec0a9",
     "payrollTrends.json": "6046df14ca898f360c3486f644fe67b06edfab71928a57774feadc1972dd88fb",
@@ -1197,17 +1197,17 @@
     "surveyGaps.js": "b2ff9c946f9a4576d6f7fac5db707d07e805e6644a0f40720c02e43e7e858a05",
     "surveyGaps.json": "80858fe54991c20110d612c0aa86c59b94acc656939cf361bef47c7ea3529aa0",
     "territories.js": "14ca3f2d03ade30ef67288d31e46ce38feefca83d4fb4990befb2cc5fd42c081",
-    "textos/en.md": "d7f338287e77a481faedc76b1af1860eb3fb7f04c939de0917b9ab0e82ccfea3",
-    "textos/es.md": "adfe82bfd7411538659c975f3627c4ade1558d3e8d7abee8f59862076173f257",
+    "textos/en.md": "6186ab7819321d6364aebc6e6aaad8e0c9c17f1a28f4e04ffe437167ea60c2bc",
+    "textos/es.md": "b252a72ca126dfb6602a37c5fe8b6623cb7a12ac31b0816ec79b8d4c869a40d9",
     "transitions.json": "4888e962ca21ed8a4b9d824c007bdc74fbaeb4a80152306eb5cad72b60583c1d",
     "trends.json": "651078a475cb929be1f4c3a96a3f636623e56d3b7012c7ad49eb47397d6c42df",
     "underemployment.json": "780b94c3dbf7a08a5909356b107de515505353bc74a16e73eb52ce6f0351e7cf",
     "variance.js": "a27759d0bf2600795c66e06c1025fa7c477884de78e5b6d75372870a3b750427",
     "variance.json": "2e78922f33dfbc08ac88969528055344ea20b51c413f9843c026a0b47f2534ff",
     "workHours.json": "51e015cb2330cc93563ba993ac944c140d820e3f172a017de973fab4b8ff52ee",
-    "workerEvents.js": "53f1ed3266a67be74f999ce9953d8e98eb34fb9b25a6cb03000f2d69223d69e4",
-    "workerEvents.json": "0f900e96a615fa559135d4fe784655dd1030daf974cb9341eb6e59fc1f420d9c",
-    "workerTransitions.js": "a8b0f50e284bd0b3e05bb004140d284257e374079769cec1352bd095029f9635",
+    "workerEvents.js": "2fda4354d67b1bdc3e2b0b0dfc22da4bf65d4ebe26622232020e282be9a07715",
+    "workerEvents.json": "a301e602f977d41a32f38497f88ad82a3169cc0d7ca407af36800df08f2216d4",
+    "workerTransitions.js": "772dbd70dea322c72734ac71d8d813aecde12c394e2aed79d448d1a08ae871a9",
     "workerTransitions.json": "9360bccf799aa9cd3b1c42a8aee8cd8ba4fde4fe6833391caf0fdc1a5dc848fa"
   },
   "intermediate": {
@@ -1880,7 +1880,7 @@
   },
   "passed": true,
   "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
-  "revision": "fe5fef4d4d00fae2c1d522ee5ba7494e66563811",
+  "revision": "0ca877bb5bc2fd28f60249084ee5a95ea779ec48",
   "scope": "businesses.json+earningsCdf.json+netEarnings.json+payrollContracts.json+payrollCreation.json+pensions.json+salariedSize.json+workerEvents.json+workerTransitions.json",
   "sources": [
     {

@@ -5,6 +5,7 @@ import os
 import subprocess
 
 import numpy as np
+import pandas as pd
 
 from common import ENAHO, EPEN, HEADER, KEY, ROOT, WORK, require
 
@@ -19,6 +20,7 @@ def enaho(year):
     keys = [f"{k}_{s}" for k in KEY for s in "od"]
     d = read(ENAHO / f"panel_{year}_{year+1}.csv", keys + COMMON + FIELDS)
     require(d[keys].notna().all().all(), f"Llave incompleta ENAHO {year}")
+    d["psu"] = d.conglome_o.astype("int64").astype(str)
     for s in "od":
         parts = d[[f"{k}_{s}" for k in KEY]].astype("int64").astype(str)
         d[f"id_{s}"] = parts.iloc[:, 0].str.cat(parts.iloc[:, 1:], sep="-")
@@ -33,9 +35,14 @@ def epen(year):
     d["id_o"] = d["id_d"] = d.llave_panel + "-" + d.trimestre.astype(str)
     for s, y in (("o", year), ("d", year+1)):
         fields = keys + ["mes", "estado"] + VISIT
-        visit = read(EPEN / f"entrevistas_{y}.csv", fields + (["he_upm"] if s == "o" else []))
+        if s == "o":
+            fields += ["he_upm", "conglomerado"]
+        # El código original conserva ceros iniciales. he_upm se enumera por año.
+        visit = pd.read_csv(EPEN / f"entrevistas_{y}.csv", usecols=fields,
+                            dtype={"llave_panel": str, "conglomerado": str}, float_precision="round_trip")
         if s == "o":
             visit = visit.sort_values("mes", kind="stable").drop_duplicates("llave_panel")
+            visit = visit.rename(columns={"conglomerado": "psu"})
         visit = visit.rename(columns={k: f"{k}_{s}" for k in VISIT})
         d = d.merge(visit, how="left", on=keys, validate="1:1")
         require(d.pop("mes").eq(d[f"mes_{s}"]).all() and
@@ -55,14 +62,15 @@ def prepare(years):
                 continue
             d = survey(year)
             name = f"{survey.__name__}_{year}"
-            require(d.peso.gt(0).all() and np.isfinite(d.peso).all() and d.he_upm.notna().all(),
+            require(d.peso.gt(0).all() and np.isfinite(d.peso).all()
+                    and d.he_upm.notna().all() and d.psu.notna().all(),
                     f"Peso o conglomerado inválido en {name}")
             for s, y in (("o", year), ("d", end)):
                 key = d[f"id_{s}"]
                 require(key.notna().all() and key.is_unique and d[f"anio_{s}"].eq(y).all()
                         and d[f"mes_ref_{s}"].eq((y-1960)*12 + d[f"mes_{s}"] - 2).all(),
                         f"Visita {s} inválida en {name}")
-            d.sort_values("id_o").to_csv(folder / f"{name}.csv", columns=["id_o", "id_d", *FIELDS],
+            d.sort_values("id_o").to_csv(folder / f"{name}.csv", columns=["id_o", "id_d", "psu", *FIELDS],
                                          index=False, float_format="%.17g")
 
 

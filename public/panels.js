@@ -135,7 +135,7 @@ function download(filename,rows){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 const controls=(id,label,options,value)=>`<label><span>${label}</span><select id="${id}">${
-  Object.entries(options).sort(([a,x],[b,y])=>['study-code','industry-code','rmvRegion','povertyRegion','transitionRegion','underRegion','profileRegion'].includes(id)?(a==='00'?-1:b==='00'?1:x.localeCompare(y,'es')):0).map(([k,name])=>`<option value="${k}" ${k===String(value)?'selected':''}>${name}</option>`).join('')
+  (options instanceof Map?[...options]:Object.entries(options)).sort(([a,x],[b,y])=>['study-code','industry-code','rmvRegion','povertyRegion','transitionRegion','underRegion','profileRegion'].includes(id)?(a==='00'?-1:b==='00'?1:x.localeCompare(y,'es')):0).map(([k,name])=>`<option value="${k}" ${k===String(value)?'selected':''}>${name}</option>`).join('')
 }</select></label>`;
 const table=(headers,rows)=>`<div class="atlasScroll" tabindex="0"><table>
   <thead><tr>${headers.map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead>

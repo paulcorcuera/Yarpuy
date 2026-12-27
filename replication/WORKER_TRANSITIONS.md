@@ -1,6 +1,6 @@
 # Perfil inicial y estudios de eventos del ingreso laboral
 
-En **Perfil del trabajador**, elige **Transiciones** para comparar las características iniciales de dos grupos que partían de la misma situación. La casilla de comparación añade o retira a quienes permanecieron. Abre **Estudios de eventos** para ver cómo varió el ingreso de quienes cambiaron en relación con quienes permanecieron. La encuesta, el par y la transición se conservan al pasar de una vista a la otra.
+En **Perfil del trabajador**, elige **Transiciones** para comparar las características iniciales de dos grupos que partían de la misma situación. La casilla de comparación añade o retira a quienes permanecieron. Abre **Estudios de eventos** para ver cómo varió el ingreso de quienes cambiaron en relación con quienes permanecieron. Al entrar desde **Transiciones** se conservan la encuesta, el par y la transición. Al entrar directamente se muestran **Todos los pares** de la encuesta. Si vuelves desde esa vista a los perfiles, verás el par más reciente.
 
 ## A quién se compara
 
@@ -40,7 +40,17 @@ El [programa en R](r/worker_events.R) usa [cdid](https://cran.r-project.org/pack
 
 Los perfiles y los estudios son descriptivos. La selección en la transición puede depender de cambios previos del ingreso. Estos datos por sí solos no acreditan tendencias paralelas ni permiten atribuir la diferencia al cambio laboral.
 
-Hay 167 comparaciones publicables y 696 puntos, incluidas las referencias. En ENAHO 2009–2010 solo 86 asalariados formales que pasaron a asalariados informales tenían ingreso observado en ambas fechas. Ese estudio queda reservado. Los conteos de la tabla y el CSV corresponden a las personas con información observada en cada fecha. La visualización se dibuja en SVG en el navegador a partir de los agregados.
+## Cómo se combinan los pares de años
+
+Cada encuesta aporta ocho estudios conjuntos, uno por sentido de cada transición. Para cada estudio se alinean los registros de todos los pares según el tiempo transcurrido desde el cambio. Cada combinación de persona y par recibe un identificador propio. La misma persona puede permanecer en un par y cambiar en otro. Se estima un único modelo con cdid sobre esos registros y se agrupan los errores por el código original de la UPM de origen a través de los años. Se usa `conglome_o` en ENAHO y `conglomerado` como texto en EPEN, ya que el índice `he_upm` se vuelve a numerar cada año.
+
+Dentro de cada par y grupo se divide el peso de la persona por la suma de pesos de quienes tienen ingreso observado en ambas fechas centrales. Se aplica una escala común para que el peso medio sea uno. Así, cada par recibe la misma ponderación en −1 y 0 tanto entre quienes cambian como entre quienes permanecen. En 0, la estimación equivale al promedio simple de las diferencias en diferencias de los pares. La incertidumbre se calcula sobre la muestra conjunta. En las entrevistas adicionales se mantienen los pesos iniciales, por lo que la composición puede variar con el seguimiento.
+
+En ENAHO contribuyen 18 pares en −1 y 0, 17 en −2 y +1, y 16 en −3 y +2. En EPEN contribuyen tres pares en −1 y 0. Se comprueba que todos los pares con cobertura de calendario tengan observaciones de ambos grupos en esa fecha. Los conteos de la vista conjunta indican cuántas observaciones de personas y pares tienen ingreso en cada fecha. En la vista individual cuentan personas.
+
+Los mínimos de publicación se aplican a cada estudio. En ENAHO 2009–2010 solo 86 asalariados formales que pasaron a asalariados informales tenían ingreso observado en ambas fechas. Ese par aporta información al estudio conjunto, aunque no se publica por separado. Hay 167 estudios individuales con 696 puntos y 16 conjuntos con 64 puntos, incluidas las referencias.
+
+El navegador dibuja la serie a partir de los agregados. La línea azul une las estimaciones, incluido el cero de referencia en −1. Las barras verticales naranjas muestran el intervalo puntual del 95 % de cada coeficiente estimado. El cero de referencia está fijado por definición y no lleva intervalo.
 
 ## Reproducción
 
@@ -61,6 +71,8 @@ python replication/publish/export_json.py workerTransitions workerEvents
 python replication/checks/dashboard.py workerTransitions.json workerEvents.json
 ~~~
 
-Los argumentos de los maestros son años de destino. El campo `period` del CSV y el año de la URL indican el origen. Una ejecución parcial de `workerEvents` también lee los pares adyacentes necesarios para las fechas anteriores y posteriores. Las dos rutas construyen por separado los enlaces individuales y los perfiles. Ambas ejecutan el mismo estimador en R sobre sus propias bases. El cotejo detecta discrepancias en la preparación y en los resultados, pero no es una segunda implementación de cdid.
+Los argumentos de los maestros son años de destino. El campo `period` del CSV y el año de la URL indican el origen o `pooled` para el conjunto. Una ejecución parcial de `workerEvents` también lee los pares adyacentes necesarios para las fechas anteriores y posteriores. Solo se genera el estudio conjunto cuando el intervalo solicitado cubre todos los pares de la encuesta. El ajuste conjunto de ENAHO supera el límite predeterminado de memoria numérica de cdid, por lo que se configura `numeric_workspace_bytes` en 4 GiB para los estudios conjuntos.
+
+Las dos rutas construyen por separado los enlaces individuales y los perfiles. Ambas ejecutan el mismo estimador en R sobre sus propias bases. El cotejo detecta discrepancias en la preparación y en los resultados, pero no es una segunda implementación de cdid.
 
 Los CSV de enlaces en `replication/work/{python,stata}/workerEvents/` son privados. Los únicos datos del visor son `workerTransitions.json` y `workerEvents.json`. El primer tema genera 2 310 filas por lenguaje. En el segundo, `metric` identifica el tiempo relativo, `n` cuenta a quienes cambian, `num` cuenta a quienes permanecen y `den` registra las UPM con datos en esa fecha.

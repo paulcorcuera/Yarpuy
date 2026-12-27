@@ -103,3 +103,20 @@ class WorkerTransitions(unittest.TestCase):
                      [base, dict(event, metric="hours_0")]):
             with self.assertRaises(ValueError):
                 worker_events(rows)
+
+    def test_pool_requires_full_survey_coverage(self):
+        rows = []
+        for year in ("2022", "2023", "2024", "pooled"):
+            for pair in profiles.PAIRS:
+                for a, b in (pair, pair[::-1]):
+                    base = dict(period=year, region="00", area="total", group=f"epen:{a}:{b}",
+                                metric="earnings_-1", n="120", num="420", den="95", flag="0",
+                                estimate="0", se="0", lower="0", upper="0")
+                    rows.extend([base, dict(base, metric="earnings_0", estimate="2", se="1",
+                                            lower="0.04003601546", upper="3.95996398454")])
+        data = worker_events(rows)["epen"]
+        self.assertEqual([p["pairs"] for p in data["pooled"]["formal:informal"]], [3, 3])
+        self.assertNotIn("pairs", data["2024"]["formal:informal"][0])
+        for partial in (rows[:-2], [r for r in rows if r["period"] != "2022"]):
+            with self.assertRaises(ValueError):
+                worker_events(partial)

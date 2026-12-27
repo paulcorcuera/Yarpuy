@@ -122,11 +122,13 @@ ENAHO uses official person links and the longitudinal weight for each year pair.
 EPEN links the first interview to the same month in the following year and uses the first interview’s weight. The linked sample may differ from the population as a whole.
 
 <!-- workers.events -->
-Year 0 is the second interview in the pair. Year −1 is the reference. Positive values mean the outcome rose more or fell less for movers than for stayers. The groups remain fixed even if people change status at other dates. These comparisons alone cannot establish a causal effect of changing jobs.
+Year 0 is the second interview in the pair. The reference at year −1 is fixed at zero and has no confidence interval. Positive values mean earnings rose more or fell less for movers than for stayers. The groups remain fixed even if people change status at other dates. These comparisons alone cannot establish a causal effect of changing jobs.
 
-Monthly earnings from the main job are expressed in December 2025 soles using the Lima CPI for the reference month. Earnings must be observed in both years of the selected pair. Reported zeros and losses are included. Counts show people with observed earnings in each year.
+Monthly earnings from the main job are expressed in December 2025 soles using the Lima CPI for the reference month. Earnings must be observed in both years of the pair. Reported zeros and losses are included.
 
-Each pair uses a chained difference-in-differences model fitted with cdid in R without covariates. Pointwise 95% intervals use standard errors clustered by the initial sampling unit. Each group must have at least 100 people, 30 clusters and a Kish effective sample size of 50 at each date shown. ENAHO can link up to two more annual interviews on either side of the pair. Attrition can affect the comparisons.
+“All pairs” aligns interviews by the year of the move within each survey. Each pair gets equal weight at years −1 and 0, preserving relative survey weights within each group. Workers count once per pair they contribute to. Fewer pairs and workers may contribute at the ends of the series because of calendar coverage and loss to follow-up.
+
+We fit a chained difference-in-differences model using cdid in R without covariates. Pointwise 95% intervals use standard errors clustered by the initial sampling unit across years. Each group must have at least 100 observations, 30 clusters and a Kish effective sample size of 50 at each date shown. The pooled study applies these thresholds to the combined sample, which can include pairs too small to publish separately. ENAHO can link up to two more annual interviews on either side of the pair.
 
 <!-- workers.reading -->
 
