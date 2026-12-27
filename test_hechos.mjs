@@ -7,7 +7,8 @@ import {parseFacts} from './public/factsMarkdown.js';
 const read = file => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
 const files = {movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles', subempleo: 'underemployment', ingresos: 'mobility', contratos: 'payrollContracts'};
 Object.assign(files,{temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation',pensiones:'pensions'});
-const routes = {...files, contratos:'transitions',tamano:'tendencias',creacion:'payroll'};
+files.retorno='workerEvents';
+const routes = {...files, contratos:'transitions',tamano:'tendencias',creacion:'payroll',retorno:'workers'};
 const data = Object.fromEntries([...new Set(Object.values(files))].map(file => [file, JSON.parse(read(file + '.json'))]));
 const years = (first, last) => Array.from({length: last - first + 1}, (_, i) => String(first + i));
 const round = n => Number(n.toFixed(1));
@@ -15,7 +16,7 @@ const pair = (chart, period) => chart.series.map(s => s.values[chart.periods.ind
 const es = (a, b) => a, en = (a, b) => b;
 const chart = (id, option, l = es) => factChart(id, option, data[files[id]], l);
 const options = {movilidad: ['enaho', 'epen'], pobreza: [], edad: years(2013, 2025).reverse(), subempleo: ['informal', 'formal'], ingresos: [],
-  contratos: ['all', ...years(2020, 2025).reverse()]};
+  contratos: ['all', ...years(2020, 2025).reverse()], retorno: []};
 
 for (const [id, choices] of Object.entries(options)) {
   assert.equal(chart(id).selected, choices[0] ?? '', id);
@@ -29,7 +30,7 @@ for (const [id, choices] of Object.entries(options)) {
         ...model.series.map(s => s.name)].every(s => typeof s === 'string' && s.trim()), label);
       assert.equal(model.unit, '%', label);
       assert.equal(model.digits, 1, label);
-      assert.equal(model.series.length, 2, label);
+      assert.equal(model.series.length, id==='retorno'?1:2, label);
       assert.ok(model.series.every(s => s.values.length === model.periods.length && s.values.every(Number.isFinite)), label);
     }
     assert.notEqual(a.title, b.title, id);
@@ -40,6 +41,22 @@ for (const [id, choices] of Object.entries(options)) {
 
 // Contrastar las afirmaciones con la serie completa y los porcentajes de ambas ediciones.
 const figures = {};
+const follow = chart('retorno');
+assert.deepEqual(follow.periods,['0','1','2']);
+const initial = years(2007,2022).reduce((n,y)=>n+data.workerEvents.origin.enaho[y]['informal:formal']
+  .find(p=>p.t===0).movers.n,0);
+assert.equal(initial,8742);
+const [informal]=follow.series;
+assert.deepEqual(informal.values.map(round),[0,36.8,40.1]);
+assert.deepEqual(informal.samples,[initial,4834,2508]);
+assert.deepEqual(follow.retention.counts,[initial,4839,2512]);
+assert.deepEqual(follow.retention.totals,[initial,initial,initial]);
+assert.deepEqual(follow.retention.values,follow.retention.counts.map(n=>100*n/initial));
+const last=data.workerEvents.origin.enaho.pooled['informal:formal'].at(-1);
+assert.equal(last.pairs,16);
+assert.deepEqual([informal.values[2],informal.low[2],informal.high[2],informal.samples[2]],
+  [last.movers.estimate,last.movers.lower,last.movers.upper,last.movers.n]);
+figures.retorno=[...informal.values.slice(1),...follow.retention.values.slice(1)];
 figures.movilidad = options.movilidad.flatMap(survey => {
   const m = chart('movilidad', survey);
   assert.deepEqual(m.periods, years(survey === 'enaho' ? 2008 : 2023, 2025));
@@ -189,8 +206,8 @@ for(const year of data.pensions.years)for(const area of ['total','urban','rural'
 for (const lang of ['es', 'en']) {
   const page = parseFacts(read('hechos/' + lang + '.md'));
   assert.ok(page.title && page.intro);
-  assert.equal(page.facts.length,10);
-  assert.equal(page.facts.at(-1).id,'pensiones');
+  assert.equal(page.facts.length,11);
+  assert.equal(page.facts.at(-1).id,'retorno');
   assert.deepEqual(page.facts.slice(5,7).map(f=>f.id),['contratos','temporales']);
   for (const {id, title, lead, body, links} of page.facts) {
     assert.ok(title && lead && links.length && links.every(link => link.label && link.href.split('/')[0]==='#'+routes[id]));
@@ -202,6 +219,7 @@ for (const lang of ['es', 'en']) {
       }
     }
     if (id === 'contratos') assert.ok(links.some(link => link.href === '#transitions/00/12/T/2024/all/rate'));
+    if (id === 'retorno') assert.equal(links[0].href,'#workers/events/enaho/pooled/informal:formal/gap');
     const values = [...(lead + body).matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => Number(m[1].replace(',', '.')));
     for (const value of figures[id].map(round)) {
       assert.ok(values.includes(value), `Revisar ${lang}.md, ${id}. El dato calculado es ${value} %`);

@@ -122,7 +122,7 @@ if __name__ == "__main__":
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--contracts-only", action="store_true",
                      help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
-    mode.add_argument("--ten-facts", "--nine-facts", action="store_true",
-                      help="Cotejar los diez hechos y conservar las series de 83316a9 al añadir los nuevos cuadros")
+    mode.add_argument("--eleven-facts", "--ten-facts", "--nine-facts", dest="ten_facts", action="store_true",
+                      help="Cotejar los once hechos y conservar las series de 83316a9 al añadir los nuevos cuadros")
     args = cli.parse_args()
     assemble(args.contracts_only, ten_facts=args.ten_facts)

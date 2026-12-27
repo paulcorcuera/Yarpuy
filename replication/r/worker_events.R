@@ -34,7 +34,9 @@ interviews <- function(pairs, year) {
   right <- d$id_d
   fields <- c("ingreso", "estado", "formal")
   visit <- function(data, side, pos) {
-    setNames(lapply(fields, function(k) data[[paste0(k, "_", side)]][pos]), fields)
+    values <- setNames(lapply(fields, function(k) data[[paste0(k, "_", side)]][pos]), fields)
+    values$linked <- !is.na(pos)
+    values
   }
   central <- seq_len(nrow(d))
   visits <- list("-1" = visit(d, "o", central), "0" = visit(d, "d", central))
@@ -53,6 +55,7 @@ interviews <- function(pairs, year) {
     }
   }
   visits <- visits[order(as.integer(names(visits)))]
+  fields <- c(fields, "linked")
   setNames(lapply(fields, function(k) do.call(cbind, lapply(visits, `[[`, k))), fields)
 }
 
@@ -96,7 +99,9 @@ origin_shares <- function(waves, ok, a, mover, w, psu, years, year, group) {
     if (fixed) stopifnot(all(z == (t == -1 || name == "stayers")))
     if (year == "pooled") {
       eligible <- unique(years)
-      stopifnot(setequal(years[j], eligible[eligible+1+t >= min(eligible) & eligible+t <= max(eligible)]))
+      expected <- if (name == "followup") eligible[eligible <= max(eligible)-2] else
+        eligible[eligible+1+t >= min(eligible) & eligible+t <= max(eligible)]
+      stopifnot(setequal(years[j], expected))
     }
     # Media ponderada en porcentaje y error linealizado por UPM de origen.
     p <- if (fixed) 100 * z[1] else weighted.mean(100 * z, wt)
@@ -109,6 +114,10 @@ origin_shares <- function(waves, ok, a, mover, w, psu, years, year, group) {
   }
   indicator <- matrix(NA_real_, nrow(status), ncol(status), dimnames = dimnames(status))
   rows <- vector("list", length(times))
+  # El hecho usa las mismas cohortes en 0, +1 y +2, sin exigir observar
+  # a cada persona en el futuro para incluirla en la muestra inicial.
+  follow <- year == "pooled" && group == "enaho:informal:formal"
+  if (follow) initial <- mover & years <= max(years)-2
   for (i in seq_along(times)) {
     v <- in_origin(a, status[, i], formal[, i])
     m <- arm(v, mover, "movers", times[i])
@@ -116,6 +125,14 @@ origin_shares <- function(waves, ok, a, mover, w, psu, years, year, group) {
     if (!is.null(m) && !is.null(s)) {
       indicator[, i] <- as.numeric(v)
       rows[[i]] <- rbind(m, s)
+      if (follow && times[i] >= 0) {
+        point <- arm(v, initial, "followup", times[i])
+        linked <- waves$linked[ok, i][initial]
+        stopifnot(!is.null(point), !anyNA(linked), all(is.na(v[initial]) | linked == 1))
+        # num cuenta entrevistas enlazadas. n exige además situación conocida.
+        point$num <- sum(linked)
+        rows[[i]] <- rbind(rows[[i]], point)
+      }
     }
   }
   list(shares = do.call(rbind, rows), indicator = indicator[, lengths(rows) > 0, drop = FALSE])

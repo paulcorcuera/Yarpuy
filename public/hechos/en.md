@@ -1,4 +1,4 @@
-# Ten facts about employment in Peru
+# Eleven facts about employment in Peru
 
 These charts show how working conditions vary across workers and firms.
 
@@ -114,3 +114,14 @@ Among noncontributors, 60.4% were outside the mandate under the baseline and 94.
 *How to read this.* Each bar covers the same workers aged 15 to 65 who reported no contribution in the interview month or the previous month. Both rules are assumptions. The comparison cannot determine individual legal obligations or explain why a worker did not contribute.
 
 [All employees](#pensions/total/mix/all/2025) · [Fietz and coauthors’ definition](#pensions/total/mix/all/2025/fietz)
+
+<!-- retorno -->
+## Two years later, four in ten are back in informal employment
+
+ENAHO follows workers who moved from informal to formal employment. Among those whose employment status was known at each interview, **36.8% held an informal job one year later** and **40.1% two years later**.
+
+*Year 0 is the year of the move.* Everyone held a formal job then. The curve shows employment status at each interview. Someone who returned to informal work in year 1 and held a formal job again in year 2 counts as informal only in year 1.
+
+*How many were interviewed again?* Of the 8,742 initial transitions, 55.4% could be linked to an interview one year later and 28.7% two years later. ENAHO rotates part of its panel each year. Interviewers may also lose contact with a worker. The results describe workers observed at follow-up and may differ for those no longer observed.
+
+[Compare with workers who stayed in informal employment](#workers/events/enaho/pooled/informal:formal/gap)

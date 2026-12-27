@@ -19,6 +19,29 @@ function mobility(payload, option, l) {
   };
 }
 
+function informalReturn({followup}, l) {
+  const initial = followup[0].linked;
+  return {
+    title: l('Empleo informal después del paso al empleo formal', 'Informal employment after moving into formal work'),
+    source: 'INEI, ENAHO 2007–2025',
+    axis: l('Años desde el paso al empleo formal', 'Years since moving into formal employment'),
+    periods: followup.map(p => String(p.t)),
+    series: [{
+      name: l('Empleo informal', 'Informal employment'),
+      values: followup.map(p => p.estimate),
+      low: followup.map(p => p.lower), high: followup.map(p => p.upper),
+      samples: followup.map(p => p.n)
+    }],
+    retention: {
+      name: l('Seguimiento', 'Follow-up'),
+      counts: followup.map(p => p.linked), totals: followup.map(() => initial),
+      values: followup.map(p => 100 * p.linked / initial)
+    },
+    note: l('La curva combina los mismos 16 pares de años y pondera los casos con situación laboral conocida (n). El seguimiento indica qué porcentaje de la muestra inicial volvió a tener entrevista, incluso si falta ese dato.',
+      'The curve pools the same 16 year pairs and weights observations with known employment status (n). Follow-up shows the share of the original sample interviewed again, even when status is missing.')
+  };
+}
+
 function contracts(payload, option, l) {
   // A hire is a worker–employer pair absent in the previous month. The stock
   // includes those hires. Keep all modalities in both denominators.
@@ -281,6 +304,7 @@ export function factChart(id, option, payload, l) {
   const base = {unit: '%', digits: 1, options: [], selected: ''};
   switch (id) {
     case 'movilidad': return {...base, ...mobility(payload, option, l)};
+    case 'retorno': return {...base, ...informalReturn(payload, l)};
     case 'contratos': return {...base, ...contracts(payload, option, l)};
     case 'pobreza': return {...base, ...poverty(payload, l)};
     case 'edad': return {...base, ...age(payload, option, l)};

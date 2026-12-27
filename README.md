@@ -6,7 +6,7 @@
 
 **Yarpuy es el Observatorio del Mercado Laboral Peruano.** Permite comparar el empleo, la informalidad y los ingresos entre departamentos, seguir a las mismas personas de un año a otro y estudiar los puestos de la planilla privada. Es una iniciativa académica independiente. Las estimaciones son propias.
 
-[Explorar el visor](https://yarpuy.pe/#inicio?lang=es) · [Leer los diez hechos](https://yarpuy.pe/#hechos?lang=es) · [Consultar fuentes y métodos](https://yarpuy.pe/#methods?lang=es)
+[Explorar el visor](https://yarpuy.pe/#inicio?lang=es) · [Leer los once hechos](https://yarpuy.pe/#hechos?lang=es) · [Consultar fuentes y métodos](https://yarpuy.pe/#methods?lang=es)
 
 Para **consultar o descargar cifras**, abre el visor. Selecciona una serie y sus filtros. Usa **Tabla** para ver los valores, **Descargar CSV** para analizarlos o **Descargar PNG** para guardar un gráfico cuando esté disponible. **Copiar enlace** conserva la vista y el idioma. El icono de GitHub en la cabecera abre este repositorio.
 
@@ -150,7 +150,7 @@ Un primer párrafo con **la comparación principal**.
 [Matriz ENAHO](#mobility/enaho/2024/total/1/0/quarter/matrix) · [Matriz EPEN](#mobility/epen/2024/total/1/0/quarter/matrix)
 ```
 
-Puedes reordenar bloques completos. Conserva las diez claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Para editar los nombres de la lista de hechos, cambia los textos en español e inglés de `topics` en [facts.js](public/facts.js). Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
+Puedes reordenar bloques completos. Conserva las once claves, una vez cada una, y las rutas de los enlaces. Puedes cambiar las etiquetas entre corchetes. Para editar los nombres de la lista de hechos, cambia los textos en español e inglés de `topics` en [facts.js](public/facts.js). Se admite negrita, cursiva y tablas como la de edad. El lector trata el HTML como texto y solo admite enlaces internos al módulo correspondiente.
 
 | Clave y vista local | Comparación | Control |
 |---|---|---|
@@ -164,6 +164,7 @@ Puedes reordenar bloques completos. Conserva las diez claves, una vez cada una, 
 | [tamano](http://127.0.0.1:8766/#hechos/tamano) | Tasa y número de asalariados informales por tamaño | EPEN, ENAHO o EPEN privada de 2025, año, ámbito y medida |
 | [creacion](http://127.0.0.1:8766/#hechos/creacion) | Creación y destrucción de puestos privados por tamaño | Año y medida |
 | [pensiones](http://127.0.0.1:8766/#hechos/pensiones/2025/total) | Entre quienes no declararon un aporte reciente, qué proporción estaría obligada a aportar según cada criterio | Año y ámbito |
+| [retorno](http://127.0.0.1:8766/#hechos/retorno) | Empleo informal tras el paso al empleo formal y seguimiento de la muestra inicial | Año desde el cambio |
 
 En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=es) permite comparar ingresos laborales brutos y [netos](replication/NET_EARNINGS.md) de asalariados formales e informales. Para independientes y empleadores ambas vistas usan la ganancia monetaria neta de la ocupación principal (P530A). La curva muestra la densidad. Toca el gráfico o usa las flechas para consultar el [porcentaje que gana hasta cada monto](replication/EARNINGS_CDF.md) en pasos de S/ 100.
 
@@ -208,7 +209,7 @@ El alcance depende del tipo de material, incluso si un archivo JavaScript o HTML
 
 **Yarpuy is the Peruvian Labor Market Observatory.** Compare employment, informality and earnings across Peru’s departments, follow workers from one year to the next and explore jobs on private payrolls. Yarpuy is an independent academic initiative. The estimates are the authors’ own.
 
-[Explore the dashboard](https://yarpuy.pe/#inicio?lang=en) · [Read the ten facts](https://yarpuy.pe/#hechos?lang=en) · [Sources and methods](https://yarpuy.pe/#methods?lang=en) · [Volver al español](#español)
+[Explore the dashboard](https://yarpuy.pe/#inicio?lang=en) · [Read the eleven facts](https://yarpuy.pe/#hechos?lang=en) · [Sources and methods](https://yarpuy.pe/#methods?lang=en) · [Volver al español](#español)
 
 To **look up or download a figure**, open the dashboard and select a series and its filters. Use **Table** to inspect values, **Download CSV** for analysis or **Download PNG** to save a chart where available. **Copy link** preserves your view and language. The GitHub icon in the header opens this repository.
 
@@ -344,7 +345,7 @@ A first paragraph with **the main comparison**.
 [ENAHO matrix](#mobility/enaho/2024/total/1/0/quarter/matrix) · [EPEN matrix](#mobility/epen/2024/total/1/0/quarter/matrix)
 ~~~
 
-You can reorder whole blocks and edit link labels. Keep all ten keys exactly once and preserve the link destinations. To rename an item in the list of facts, edit its Spanish and English labels under `topics` in [facts.js](public/facts.js). The reader supports bold, italics and tables, treats HTML as text and accepts only internal links to the relevant module.
+You can reorder whole blocks and edit link labels. Keep all eleven keys exactly once and preserve the link destinations. To rename an item in the list of facts, edit its Spanish and English labels under `topics` in [facts.js](public/facts.js). The reader supports bold, italics and tables, treats HTML as text and accepts only internal links to the relevant module.
 
 | Key and local preview | Comparison | Control |
 |---|---|---|
@@ -358,6 +359,7 @@ You can reorder whole blocks and edit link labels. Keep all ten keys exactly onc
 | [tamano](http://127.0.0.1:8766/#hechos/tamano?lang=en) | Informality rates and headcounts among employees by workplace size | EPEN, ENAHO or private EPEN 2025, year, area and measure |
 | [creacion](http://127.0.0.1:8766/#hechos/creacion?lang=en) | Private payroll job creation and destruction by firm size | Year and measure |
 | [pensiones](http://127.0.0.1:8766/#hechos/pensiones/2025/total?lang=en) | Among workers with no recent pension contribution, the share required to contribute under each definition | Year and area |
+| [retorno](http://127.0.0.1:8766/#hechos/retorno?lang=en) | Informal employment after moving to formal work and share of the initial sample interviewed again | Year since the move |
 
 Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=en) lets you switch between gross and [take-home pay](replication/NET_EARNINGS.md) for formal and informal employees. Both views use net cash profit from the main job (P530A) for own-account workers and employers. Tap the density curve or use the arrow keys to see the [share earning up to each amount](replication/EARNINGS_CDF.md) in S/ 100 steps.
 

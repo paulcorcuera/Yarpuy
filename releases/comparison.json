@@ -1,7 +1,7 @@
 {
   "code": {
     "checks/atlas.py": "b4c3031af79b98bc18fc9ea49c7036b3ba5fc80ef1d120e5977c4e46b4200a75",
-    "checks/browser_inputs.mjs": "ea9ffd4a2dc0848d293663dd74add90c4e302ec28cdfc07c4ed1fb4b0358e677",
+    "checks/browser_inputs.mjs": "a7c100aba73b102cbbdff8ba82601be9a24a781aef8787c5b23b263c4f8e845e",
     "checks/browser_tables.mjs": "92494effe69b349900b1fdd791e63bebd6e58afb2796d2dbfeb7535c1184211c",
     "checks/compare.py": "0e886d97008ddabf95310f48e60ba978fe4bb31a108ba4f08d9f5d1b6a6bca75",
     "checks/dashboard.py": "60d942444318bf3919f55b4ee3c91300473238b6e70b43bc8c62eda6e7d66a60",
@@ -10,7 +10,7 @@
     "publish/comparisons.py": "820d7caf9354b401af00f6b9c679b23d76407b31f372065c902fa96595db44f1",
     "publish/earnings.py": "4316ac6b17ba5f450a35ac2118b9027df7ba482eff8c7c7eee165d609c1f5681",
     "publish/earnings_cdf.py": "439c234443d1ad6865e4520782fec9b089b3e0bbe76d8e341beb214530c04d5d",
-    "publish/edition.py": "ba902b3d8b02f34388130c999ae8e2931a419fbd18d25702dd4dda738e0bb8b7",
+    "publish/edition.py": "f984c983b4f9303708da6862cfd8965b3eb580af25d5ee696d75a1e625c87830",
     "publish/epen.py": "19b4c816eb5b2abac437881abbd7cd860f273a862b1ad54f8feb09f32ed4d1c0",
     "publish/export_json.py": "26bea8fbc1a610566b6660a8f23dc4cbaaee2aebd683a18769599e4df3f3cde9",
     "publish/imr.py": "b3e756ad8a03a007f8d2ca6411a7c7a25839512d6dfe5a79cad3d594d1624bb9",
@@ -26,7 +26,7 @@
     "publish/series.py": "3dc0e86dbf97d4ecd81969596738a417459f30635dc34de9c1b8572b81e03629",
     "publish/survey.py": "a0c4434985855960d1b77cb7ea872f48dcaa705801f9bd680bb760502f9a5a66",
     "publish/survey_contributions.py": "509e242800c321fdd5208e713f112204b325ec80eb8423ed5b74bb1cd6dc4af6",
-    "publish/worker_transitions.py": "103a4d3be8434b3493e02bff810c07e405f5cfb563455e0d6dbca954f7641352",
+    "publish/worker_transitions.py": "b228ff79055c344b2d2f6792af09065b557d7626b83d7a0834033c85b041b37e",
     "python/01_prices.py": "44bb6b27755c0164008c30722a2e170a9e5b2343ca93b0325e15fbeb3220df34",
     "python/02_poverty.py": "c22950be69d7480289b191382f7e47fef836eed0e2ea05978602a5f3333a07aa",
     "python/03_history.py": "7d4d534f0a3e1a662ffd67be66b16e30d7893a658d59076dceab4177e1187155",
@@ -80,7 +80,7 @@
     "python/worker_effects.cpp": "12c7cfb103a81b98a899f7a3a60cf0e74b0bb695d5e299f71ba3f7a8d0bd20af",
     "python/worker_effects.py": "d70f84adf318f8c2e0656790f553c85698bcbc74f0c2eeb2599295c259a4b7db",
     "python/worker_graph.py": "08d947ec9aeb06c3be5724ab7cc2f2963eba17c4b299d76ac567b5d045fb0d6d",
-    "r/worker_events.R": "edb629b62a479f26d440d19f7b3a893f9ad7d4d1fcae4527bd96e1a3ba274f34",
+    "r/worker_events.R": "3175f59b82b5a7b47c3ca0d0a4512fde795496f82ad6826b9f7e862480519690",
     "reference/README.md": "cf58a1e2dd1d00967e70f5c84e42f9107a0a123fa01eb68bc37cb7a4106c2599",
     "reference/epen_shapes.json": "515f7ef614065140d92ce2a0b2ea26d68ebfc716d8425094b10b97c65ce5b716",
     "reference/imr_lima.csv": "a0d05d6d8d6c39d01a5b9cf77acd9ca47e5f9c0f6e89b551d99e2aece8193786",
@@ -92,8 +92,8 @@
     "reference/rao_wu.csv": "1c5a41870ddf2bd6a095743bd121979707a43ae70a56bb2804d0e4f353016469",
     "reference/rmv.csv": "5e6fa21f53ffb793680abef762eef55e9cacddf71fbf96603127ae76cdf0cdc7",
     "requirements.txt": "8b8ab1477005ffa068a77905115badd3274b0e5907d409ae0a06b871c4141215",
-    "spec/coverage.csv": "720d44467a88c0accfd2d971e7709d782b0bd26374f8d633ae50a9b35d4a745e",
-    "spec/keys.csv": "3b97f9d435f630c2b34a2c099191d3b4e996384e00d62ae9facfd52a797acc83",
+    "spec/coverage.csv": "7c9b7fcd0788675133a2d51c97a4dd33b03f21d2e13aa4899fe1b25ac5ae4b62",
+    "spec/keys.csv": "b51b0732d603bb9c0b69225e8a9854e594dc36b5efe36722c54c98c564d54f32",
     "spec/keys_surveys.csv": "579a73097d7c6d33d3cb907f56c0238b3ced1cc05bdfb3b8d7d1cca4cc4a6133",
     "spec/sources.csv": "2939aa80ae211ad8d444a8c48c33f51d39219991e6d69c1fd0a2d37cfb92efe4",
     "spec/tolerances.csv": "281b33567011fdb864a8d002fe81573ef199e750bc56bd1df5fdd0510e24f428",
@@ -154,7 +154,7 @@
     "stata/survey_math.hpp": "deecbdf0fe09fa4cf4d2e5c4ac6d2cf2f03250227f2b74af01ad1efd822d8327",
     "stata/survey_rif.hpp": "d0d390787a7a7289b1c0e7b874e682bdf4de674ed9c002c41a6b353b9e258278",
     "stata/x13as.do": "890e6cc9a2d8288032f93df5f2580b1d68e3ae324d5e712da963bf1fbb36486d",
-    "tests/browser.mjs": "796588416f6808c397f2daebdc9f6d33318a4fd93cadfd048efafd658154d831",
+    "tests/browser.mjs": "3eda61a2fe40980c5ced2ebb3626bf4044705e723d398d0ca9f7c4429edb0370",
     "tests/model_fixture.py": "7d0743cab5d4a8fb5527b2b8734d42680cf1665d7333da1c1c5f0b7774038802",
     "tests/test_businesses.py": "d97ddef85cb54e9a8201bf817c92dc3dbfcfda6f56f5a7de366a3216d7b13713",
     "tests/test_checks.py": "1fcd622a8971530675528ffa580f6a7f7ffe3b32cb195e6de0479028efe0682f",
@@ -164,7 +164,7 @@
     "tests/test_payroll.py": "fbbb1de81c6cc4674f02804bd35f7e6bef3d1f1ccce51f3bb5e24c318b977aa2",
     "tests/test_pensions.py": "27dd7844d56f79eb2eeb693cc53b8a3b1a41f489971cdadcaa8bcd0f66e9d8d5",
     "tests/test_salaried_size.py": "baac77b131916996f04e0de66cb6fa5988fd99fedc1808241983d11f0b662778",
-    "tests/test_worker_transitions.py": "8d4abb5e0a93c77698bbd77e4ec54495201489ae7df77fca00516816263b924c"
+    "tests/test_worker_transitions.py": "a9398d0257cd4dc65688b52c26820182a738bbb08d7817e8504c5d9465f698f8"
   },
   "comparison": {
     "benchmark": {
@@ -1078,7 +1078,7 @@
       "stata": "833c4be68b0a395fbc3195bf76415173ae88e9562ab0530bb7c255914f606b18"
     },
     "workerEvents": {
-      "keys": "0a47d65d66d5c333ed9b4e79a27afb1bab133d67c5931201250a1636f326fabe",
+      "keys": "acde39d014f3098b0f2c4251936d6b57b7a69f65e58180e382204203021208a7",
       "maximum_difference": {
         "den": 0.0,
         "estimate": 0.0,
@@ -1099,9 +1099,9 @@
         "se": 0.0,
         "upper": 0.0
       },
-      "python": "f1fee6c618a74047c78c93fff5a7f12cdc83f459b0c2cb93e05b95ede0eae03a",
-      "rows": 3136,
-      "stata": "d9c36a181cf3c3f77244f6a5315e64e1b671f9202802cebc71f92fb187ff217e"
+      "python": "c589dd0f8cd2e535b775437e7edc275ef7e4b5f1fb94ec405b764b3a39cb0f29",
+      "rows": 3139,
+      "stata": "eb20bc951c70af0fc08ddf173b3d015eb5b1ba912778747268f0bf34633694ae"
     },
     "workerTransitions": {
       "keys": "b6d8f03a468c7156454b5c5e1936af2cef95f2411584bcb8391871570e6ebc29",
@@ -1150,15 +1150,15 @@
     "employmentDetails.js": "0f9692a034077b7db910f0d699a9c58e8c68bc1ace85df2e0be0076a02ad945c",
     "exposure.js": "9783d1f95619665aaed5875aee9e60c7faa422abaae786d3df048242f8f4ed4f",
     "exposure.json": "69c1b0dd751263e3767d790ebd94fc1155cf6b6db474279dc040c1593294c861",
-    "facts.js": "b3f9b75c5a08cbe208bef7fe3a3d32779147d7046cb599aaf7c3edf801e00fba",
-    "factsData.js": "46b85ac5add71ce912bc28a7d969418d89a15c7d58e7713ccf597801fb4bcf36",
-    "factsMarkdown.js": "f7eac7d8267de5858319c39f0e46aafd60f6ecaf4d8eb06445434937678b86cc",
-    "figures.js": "fd6ea1d4b50cb74b4c144fcd8a34baad3fc83c43827722dd40e87fcc2c6f3187",
+    "facts.js": "227bcb983ff1afce2c6ea0fd9323221261aad7ccf68830f9e642d533d067c156",
+    "factsData.js": "4cefef802b13b91ad56196b2f841fe2a1e18ec5b0d0a7844aead263f35d914e6",
+    "factsMarkdown.js": "f052e6207a7686468b7a586db11d4b73dfef09544b7e89bc58d3a7c0809b1cc5",
+    "figures.js": "dab828097e9984da7b3a148b8accdff44289c578b2e9ba45ca9f126633b980dc",
     "gender.js": "e16432c0cdb8fc0ae7a632b2c42fc1f4adb84bab47531b5c09c014f5c69d7b4b",
     "gender.json": "21ac7b05cff6e263cb65146078eb7827f6900f5bd6edc0273f9ad2ac727876ff",
     "growth.json": "6137ba650edf68c88cc31faf24975297ed7f3563687e659bdfd0676631b42a55",
-    "hechos/en.md": "8e39982661de77327b49129b56d2aaf19a0e0da72b2c23c255bb0d294ae09374",
-    "hechos/es.md": "14a7a882c7e28bababef1c4c84a276b8e71eafc7acfbc7457b151ad37909c876",
+    "hechos/en.md": "67c6c983eb3c99b0e1e1ca30aefdda5a40e5328219d2dda4ea8164cfdc022b9a",
+    "hechos/es.md": "e8c2d863c6fea15e600d5cb63646dbf2b5d07e95ba2349cb0ec624b977d6a3c8",
     "history.json": "e743ed4c575fe1bdb76e963fe807e1fc6c50317df833f9c373b73a7cbc6f9f65",
     "home.js": "1788a6fe2056e4dd6769b00a34056f936e66c9de482ec2ed71f0890023461830",
     "imr.json": "15358e0795ac91439b3ea5607a797c461d51f4c65fa65499584d4e5be34ea133",
@@ -1206,7 +1206,7 @@
     "variance.json": "2e78922f33dfbc08ac88969528055344ea20b51c413f9843c026a0b47f2534ff",
     "workHours.json": "51e015cb2330cc93563ba993ac944c140d820e3f172a017de973fab4b8ff52ee",
     "workerEvents.js": "25ca0c86df65be174afe22a87cdaef83f524cfe0a18c99162ef1dd88c485f85a",
-    "workerEvents.json": "1d89af10a65228ab0b218f7e52db64bfd016aa7d18062472d09dc0d5d0204533",
+    "workerEvents.json": "034b660b4439d7ddaaee2d195acb013e71305ed528c95fe81d2a55e4957cb5f8",
     "workerTransitions.js": "0042fbb2cd0af953ebc74b04dc2c4de46da4f528b88da3d528f197729971f00b",
     "workerTransitions.json": "9360bccf799aa9cd3b1c42a8aee8cd8ba4fde4fe6833391caf0fdc1a5dc848fa"
   },
@@ -1880,7 +1880,7 @@
   },
   "passed": true,
   "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
-  "revision": "67ee96a0632e4de47e5b88676b2af35ea7b6ec52",
+  "revision": "931d63d3b3f14fadb9a60449d61eb7e270431add",
   "scope": "businesses.json+earningsCdf.json+netEarnings.json+payrollContracts.json+payrollCreation.json+pensions.json+salariedSize.json+workerEvents.json+workerTransitions.json",
   "sources": [
     {

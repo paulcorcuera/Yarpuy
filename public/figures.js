@@ -11,7 +11,7 @@ function vector(el){
   const original=[el,...el.querySelectorAll('*')];
   [svg,...svg.querySelectorAll('*')].forEach((node,i)=>{
     const style=getComputedStyle(original[i]);
-    for(const prop of ['fill','stroke','stroke-width','stroke-dasharray','stroke-linejoin','stroke-linecap','fill-opacity','opacity','color','font-size','font-weight','text-anchor','visibility','display']){
+    for(const prop of ['fill','stroke','stroke-width','stroke-dasharray','stroke-linejoin','stroke-linecap','paint-order','fill-opacity','opacity','color','font-size','font-weight','text-anchor','visibility','display']){
       node.setAttribute(prop,style.getPropertyValue(prop));
     }
     node.setAttribute('font-family','Arial, sans-serif');

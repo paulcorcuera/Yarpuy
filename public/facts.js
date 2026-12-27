@@ -12,11 +12,12 @@ const topics = {
   temporales: ['Un año después del contrato temporal', 'A year after a temporary contract'],
   tamano: ['Informalidad asalariada por tamaño de empresa', 'Informal employees by firm size'],
   creacion: ['Creación de empleo por tamaño de empresa', 'Job creation by firm size'],
-  pensiones: ['Quiénes no aportan a pensiones', 'Workers without pension contributions']
+  pensiones: ['Quiénes no aportan a pensiones', 'Workers without pension contributions'],
+  retorno: ['Retorno al empleo informal', 'Return to informal employment']
 };
 const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles',
   subempleo:'underemployment', ingresos:'mobility', temporales:'transitions', tamano:'salariedSize', creacion:'payrollCreation',
-  pensiones:'pensions'};
+  pensiones:'pensions', retorno:'workerEvents'};
 const num = i => String(i+1).padStart(2,'0');
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 
@@ -106,7 +107,14 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
     `<button data-fact-view="${key}" aria-pressed="${active}">${name}</button>`;
   function draw() {
     session.observer?.disconnect();
-    const {periods, series, title, options, selected, axis, source} = chart;
+    const {periods, series, title, options, selected, axis, source, retention} = chart;
+    const readings = retention ? [...series, retention] : series;
+    const detail = (s,i) => {
+      if (s.counts) return counts(s,i);
+      if (!s.samples) return '';
+      const interval = i ? ci+' '+format(s.low[i])+' – '+format(s.high[i]) : l('Por definición','By definition');
+      return interval+'\nn = '+integer(s.samples[i]);
+    };
     const route = '#hechos/'+id+(selected?'/'+selected:'');
     if (location.hash !== route) history.replaceState(null,'',route);
     const filters = !options.length ? '' : id==='edad' || id==='contratos' ?
@@ -114,13 +122,13 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
         `<option ${o.id===selected?'selected':''} value="${o.id}">${o.label}</option>`).join('')}</select></label>` :
       `<div class="factSwitch">${options.map(o=>
         `<button data-option="${o.id}" aria-pressed="${o.id===selected}">${o.label}</button>`).join('')}</div>`;
-    const table = `<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${axis}</th>
-      ${series.map(s=>`<th scope="col">${s.name}${s.low?' ('+ci+')':''}</th>`).join('')}</tr></thead>
-      <tbody>${periods.map((p,i)=>`<tr><th scope="row">${p}</th>${series.map(s=>
-        `<td>${format(s.values[i])}${s.counts?`<small>${counts(s,i)}</small>`:''}${s.low?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
+    const table = `<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${retention?l('Año','Year'):axis}</th>
+      ${readings.map(s=>`<th scope="col">${s.name}${s.low&&!s.samples?' ('+ci+')':''}</th>`).join('')}</tr></thead>
+      <tbody>${periods.map((p,i)=>`<tr><th scope="row">${p}</th>${readings.map(s=>
+        `<td>${format(s.values[i])}${s.counts||s.samples?`<small>${detail(s,i)}</small>`:''}${s.low&&!s.samples?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
       ).join('')}</tr>`).join('')}</tbody></table></div>`;
-    const plot = `<div class="factReading"><b></b>${series.map((s,j)=>
-        `<div class="fs${j}"><span>${s.name}</span><strong></strong>${s.counts?'<small></small>':''}</div>`).join('')}</div>
+    const plot = `<div class="factReading"><b></b>${readings.map((s,j)=>
+        `<div class="${s===retention?'factRetention':'fs'+j}"><span>${s.name}</span><strong></strong>${s.counts||s.samples?'<small></small>':''}</div>`).join('')}</div>
       <div class="factCanvas" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${periods.length-1}"
         aria-label="${title}. ${l('Usa las flechas para recorrer los datos.','Use arrow keys to explore the data.')}">
         <svg aria-hidden="true"></svg>
@@ -130,11 +138,11 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
       <figcaption>${title}</figcaption>
       <div class="factPlot">${session.table?table:plot}</div>
       ${chart.note?`<p class="factCI">${chart.note}</p>`:''}
-      ${series[0].low&&!session.table?`<p class="factCI">${l('Las líneas verticales muestran el IC del 95 % de la brecha ajustada.','Whiskers show the 95% CI of the adjusted gap.')}</p>`:''}
+      ${series[0].low&&!retention&&!session.table?`<p class="factCI">${l('Las líneas verticales muestran el IC del 95 % de la brecha ajustada.','Whiskers show the 95% CI of the adjusted gap.')}</p>`:''}
       <div class="factSource"><span>${source}</span><button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
         ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
     if (!session.table) {
-      drawSeries(figure, session, chart, {format, counts, id, l});
+      drawSeries(figure, session, chart, {format, readings, detail, id, l});
       const png = figure.querySelector('[data-fact-png]');
       png.onclick = async ()=>{
         png.disabled = true;
@@ -151,6 +159,11 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
         if (s.low) columns.push({name:ci+l(' inferior',' lower')+' (%)',values:s.low},
           {name:ci+l(' superior',' upper')+' (%)',values:s.high});
       }
+      if (retention) columns.push(
+        {name:l('Situación conocida','Known employment status'),values:series[0].samples},
+        {name:retention.name+' (%)',values:retention.values},
+        {name:l('Entrevistas enlazadas','Linked interviews'),values:retention.counts},
+        {name:l('Muestra inicial','Initial sample'),values:retention.totals});
       if (chart.extraColumns) columns.push(...chart.extraColumns);
       download(['Yarpuy',id,selected].filter(Boolean).join('-'), [[axis,...columns.map(c=>c.name),l('Fuente','Source')],
         ...periods.map((p,i)=>[p,...columns.map(c=>c.values[i]),source])]);
@@ -272,7 +285,7 @@ function renderBars({figure,session,l,id,payload,download},chart) {
 }
 
 // Use one focusable cursor for mouse, touch and keyboard. Values stay above the plot.
-function drawSeries(figure, session, {periods,series,axis}, {format,counts,id,l}) {
+function drawSeries(figure, session, {periods,series,axis,retention}, {format,readings,detail,id,l}) {
   const canvas = figure.querySelector('.factCanvas'), svg = canvas.querySelector('svg');
   const stamp = figure.querySelector('.factReading b'), values = figure.querySelectorAll('.factReading strong');
   const details = figure.querySelectorAll('.factReading small');
@@ -290,7 +303,7 @@ function drawSeries(figure, session, {periods,series,axis}, {format,counts,id,l}
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const left = 46, right = w-23, top = 12, bottom = h-26;
+    const left = 46, right = w-(retention?36:23), top = 12, bottom = h-26;
     const interval = (right-left)/(bars?n:n-1);
     const x = i=>left+interval*(i+(bars ? 0.5 : 0));
     const y = v=>bottom-(bottom-top)*(v-floor)/(ceiling-floor);
@@ -327,6 +340,8 @@ function drawSeries(figure, session, {periods,series,axis}, {format,counts,id,l}
         });
       } else {
         html += `<polyline points="${s.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+        if (retention) html += s.values.map((v,i)=>
+          `<text class="factRate" x="${x(i)}" y="${y(v)-14}" text-anchor="middle">${format(v)}</text>`).join('');
         if (!monthly || n<=12) html += s.values.map((v,i)=>j===0 ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.4"/>` :
           `<rect class="factSquare" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6"/>`).join('');
       }
@@ -335,14 +350,15 @@ function drawSeries(figure, session, {periods,series,axis}, {format,counts,id,l}
     svg.innerHTML = html+'<g class="factPoints"></g>';
     function select(i) {
       active = Math.max(0,Math.min(i,n-1));
-      stamp.textContent = monthly ? months[active]+' '+periods[active].slice(0,4) : periods[active];
-      series.forEach((s,j)=>{
+      stamp.textContent = monthly ? months[active]+' '+periods[active].slice(0,4) :
+        (retention?l('Año ','Year '):'')+periods[active];
+      readings.forEach((s,j)=>{
         values[j].textContent = format(s.values[active]);
-        if (s.counts) details[j].textContent = counts(s,active);
+        if (s.counts||s.samples) details[j].textContent = detail(s,active);
       });
       canvas.setAttribute('aria-valuenow',active);
       canvas.setAttribute('aria-valuetext',axis+' '+stamp.textContent+', '+
-        series.map((s,j)=>s.name+' '+values[j].textContent+(s.counts?', '+details[j].textContent:'')).join(', '));
+        readings.map((s,j)=>s.name+' '+values[j].textContent+(s.counts||s.samples?', '+details[j].textContent:'')).join(', '));
       const cx = x(active);
       svg.querySelector('.factFocus').innerHTML = bars ?
         `<rect x="${cx-interval*.46}" width="${interval*.92}" y="${top}" height="${bottom-top}"/>` :

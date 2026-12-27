@@ -3,8 +3,8 @@
 .facts :is(h1,h2,p,figure){margin:0}
 .factsHead h1{font-size:clamp(26px,3.35cqi,38px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
 .factsHead p{margin-top:10px;color:var(--muted);font-size:clamp(14px,1.42cqi,16px);max-width:110ch}
-.factNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:19px 0 28px;border-top:1px solid var(--line)}
-.factNav a{display:flex;align-items:baseline;gap:8px;padding:12px 9px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.24cqi,15px);line-height:1.38;text-decoration:none;color:var(--ink);font-weight:600;text-wrap:pretty}
+.factNav{display:flex;flex-wrap:wrap;margin:19px 0 28px;border-top:1px solid var(--line)}
+.factNav a{display:flex;flex:1 1 16.66%;min-width:0;align-items:baseline;gap:8px;padding:12px 9px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.24cqi,15px);line-height:1.38;text-decoration:none;color:var(--ink);font-weight:600;text-wrap:pretty}
 .factNav a span{flex:none;white-space:nowrap;font-size:12px;color:var(--muted);letter-spacing:.03em}
 .factNav a:hover,.factNav a[aria-current]{color:var(--teal);background:var(--tint);border-color:var(--teal)}
 .factNav a[aria-current] span{color:inherit}
@@ -12,6 +12,7 @@
 .factArticle{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:25px 4cqi;align-items:start;--a:var(--self);--b:var(--formal)}
 .factArticle[data-id=edad]{--a:var(--informal);--b:var(--self)}
 .factArticle[data-id=contratos]{--a:var(--informal);--b:var(--formal)}
+.factArticle[data-id=retorno]{--a:#184f82}
 .factArticle:is([data-id=pobreza],[data-id=subempleo],[data-id=ingresos]){--a:var(--formal);--b:var(--informal)}
 .factStory h2{font-size:clamp(23px,2.65cqi,31px);line-height:1.24;letter-spacing:-.025em;text-wrap:pretty}
 .factLead p{margin:17px 0;font-size:clamp(15px,1.55cqi,17px);line-height:1.72}
@@ -63,6 +64,12 @@
 .factTable th:first-child{text-align:left}
 .factTable td{white-space:nowrap}
 .factTable small{display:block;font-size:12px;color:var(--muted)}
+[data-id=retorno] .factReading{align-items:start;grid-template-columns:auto 1.35fr 1fr}
+[data-id=retorno] .factReading b{align-self:center}
+[data-id=retorno] .factRetention span:before{display:none}
+[data-id=retorno] :is(.factReading,.factTable) small{white-space:pre-line}
+[data-id=retorno] .factTable th:first-child{width:22%}
+.factCanvas text.factRate{font-weight:600;font-size:14px;fill:var(--a);paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
 .factTable tbody tr:hover{background:var(--tint)}
 .categoryTools{justify-content:flex-start;align-items:flex-end;gap:8px 10px}
 .categoryTools label{flex-direction:column;align-items:flex-start;gap:4px;color:var(--muted);font-size:12px}
@@ -125,6 +132,9 @@
   .factLead p{font-size:15px;line-height:1.62}
   .factReading{gap:10px;padding:10px;grid-template-columns:1fr 1fr;align-items:stretch}
   .factReading b{grid-column:1/-1;font-size:15px}
+  [data-id=retorno] .factReading{grid-template-columns:1.2fr 1fr}
+  [data-id=retorno] .factTable{font-size:12px}
+  [data-id=retorno] .factTable small{font-size:11px}
   .factReading small{font-size:clamp(10px,3.45cqi,11px)}
   .factReading div{display:flex;flex-direction:column;justify-content:space-between}
   .factSwitch button{font-size:12px;min-height:40px;padding:6px 9px}

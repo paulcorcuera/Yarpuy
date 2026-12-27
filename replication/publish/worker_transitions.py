@@ -66,6 +66,7 @@ def worker_events(rows):
     data = {}
     origin = {}
     gap = {}
+    followup = {}
     for row in rows:
         survey, a, b = row["group"].split(":")
         flow = f"{a}:{b}"
@@ -73,7 +74,7 @@ def worker_events(rows):
         metric, offset = row["metric"].split("_")
         t = int(offset)
         require(survey in origins and flow in EVENT_FLOWS
-                and metric in ("earnings", "movers", "stayers", "gap") and row["flag"] == "0"
+                and metric in ("earnings", "movers", "stayers", "gap", "followup") and row["flag"] == "0"
                 and row["region"] == "00" and row["area"] == "total", row)
         first = origins[survey]
         require(t in WINDOWS[survey] and (year == "pooled" or
@@ -81,6 +82,20 @@ def worker_events(rows):
         values = {k: float(row[k]) for k in ("estimate", "se", "lower", "upper")}
         value, se, low, high = values.values()
         require(all(map(isfinite, values.values())) and low <= value <= high and se >= 0, row)
+        if metric == "followup":
+            require((survey, year, flow) == ("enaho", "pooled", "informal:formal")
+                    and t in (0, 1, 2) and t not in followup, row)
+            n, linked, clusters = (int(row[k]) for k in ("n", "num", "den"))
+            require(100 <= n <= linked and 30 <= clusters <= n and 0 <= low <= high <= 100, row)
+            if t == 0:
+                require(n == linked and all(v == 0 for v in values.values()), row)
+            else:
+                radius = 1.95996398454 * se
+                require(0 < value < 100 and se > 0 and isclose(low, max(0, value-radius), abs_tol=1e-7)
+                        and isclose(high, min(100, value+radius), abs_tol=1e-7), row)
+            followup[t] = dict(t=t, n=n, linked=linked, clusters=clusters,
+                               **{k: round(v, 7) for k, v in values.items()})
+            continue
         if metric in ("movers", "stayers"):
             series = origin.setdefault(survey, {}).setdefault(year, {}).setdefault(flow, {})
             point = series.setdefault(t, dict(t=t))
@@ -140,4 +155,15 @@ def worker_events(rows):
                 gaps[flow] = [gaps[flow][t] for t in sorted(gaps[flow])]
     data["origin"] = origin
     data["gap"] = gap
+    enaho = origin.get("enaho", {})
+    if followup or "pooled" in enaho:
+        flow = "informal:formal"
+        require("pooled" in enaho and set(followup) == {0, 1, 2}, "Seguimiento ENAHO incompleto")
+        last = enaho["pooled"][flow][-1]
+        initial = sum(next(p for p in enaho[str(y)][flow] if p["t"] == 0)["movers"]["n"]
+                      for y in range(origins["enaho"], origins["enaho"] + last["pairs"]))
+        require(initial == followup[0]["linked"] >= followup[1]["linked"] >= followup[2]["linked"],
+                "Entrevistas enlazadas incompatibles")
+        require(all(followup[2][k] == v for k, v in last["movers"].items()), "Seguimiento en +2")
+        data["followup"] = [followup[t] for t in range(3)]
     return data

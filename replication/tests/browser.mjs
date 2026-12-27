@@ -59,6 +59,10 @@ const figures=fragment('facts.js','function renderFigure(','function drawSeries(
 const renderFigure=runInNewContext(figures+'; renderFigure',{factChart,history:{replaceState(){}},location:{hash:''}});
 
 const expected={
+  retorno:(opt,p)=>{
+    const row=data.workerEvents.followup[+p],initial=data.workerEvents.followup[0].linked;
+    return [row.estimate,row.lower,row.upper,row.n,100*row.linked/initial,row.linked,initial];
+  },
   movilidad:(opt,p)=>['independent','formal'].map(m=>get(p,'mobility.'+opt,m)),
   contratos:(opt,p)=>{
     const v=data.payrollContracts.find(x=>x.month===p);
@@ -72,6 +76,7 @@ const expected={
 };
 const sources={movilidad:'mobility',contratos:'payrollContracts',pobreza:'poverty',
                edad:'ageProfiles',subempleo:'underemployment',ingresos:'mobility'};
+if(data.workerEvents?.followup)sources.retorno='workerEvents';
 const hasContracts=Object.hasOwn(data,'payrollContracts');
 if (!hasContracts) {
   assert(archive);
@@ -88,7 +93,7 @@ for(const l of [es,en]) for(const [id,file] of Object.entries(sources)){
     const model=factChart(id,option,payload,l);
     assert.deepEqual(Array.from(csv.slice(1),r=>r[0]),model.periods);
     const numRows={movilidad:option==='epen'?3:18, contratos:option==='all'?71:option==='2020'?11:12,
-                   pobreza:13,edad:11,subempleo:3,ingresos:2};
+                   pobreza:13,edad:11,subempleo:3,ingresos:2,retorno:3};
     assert.equal(csv.length,numRows[id]+1,id);
     for(const [p,...cells] of csv.slice(1)){
       const values=expected[id](option,p);
@@ -254,6 +259,10 @@ const pct={
   subempleo:[U('informal','income'),U('informal','hours'),U('informal','under'),U('formal','under')],
   ingresos:['enaho','epen'].map(s=>get(2025,'wages.'+s,'adjusted'))
 };
+if(data.workerEvents?.followup){
+  const [start,one,two]=data.workerEvents.followup;
+  pct.retorno=[one.estimate,two.estimate,100*one.linked/start.linked,100*two.linked/start.linked];
+}
 if(data.salariedSize){
   const {T,total}=data.transitions.data['00']['2024-12'];
   assert.deepEqual(data.transitions.destinations,['T_mismo','P_mismo','T_otro','P_otro','sin_planilla','otro_o_incierto']);

@@ -3,7 +3,7 @@
 const routes = {
   movilidad: 'mobility', contratos: 'transitions', pobreza: 'poverty', edad: 'ageProfiles',
   subempleo: 'underemployment', ingresos: 'mobility', temporales: 'transitions',
-  tamano: 'tendencias', creacion: 'payroll', pensiones: 'pensions'
+  tamano: 'tendencias', creacion: 'payroll', pensiones: 'pensions', retorno: 'workers'
 };
 
 export function inline(text) {
@@ -29,7 +29,7 @@ function table(block, id) {
 
 function linksFrom(line, id) {
   return line.split('·').map(part => {
-    const link = part.trim().match(/^\[([^\[\]<>]+)\]\((#[a-zA-Z]+(?:\/[\w,-]+)*)\)$/);
+    const link = part.trim().match(/^\[([^\[\]<>]+)\]\((#[a-zA-Z]+(?:\/[\w,:-]+)*)\)$/);
     if (!link || !link[1].trim() || link[2].split('/')[0] !== '#' + routes[id]) {
       throw new Error('Termina «' + id + '» con un enlace [texto](#' + routes[id] +
         '/…) al gráfico. Separa los enlaces con ·');

@@ -1,4 +1,4 @@
-# Diez hechos sobre el empleo en el Perú
+# Once hechos sobre el empleo en el Perú
 
 Estos gráficos muestran cómo varían las condiciones laborales entre trabajadores y empresas.
 
@@ -114,3 +114,14 @@ Entre quienes no aportaron, el 60,4 % quedaba fuera de la obligación según el 
 *Cómo leerlo.* Cada barra representa a las mismas personas de 15 a 65 años sin aporte declarado en el mes de la entrevista o en el anterior. Las dos reglas son supuestos. La comparación no determina la obligación legal de cada persona ni explica por qué no aportó.
 
 [Todos los asalariados](#pensions/total/mix/all/2025) · [Criterio de Fietz y coautores](#pensions/total/mix/all/2025/fietz)
+
+<!-- retorno -->
+## Dos años después, cuatro de cada diez están de nuevo en un empleo informal
+
+Un año después de pasar del empleo informal al formal, **el 36,8 %** de los trabajadores que la ENAHO pudo seguir estaba de nuevo en un empleo informal. A los dos años, esa proporción era **del 40,1 %**.
+
+*El año 0 es el del cambio.* En ese momento todos tenían empleo formal. La curva muestra la situación en cada entrevista. Quien volvió al empleo informal en el año 1 y al formal en el año 2 cuenta como informal solo en el año 1.
+
+*¿A cuántos se volvió a observar?* De las 8 742 transiciones iniciales, se pudo enlazar otra entrevista en el 55,4 % de los casos al año y en el 28,7 % a los dos años. La ENAHO renueva parte de su panel cada año. También puede perderse el contacto con un trabajador. Los resultados describen a quienes se pudo seguir y podrían ser distintos para el resto.
+
+[Comparar con quienes siguieron en un empleo informal](#workers/events/enaho/pooled/informal:formal/gap)

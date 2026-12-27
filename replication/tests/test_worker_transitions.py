@@ -164,3 +164,16 @@ class WorkerTransitions(unittest.TestCase):
         for partial in (rows[:-8], [r for r in rows if r["period"] != "2022"]):
             with self.assertRaises(ValueError):
                 worker_events(partial)
+
+    def test_followup_requires_observed_interviews_and_the_full_enaho_pool(self):
+        row = dict(period="pooled", region="00", area="total", group="enaho:informal:formal",
+                   metric="followup_0", n="120", num="120", den="95", flag="0",
+                   estimate="0", se="0", lower="0", upper="0")
+        with self.assertRaisesRegex(ValueError, "Seguimiento ENAHO incompleto"):
+            worker_events([row])
+        for bad in (dict(row, num="121"), dict(row, metric="followup_-1"), dict(row, period="2020"),
+                    dict(row, group="epen:informal:formal"), dict(row, group="enaho:formal:informal"),
+                    dict(row, metric="followup_1", estimate="30", se="5", num="119",
+                         lower="20.2001800773", upper="39.7998199227")):
+            with self.assertRaisesRegex(ValueError, "followup_"):
+                worker_events([bad])

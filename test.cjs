@@ -761,7 +761,7 @@ async function test(){
     await p.click('.brand');
     await p.click('a.factsLink');
     await p.waitForSelector('.factPlot svg');
-    assert.equal(await p.locator('.factNav a').count(),10);
+    assert.equal(await p.locator('.factNav a').count(),11);
     assert(await p.locator('.factNav a span').evaluateAll(numbers=>numbers.every(n=>n.clientHeight<=parseFloat(getComputedStyle(n).lineHeight)+1)));
     assert((await text('.factNav a[href="#hechos/temporales"]')).includes('contrato temporal'));
     await p.click('[data-option="epen"]');
@@ -770,6 +770,28 @@ async function test(){
     assert(p.url().endsWith('#hechos/movilidad/epen'));
     await csv(3,'[data-fact-csv]');
     await png('[data-fact-png]');
+    await p.click('.factNav a[href="#hechos/retorno"]');
+    const followup=p.locator('.factArticle[data-id=retorno]');
+    await followup.locator('.factCanvas polyline').waitFor();
+    assert.equal(await followup.locator('polyline').count(),1);
+    assert.deepEqual(await followup.locator('.factRate').allTextContents(),['0,0 %','36,8 %','40,1 %']);
+    for(const [key,year,share,retained,count] of [
+      ['Home',0,'0,0 %','100,0 %','8 742'],['ArrowRight',1,'36,8 %','55,4 %','4 839'],['End',2,'40,1 %','28,7 %','2 512']
+    ]){
+      await followup.locator('.factCanvas').press(key);
+      assert.equal(await text('.factReading b'),'Año '+year);
+      assert.equal(await text('.factReading .fs0 strong'),share);
+      assert.equal(await text('.factRetention strong'),retained);
+      assert.equal(await text('.factRetention small'),count+' de 8 742');
+    }
+    assert((await text('.factReading .fs0 small')).includes('n = 2 508'));
+    const followCsv=await csv(3,'[data-fact-csv]');
+    assert(followCsv.includes('"4839","8742"')&&followCsv.includes('"40.1130616"'));
+    await png('[data-fact-png]');
+    await p.click('[data-fact-view=table]');
+    assert.equal(await followup.locator('tbody tr').count(),3);
+    assert((await text('.factTable tbody tr:last-child')).includes('2 512 de 8 742'));
+    await p.click('[data-fact-view=chart]');
     await p.click('.factNav a[href="#hechos/contratos"]');
     const contractsFact=p.locator('.factArticle[data-id="contratos"]');
     await contractsFact.locator('.factCanvas svg').waitFor();
