@@ -80,7 +80,7 @@ export function povertyPanel({root,payload,l,fmt,controls,table,download,heading
   const headline = `<section class="panel lead povertyLead">
     <h2>${scope}</h2>
     <div><div class="big">${display('all','poorRate')}</div>
-      <p>${l('de los ocupados viven en hogares pobres','of workers live in poor households')}</p></div>
+      <p>${l('de los ocupados viven en hogares por debajo de la línea de pobreza','of workers live in households below the poverty line')}</p></div>
     <div class="previewGap">
       <div>${l('Ocupados','Workers')}<b>${display('all','total')}</b></div>
       <div>${l('En hogares pobres','In poor households')}<b>${display('all','poor')}</b></div>
@@ -116,9 +116,9 @@ export function povertyPanel({root,payload,l,fmt,controls,table,download,heading
   const method=copy(l,'poverty.method');
   root.innerHTML = heading(l('Empleo y pobreza monetaria','Employment and monetary poverty'),'ENAHO ('+year+')')+
     toolbar+panels+finding(l,formal.every(g=>data[g]?.poorRate!=null&&!data[g].flagged.includes('poorRate'))?
-      l(`En ${year}, el ${fmt(data.informal.poorRate)} % de los trabajadores informales y el ${fmt(data.formal.poorRate)} % de los formales vivían en hogares pobres.`,
-        `In ${year}, ${fmt(data.informal.poorRate)}% of informal workers and ${fmt(data.formal.poorRate)}% of formal workers lived in poor households.`):
-      data.all.poorRate==null||data.all.flagged.includes('poorRate')?'':l(`En ${year}, el ${fmt(data.all.poorRate)} % de los ocupados vivía en hogares pobres.`,`In ${year}, ${fmt(data.all.poorRate)}% of workers lived in poor households.`))+notes(source,method);
+      l(`En ${year}, el ${fmt(data.informal.poorRate)} % de los trabajadores informales y el ${fmt(data.formal.poorRate)} % de los formales vivían en hogares por debajo de la línea de pobreza.`,
+        `In ${year}, ${fmt(data.informal.poorRate)}% of informal workers and ${fmt(data.formal.poorRate)}% of formal workers lived in households below the poverty line.`):
+      data.all.poorRate==null||data.all.flagged.includes('poorRate')?'':l(`En ${year}, el ${fmt(data.all.poorRate)} % de los ocupados vivía en hogares por debajo de la línea de pobreza.`,`In ${year}, ${fmt(data.all.poorRate)}% of workers lived in households below the poverty line.`))+notes(source,method);
 
   root.querySelectorAll('.povertyTools select').forEach(el=>{
     el.onchange = () => {

@@ -9,6 +9,7 @@ const base = 'http://127.0.0.1:18765/';
 const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLima.json','surveyBreakdown.json','compareSurveys.js','serviceComparison.js','minimumReference.json','changes.js','payrollTrends.json','figures.js','methods.js','growth.json','perspective.js','perspective.css','incomeGroups.json','imr.json','deciles.json','home.js','piura.json','yarpuy.css','market.js','market.json','favicon.svg','mobility.js','mobility.json','mobility.css','app.js','atlas.css','atlas.js','data.json','fonts/Montserrat-Regular.ttf','fonts/Montserrat-SemiBold.ttf',
   'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
   'businesses.js','businesses.json','salariedSize.json','payrollCreation.json','netEarnings.json','earningsCdf.json',
+  'pensions.js','pensions.json',
   'pageCopy.js','textos/es.md','textos/en.md',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
@@ -61,6 +62,7 @@ for (const asset of assets) {
     content=content.replace('href="'+repository+'"','');
   }
   if(asset==='pageCopy.js')content=content.replace(payrollSourceUrl,'');
+  if(asset==='pensions.js')content=content.replace('https://hdl.handle.net/10986/43535','').replace('https://reproducibility.worldbank.org/catalog/330','');
   if(asset==='methods.js'){
     for(const url of sourceRepos)content=content.replace("'"+url+"'","''");
   }
@@ -593,10 +595,11 @@ async function test(){
     assert(await github.locator('img').evaluate(img=>img.naturalWidth>0));
     const menuPages=await p.locator('#sidebar [data-action="nav"]').evaluateAll(items=>items.map(item=>item.dataset.id));
     assert.equal(new Set(menuPages).size,menuPages.length);
-    assert.equal(menuPages.length,31);
+    assert.equal(menuPages.length,32);
     const owner=id=>p.locator('#sidebar details:has([data-id="'+id+'"])').getAttribute('data-topic');
     assert.equal(await owner('ageProfiles'),'subjects');
     assert.equal(await owner('businesses'),'subjects');
+    assert.equal(await owner('pensions'),'subjects');
     for(const id of ['gender','variance','payroll','transitions','exposure','contributions'])assert.equal(await owner(id),'formalJobs');
     for(const id of ['minimum','surveyGaps','distribution','perspective','hours','workHours','poverty','earnings'])assert.equal(await owner(id),'laborIncome');
     await p.evaluate(()=>document.fonts.ready);
@@ -736,6 +739,25 @@ async function test(){
     await csv(12,'[data-study="csv"]');
     await p.click('[data-study="table"]');
     assert.equal(await p.locator('.plotPanel tbody tr').count(),12);
+    await click('nav','pensions');
+    await p.waitForSelector('.pensionPlot .changeBar');
+    assert.equal(await p.locator('.pensionPlot .changeBar').count(),48);
+    assert.deepEqual(await p.locator('.pensionPlot .studyLine b').allTextContents(),['12.91 %','4.40 %','8.27 %','74.42 %']);
+    await select('pension-year','2022');
+    assert.deepEqual(await p.locator('.pensionPlot .studyLine b').allTextContents(),['12.37 %','3.42 %','7.56 %','76.65 %']);
+    await select('pension-group','independent');
+    assert(p.url().endsWith('#pensions/total/mix/independent/2022'));
+    await select('pension-metric','compliance');
+    await select('pension-year','2025');
+    assert.deepEqual(await p.locator('.pensionPlot .studyLine b').allTextContents(),['89.13 %','15.95 %','—','74.57 %']);
+    await p.locator('.pensionPlot .studyChart').press('Home');
+    assert((await text('.studyTip')).includes('2013'));
+    await fits();
+    await select('pension-area','rural');
+    await csv(540,'[data-study="csv"]');
+    await p.click('[data-study="table"]');
+    assert.equal(await p.locator('.pensionPlot tbody tr').count(),12);
+    assert(!(await text('.pensionPlot tbody')).includes('2020'));
     await click('nav','hechos');
     await p.waitForSelector('.factPlot svg');
     await p.click('.factNav a[href="#hechos/pobreza"]');

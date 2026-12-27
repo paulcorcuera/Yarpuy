@@ -31,6 +31,7 @@ TOPICS = {
     "businesses": ("19_businesses", 2013, 2025),
     "netEarnings": ("20_netEarnings", 2013, 2025),
     "earningsCdf": ("21_earningsCdf", 2013, 2025),
+    "pensions": ("22_pensions", 2013, 2025),
     "payrollCreation": ("payroll_creation", 2021, 2025),
     "payroll": ("08_payroll", 2020, 2025),
     "contributions": ("09_contributions", 2024, 2025),

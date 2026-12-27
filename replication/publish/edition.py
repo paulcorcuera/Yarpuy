@@ -86,7 +86,8 @@ def assemble(contracts_only=False, *, nine_facts=False, intermediate=None):
     shutil.copytree(ROOT / "public", public)
     additions = {"payrollContracts.json"}
     if nine_facts:
-        additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json", "earningsCdf.json"})
+        additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json",
+                          "earningsCdf.json", "pensions.json"})
     for row in coverage:
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":

@@ -152,6 +152,21 @@ Both rates use all employed residents, including formal workers. The first count
 
 <!-- informality.reading -->
 
+# Pension mandates and contributions
+
+<!-- pensions.intro -->
+Who contributes to a pension and who is required to do so? We use the classification developed by Fietz and coauthors to approximate the mandate. We count workers who reported their latest contribution in the interview month or the previous month.
+
+<!-- pensions.reading -->
+The four situations add up to 100% within each group of classified workers. The compliance rate covers only workers under the mandate. Contributions are voluntary for workers outside the mandate, so a missed payment does not imply noncompliance.
+
+<!-- pensions.method -->
+We apply the World Bank’s 2022 rule for Peru to every year. We classify public employees and all other employees and employers in firms with more than 100 workers as subject to the mandate. This statistical proxy cannot establish an individual’s legal obligation or verify payments in administrative records. It does not measure pension affiliation or health coverage.
+
+We include residents aged 15 to 65 who answered yes to P501, P502 or P503, excluding P203 codes 8 and 9. We use the population weight FACPOB07. P507 and P510 identify employment category and sector. Following the 2022 code, we treat 9998 in P512B as missing. We exclude employees outside the public sector with missing firm size and pension members whose last contribution date in P558B is unknown. Classification coverage gives the share of eligible workers we could classify.
+
+The self-employed include employers. The total also includes other workers, such as unpaid family workers. Contribution dates are missing from April through August 2020, so we omit that year. An unusually high number of dates are missing in February 2021. Interpret the 2021 annual estimate with caution.
+
 # Underemployment
 
 <!-- underemployment.intro -->
@@ -290,9 +305,10 @@ The general statutory rate at month-end is multiplied by the December 2025 CPI a
 # Poverty and employment
 
 <!-- poverty.intro -->
+A household is in monetary poverty when its spending per person falls below the poverty line.
 
 <!-- poverty.method -->
-The Sumaria household classification combines extreme and non-extreme poverty. Population estimates use individual employment weights. Self-employment includes employers. Other workers include unpaid family workers and remaining occupations.
+Monetary poverty includes both extreme and non-extreme poverty. Population estimates use individual employment weights. Self-employment includes employers. Other workers include unpaid family workers and remaining occupations.
 
 The share of all workers uses total employment in the selected area. Each poverty rate uses its own worker group. Column shares describe employment composition within each poverty status.
 

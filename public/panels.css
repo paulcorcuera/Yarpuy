@@ -38,6 +38,19 @@
 .study .studyLine.c0{color:#235085}
 .study .studyLine.c1{color:#a54d21}
 .study .studyLine.c2{color:#13756c}
+.study .studyLine.c5{color:#62758a}
+.study .pensionPlot .lineLegend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.study .pensionPlot .studyLine{align-content:space-between}
+.study .pensionMatrix .atlasScroll th{white-space:normal}
+@container(max-width:820px){
+  .study .pensionPlot .lineLegend{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:580px){
+  .study .pensionPlot .lineLegend{grid-template-columns:1fr;gap:7px}
+  .study .pensionTools label:has(#pension-metric,#pension-group){grid-column:1/-1}
+  .study .pensionTools label:has(#pension-year){grid-row:1;grid-column:2}
+  .study .pensionMatrix .atlasScroll td{gap:12px;white-space:nowrap}
+}
 .study .studyLine span{display:flex;align-items:center;gap:8px}
 .study .studyLine span:before{content:'';width:23px;height:3px;background:currentColor;border-radius:3px;flex:none}
 .study .studyLine b{font-size:24px;font-weight:600;line-height:1.2}

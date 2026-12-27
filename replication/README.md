@@ -72,6 +72,7 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `earnings`, `market`, `deciles`, `profiles` y `incomeGroups` | Perfiles de trabajadores, horas y distribución de ingresos |
 | `underemployment`, `mobility` y `piura` | Clasificación oficial y enlaces entre años. En movilidad el año identifica el destino |
 | `surveyContributions` | Aportes sobre la masa salarial privada de la ENAHO |
+| `pensions` | [Obligación y aportes a pensiones por categoría ocupacional](PENSIONS.md), ENAHO 2013–2025 |
 | `imr`, `hours` e `informality` | Umbrales del IMR, salarios por jornada e informalidad trimestral con ajuste X-13 |
 | `surveyBreakdown`, `surveyGaps` y `surveyControls` | Empleo en servicios, brechas salariales y controles con 499 réplicas |
 | `payroll`, `contributions` y `exposure` | Puestos, altas, transiciones, aportes y exposición a cambios de RMV |
@@ -110,14 +111,16 @@ El flujo de Pages ejecuta [release.py](checks/release.py) antes de subir `public
 
 Una vez cotejados todos los temas con los archivos completos, documenta la revisión en la matriz de cobertura y prepara las fichas en PDF en la carpeta candidata. Ejecuta `python replication/publish/edition.py` para comprobar las versiones, repetir la comparación y construir una edición aislada en `replication/work/edition/`. El programa se detiene si quedan verificaciones pendientes. El directorio `public/` y el informe `releases/comparison.json` de esa edición se revisan y se integran juntos. Ningún programa de estimación cambia el sitio en línea.
 
-### Edición con nueve hechos, negocios de independientes e ingresos laborales netos
+### Edición con nueve hechos, negocios de independientes, ingresos laborales netos y pensiones
 
 Para la serie de negocios, antes de ejecutar los maestros `all` o `surveys`, configura [los insumos de ENAHO.04](NEGOCIOS.md#reproducción). El módulo se incorpora al padrón de personas de cada lenguaje. La serie omite 2020 por falta de cobertura anual. Para el hecho de transiciones se usa el grupo temporal de `transitions.json`. Se cuentan personas según el puesto principal del mes inicial. El hecho de [nuevos contratos](PLAME.md#nuevos-contratos-y-total-de-puestos) cuenta vínculos con una empresa.
 
 Para la distribución configura también los [archivos originales del módulo 500](NET_EARNINGS.md#reproducción). La opción de ingresos laborales netos usa el pago declarado después de descuentos para los asalariados y conserva P530A de `earnings` para independientes y empleadores.
 
-Los cinco temas nuevos aportan 3 002 717 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings earningsCdf`. El exportador acepta los mismos cinco nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
+La serie de [pensiones](PENSIONS.md) utiliza las bases anuales de personas y aplica la regla de Fietz y coautores para Perú en 2022 a todo el período. Se omite 2020 en el visor porque faltan las fechas del último aporte de abril a agosto.
 
-La opción `python replication/publish/edition.py --nine-facts` coteja las 34 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json` y `earningsCdf.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
+Los seis temas nuevos aportan 3 004 472 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings earningsCdf pensions`. El exportador acepta los mismos seis nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
+
+La opción `python replication/publish/edition.py --nine-facts` coteja las 35 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json`, `earningsCdf.json` y `pensions.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
 
 El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

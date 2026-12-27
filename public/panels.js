@@ -11,6 +11,7 @@ import {perspective} from './perspective.js';
 import {homePanel,landing} from './home.js';
 import {showFacts} from './facts.js';
 import {businessesPanel} from './businesses.js';
+import {pensionsPanel} from './pensions.js';
 import {mobilityPanel} from './mobility.js';
 import {industryPanel,industryNames,classification,about,geoNote,finding} from './market.js';
 import {exposurePanel} from './exposure.js';
@@ -26,7 +27,7 @@ import {genderPanel} from './gender.js';
 const extensions={home:homePanel,mobility:mobilityPanel,industry:industryPanel,exposure:exposurePanel,
   ageProfiles:ageProfilesPanel,workHours:workHoursPanel,contributions:contributionsPanel,
   transitions:transitionsPanel,underemployment:underemploymentPanel,poverty:povertyPanel,
-  surveyGaps:surveyGapsPanel,variance:variancePanel,gender:genderPanel,businesses:businessesPanel};
+  surveyGaps:surveyGapsPanel,variance:variancePanel,gender:genderPanel,businesses:businessesPanel,pensions:pensionsPanel};
 export const studyKeys=['inicio','hechos','perspective','methods','about','tendencias','distribution','workers',...Object.keys(extensions)];
 const cache=new Map();
 const state={
@@ -74,7 +75,7 @@ export function studyRoute(key,previous){
   const area=fromAtlas?(part==='urbana'?'urban':'total'):part;
   if(Object.hasOwn(extensions,key)){
     if(key===previous)return location.hash;
-    if(['home','mobility','industry','contributions','businesses'].includes(key))return '#'+key;
+    if(['home','mobility','industry','contributions','businesses','pensions'].includes(key))return '#'+key;
     if(key==='surveyGaps')return '#surveyGaps/formal/mean/standard/sector';
     if(key==='variance')return '#variance/pairs/kss/level';
     if(key==='gender')return '#gender';
@@ -448,7 +449,7 @@ function drawPlot({root,session,l,fmt},plot){
     if(W<160||H<100)return;
     const L=plot.solesDensity?11:Math.max(tick(min).length,tick(max).length)*7+15,R=W-11,T=15,B=H-32;
     const y=v=>B-(v-min)*(B-T)/(max-min);
-    const columns=comparison||plot.bars?periodBars(L,R,labels.length,series.length,y):null;
+    const columns=comparison||plot.bars?periodBars(L,R,labels.length,series.length,y,plot.stacked):null;
     const x=columns?.x??(i=>labels.length===1?(R+L)/2:L+i*(R-L)/(labels.length-1));
     let out='';
     for(let i=0;i<=Math.round((max-min)/step);i++){
@@ -462,7 +463,7 @@ function drawPlot({root,session,l,fmt},plot){
     else if(reference!=null)out+=`<path stroke="#71869d" stroke-dasharray="5 4" d="M${L} ${y(reference)}H${R}"/>`;
     if(plot.rmv)out+=`<path stroke="#748699" stroke-dasharray="4 4" d="M${x(10)} ${T}V${B}"/><text x="${x(10)+5}" y="${T+12}">1 RMV</text>`;
     const gaps=labels.length-1;
-    const spacing=plot.bars?32:labels[0].length>5?85:56;
+    const spacing=plot.stacked?46:plot.bars?32:labels[0].length>5?85:56;
     const stride=(density?[5,10,20,30,60]:[1,2,3,4,5,6,8,10,12,15,20,30,60]).find(n=>n*(columns?.step??(R-L)/gaps)>=spacing)||gaps;
     labels.forEach((name,i)=>{
       if(i&&i!==gaps&&(i%stride||x(gaps)-x(i)<spacing*.9))return;

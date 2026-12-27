@@ -168,6 +168,8 @@ En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/
 
 En **Empleo e informalidad**, [Negocios de independientes](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=es) compara ventas, ganancia neta del negocio e ingreso laboral neto monetario (P530A) de los mismos titulares. El trabajo familiar y el personal remunerado se miden con la muestra completa de negocios no agropecuarios. Se puede filtrar por ámbito y registro tributario. Consulta la [guía para enlazar ENAHO.04 y el módulo de empleo](replication/NEGOCIOS.md).
 
+[Obligación y aportes a pensiones](https://yarpuy.pe/#pensions/total/mix/all/2025?lang=es) cruza la obligación estimada según Fietz y coautores con el aporte reciente declarado. Permite [comparar el cumplimiento entre grupos](https://yarpuy.pe/#pensions/total/compliance/all/2025?lang=es) desde 2013, con una interrupción en 2020. Consulta la [metodología y el cotejo de 2022](replication/PENSIONS.md). Puedes editar los bloques `pensions.intro`, `pensions.reading` y `pensions.method` en [el texto en español](public/textos/es.md).
+
 Mueve el puntero, toca el gráfico o usa las flechas con el gráfico enfocado. **Tabla** muestra todos los valores. **Descargar CSV** guarda los datos y **Descargar PNG** guarda el gráfico. **Copiar enlace** conserva la nota, el filtro, el idioma y la vista elegida. Una dirección en `127.0.0.1` solo funciona donde se ejecuta el visor.
 
 </details>
@@ -356,6 +358,8 @@ You can reorder whole blocks and edit link labels. Keep all nine keys exactly on
 Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=en) lets you switch between gross and [take-home pay](replication/NET_EARNINGS.md) for formal and informal employees. Both views use net cash profit from the main job (P530A) for own-account workers and employers. Tap the density curve or use the arrow keys to see the [share earning up to each amount](replication/EARNINGS_CDF.md) in S/ 100 steps.
 
 Under **Employment and informality**, [Self-employed businesses](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=en) compares sales, business profit and net cash earnings (P530A) for the same operators. Unpaid family labor and paid staff use the full nonfarm business sample. All views can be filtered by area and tax registration. See [how to link the business and employment modules](replication/NEGOCIOS.md).
+
+[Pension mandates and contributions](https://yarpuy.pe/#pensions/total/mix/all/2025?lang=en) pairs the estimated mandate from Fietz and coauthors with reported recent contributions. [Compare compliance across worker groups](https://yarpuy.pe/#pensions/total/compliance/all/2025?lang=en) from 2013 onward, with a gap in 2020. See the [method and 2022 benchmark](replication/PENSIONS.md). Edit the `pensions.intro`, `pensions.reading` and `pensions.method` sections in the [English text](public/textos/en.md).
 
 </details>
 

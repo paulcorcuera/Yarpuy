@@ -16,11 +16,11 @@ El paso al trabajo independiente fue más frecuente en los **18 pares de años d
 <!-- pobreza -->
 ## Tres de cada cuatro trabajadores informales viven en hogares no pobres
 
-En 2025, **88,4 % de los ocupados de hogares pobres tenía un empleo informal**. Al invertir la pregunta, **25,9 % de los ocupados informales vivía en un hogar pobre**. El otro 74,1 % vivía en un hogar que la ENAHO clasificó como no pobre.
+En 2025, **el 88,4 % de los trabajadores de hogares pobres tenía un empleo informal**. A su vez, **el 25,9 % de los trabajadores informales vivía en hogares por debajo de la línea de pobreza**. El 74,1 % restante vivía en hogares cuyo gasto por persona alcanzaba o superaba esa línea.
 
 En cada uno de los 13 años entre 2013 y 2025, más del 88 % de los ocupados de hogares pobres tenía un empleo informal y menos de un tercio de los ocupados informales vivía en un hogar pobre.
 
-*Cómo leerlo.* El primer porcentaje parte de los trabajadores de hogares pobres. El segundo parte de los trabajadores informales. La pobreza monetaria se mide en el hogar y la informalidad en el empleo principal de cada ocupado de 14 años o más.
+*Cómo leerlo.* El primer porcentaje se calcula entre los trabajadores de hogares en pobreza monetaria. El segundo se calcula entre los trabajadores informales. La informalidad se mide en el empleo principal de cada ocupado de 14 años o más.
 
 [Empleo en hogares pobres](#poverty/00/total/2025/mix) · [Pobreza por grupo laboral](#poverty/00/total/2025/rate)
 

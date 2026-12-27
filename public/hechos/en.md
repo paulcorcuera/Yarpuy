@@ -14,9 +14,9 @@ Moving into self-employment was more common in **all 18 annual comparisons in EN
 [ENAHO matrix](#mobility/enaho/2024/total/1/0/quarter/matrix) · [EPEN matrix](#mobility/epen/2024/total/1/0/quarter/matrix)
 
 <!-- pobreza -->
-## Three in four informal workers live in households above the poverty line
+## Three in four informal workers live in households at or above the poverty line
 
-In 2025, **88.4% of workers in poor households held informal jobs**. Reversing the question, **25.9% of informal workers lived in poor households**. The remaining 74.1% lived in households ENAHO classified as nonpoor.
+In 2025, **88.4% of workers in poor households held informal jobs**. Of all informal workers, **25.9% lived in households below the poverty line**. The remaining 74.1% lived in households whose spending per person met or exceeded that line.
 
 In each of the 13 years from 2013 to 2025, more than 88% of workers in poor households held informal jobs and fewer than a third of informal workers lived in poor households.
 

@@ -55,15 +55,20 @@ export const indexMethod=l=>l(
   'Each series is divided by its own base-period level and multiplied by 100. An index of 105 means the level is 5% above its base. The reference stays fixed when the date range changes and also applies to earlier periods.');
 
 // Draw one cluster per period. The same centers drive ticks, pointer hits and keyboard focus.
-export function periodBars(left,right,count,nSeries,y){
+export function periodBars(left,right,count,nSeries,y,stacked=false){
+  const totals=stacked?Array(count).fill(0):null;
+  if(stacked)nSeries=1;
   const step=(right-left)/count,zero=y(0);
   const span=Math.min(52*nSeries,step*(step<12?.86:.72));
   const gap=Math.min(3,span/nSeries*.14),width=(span-(nSeries-1)*gap)/nSeries;
   const x=i=>left+step*(i+.5);
   function bar(i,j,v,fill,cls=''){
     if(!Number.isFinite(v))return '';
-    const start=x(i)-span/2+j*(width+gap),end=y(v);
-    return `<rect class="changeBar ${cls}" fill="${fill}" x="${start}" width="${width}" y="${Math.min(zero,end)}" height="${Math.abs(end-zero)}"/>`;
+    const start=x(i)-span/2+(stacked?0:j*(width+gap));
+    const base=stacked?y(totals[i]):zero;
+    if(stacked)totals[i]+=v;
+    const end=y(stacked?totals[i]:v);
+    return `<rect class="changeBar ${cls}" fill="${fill}" x="${start}" width="${width}" y="${Math.min(base,end)}" height="${Math.abs(end-base)}"/>`;
   }
   return {step,x,bar,
     at:px=>Math.floor((px-left)/step),

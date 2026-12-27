@@ -65,7 +65,7 @@ function poverty(payload, l) {
     axis: l('Año', 'Year'),
     periods,
     series: [
-      {name: l('Informalidad entre ocupados pobres', 'Informality among poor workers'), values: rows.map(row => row.poorMix)},
+      {name: l('Informalidad entre ocupados de hogares pobres', 'Informality among workers in poor households'), values: rows.map(row => row.poorMix)},
       {name: l('Pobreza entre ocupados informales', 'Poverty among informal workers'), values: rows.map(row => row.poorRate)}
     ]
   };

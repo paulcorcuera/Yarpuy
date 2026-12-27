@@ -152,6 +152,21 @@ Ambas tasas dividen entre todos los ocupados residentes, incluidos los formales.
 
 <!-- informality.reading -->
 
+# Obligación y aportes a pensiones
+
+<!-- pensions.intro -->
+¿Quiénes aportan a pensiones y quiénes estarían obligados a hacerlo? Usamos la clasificación de Fietz y coautores para aproximar la obligación. Contamos como aportantes a quienes declararon un último aporte en el mes de la entrevista o en el anterior.
+
+<!-- pensions.reading -->
+Las cuatro situaciones suman 100 % dentro de cada grupo clasificado. El indicador de cumplimiento toma solo a los obligados. Un trabajador sin obligación puede aportar voluntariamente. Si no aporta, eso no implica incumplimiento.
+
+<!-- pensions.method -->
+Aplicamos la regla del Banco Mundial para Perú en 2022 a toda la serie. Clasificamos como obligados a los asalariados del sector público y a los demás asalariados y empleadores en unidades con más de 100 trabajadores. Es una aproximación estadística. No determina la obligación legal individual ni verifica el pago en registros administrativos. Tampoco mide afiliación ni cobertura de salud.
+
+Incluimos a residentes de 15 a 65 años que respondieron sí a P501, P502 o P503, salvo los códigos 8 y 9 de P203. Usamos el factor de población FACPOB07. P507 y P510 identifican la categoría y el sector. En P512B tratamos el código 9998 como dato faltante según la rutina de 2022. Excluimos a los asalariados fuera del sector público sin dato de tamaño y a los afiliados sin fecha conocida de último aporte en P558B. El indicador de cobertura muestra qué porcentaje de la población elegible se pudo clasificar.
+
+La categoría de independientes incluye a los empleadores. El total incluye también a otros ocupados, entre ellos los trabajadores familiares sin pago. Entre abril y agosto de 2020 faltan las fechas de aporte, por lo que omitimos ese año. En febrero de 2021 faltan más fechas de lo habitual y conviene interpretar el dato anual con cautela.
+
 # Subempleo
 
 <!-- underemployment.intro -->
@@ -290,9 +305,10 @@ RMV general al cierre del mes, multiplicada por el IPC de diciembre de 2025 y di
 # Pobreza y empleo
 
 <!-- poverty.intro -->
+Un hogar está en situación de pobreza monetaria cuando su gasto por persona está por debajo de la línea de pobreza.
 
 <!-- poverty.method -->
-La clasificación de Sumaria agrupa la pobreza extrema y la no extrema. Las cifras de personas se estiman con el factor individual de empleo. Los independientes incluyen empleadores. Los demás ocupados incluyen a familiares sin pago y a quienes quedan fuera de los tres grupos.
+La pobreza monetaria incluye la pobreza extrema y la no extrema. Las cifras de personas se estiman con el factor individual de empleo. Los independientes incluyen empleadores. Los demás ocupados incluyen a familiares sin pago y a quienes quedan fuera de los tres grupos.
 
 Los porcentajes del empleo total usan a todos los ocupados del ámbito como denominador. La tasa de pobreza de cada grupo se calcula entre sus integrantes. El porcentaje por columna muestra la composición del empleo en cada condición de pobreza.
 
