@@ -122,13 +122,17 @@ ENAHO uses official person links and the longitudinal weight for each year pair.
 EPEN links the first interview to the same month in the following year and uses the first interview’s weight. The linked sample may differ from the population as a whole.
 
 <!-- workers.events -->
-Year 0 is the second interview in the pair. The reference at year −1 is fixed at zero and has no confidence interval. Positive values mean earnings rose more or fell less for movers than for stayers. The groups remain fixed even if people change status at other dates. These comparisons alone cannot establish a causal effect of changing jobs.
+Year 0 is the second interview in the pair. On the earnings chart, the reference at year −1 is fixed at zero and has no confidence interval. Positive values mean earnings rose more or fell less for movers than for stayers. The groups remain fixed even if people change status at other dates. These comparisons alone cannot establish a causal effect of changing jobs.
 
 Monthly earnings from the main job are expressed in December 2025 soles using the Lima CPI for the reference month. Earnings must be observed in both years of the pair. Reported zeros and losses are included.
 
 “All pairs” aligns interviews by the year of the move within each survey. Each pair gets equal weight at years −1 and 0, preserving relative survey weights within each group. Workers count once per pair they contribute to. Fewer pairs and workers may contribute at the ends of the series because of calendar coverage and loss to follow-up.
 
 We fit a chained difference-in-differences model using cdid in R without covariates. Pointwise 95% intervals use standard errors clustered by the initial sampling unit across years. Each group must have at least 100 observations, 30 clusters and a Kish effective sample size of 50 at each date shown. The pooled study applies these thresholds to the combined sample, which can include pairs too small to publish separately. ENAHO can link up to two more annual interviews on either side of the pair.
+
+The second chart shows the percentage of each group in the starting category at each interview. At −1 both groups are in that category. At 0 only stayers are. These percentages are fixed by definition. Later percentages measure current status at each interview. A worker who returns at +1 and leaves again at +2 counts as back only at +1.
+
+The initial groups are the same as in the earnings study. Outside the initial pair, anyone with known status counts, even if earnings are missing. Unemployed workers and people outside the labor force count as outside the starting category. Missing interviews and unclassifiable responses are excluded. The charts can therefore differ in sample sizes and years shown. Each additional date requires at least five observations inside and five outside the starting category in each group.
 
 <!-- workers.reading -->
 

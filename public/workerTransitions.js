@@ -54,6 +54,8 @@ export function workerTransitions(deps){
     const action=e.target.closest('button')?.dataset.study;
     if(action==='csv')session.save();
     if(action==='table'){session.table=!session.table;rerender()}
+    if(action==='origin-csv')session.saveOrigin();
+    if(action==='origin-table'){session.originTable=!session.originTable;rerender()}
   };
   // Keep the pooled option above numeric year keys.
   const options=new Map();

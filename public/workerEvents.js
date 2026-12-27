@@ -2,23 +2,53 @@ import {copy} from './pageCopy.js';
 
 const signed=t=>t>0?'+'+t:String(t).replace('-','−');
 
-// Keep the zero line, reference year and pointwise intervals on the same scale.
-function drawEvents({root,session,fmt},points,eventYear,describe){
-  const box=root.querySelector('.eventPlot'),svg=box.querySelector('svg');
+function earningsScale(points,fmt){
   const lo=Math.min(...points.map(p=>p.lower)),hi=Math.max(...points.map(p=>p.upper));
   const rough=(hi-lo)/6||1,power=10**Math.floor(Math.log10(rough));
   const step=power*[1,1.5,2,2.5,3,4,5,7.5,10].find(v=>v*power>=rough);
   const min=Math.floor(lo/step)*step,max=hi===lo?step:Math.ceil(hi/step)*step;
   const tick=v=>fmt(v,step%1===0?0:step*10%1===0?1:2);
-  const zero=points.findIndex(p=>p.t===0);
-  let index=zero;
+  return {min,max,step,tick};
+}
+
+function whisker(x,a,b,cap,cls){
+  return `<path class="${cls}" transform="translate(${x} 0)"
+    d="M0 ${a}V${b}M-${cap} ${a}h${2*cap}M-${cap} ${b}h${2*cap}"/>`;
+}
+
+function earningsMarks(points,x,y,cap,r){
+  const bars=points.map((p,i)=>p.t===-1?'':whisker(x(i),y(p.upper),y(p.lower),cap,'eventCI')).join('');
+  const path=points.map((p,i)=>`${i?'L':'M'}${x(i)} ${y(p.estimate)}`).join('');
+  return bars+`<path class="eventPath" d="${path}"/>`+points.map((p,i)=>
+    `<g data-point="${i}" transform="translate(${x(i)} 0)">
+      <circle class="eventHalo" cy="${y(p.estimate)}" r="11"/>
+      <circle class="eventDot" cy="${y(p.estimate)}" r="${r}"/></g>`).join('');
+}
+
+function originMarks(points,x,y,cap,r){
+  return ['stayers','movers'].map(arm=>{
+    const bars=points.map((p,i)=>p.t===-1||p.t===0?'':whisker(x(i),y(p[arm].upper),y(p[arm].lower),cap,'originCI')).join('');
+    const path=points.map((p,i)=>`${i?'L':'M'}${x(i)} ${y(p[arm].estimate)}`).join('');
+    const dots=points.map((p,i)=>`<g data-point="${i}" transform="translate(${x(i)} ${y(p[arm].estimate)})">
+      <circle class="eventHalo" r="11"/>
+      ${arm==='movers'?`<circle class="originDot" r="${r}"/>`:
+        `<rect class="originDot" x="-${r}" y="-${r}" width="${2*r}" height="${2*r}" transform="rotate(45)"/>`}
+    </g>`).join('');
+    return `<g class="${arm}">${bars}<path class="originPath" d="${path}"/>${dots}</g>`;
+  }).join('');
+}
+
+// Both outcomes use the same event clock. Their usable interviews can differ.
+function eventPlot(box,points,eventYear,describe,{min,max,step,tick},marks,selected){
+  const svg=box.querySelector('svg'),readout=box.parentElement.querySelector('.eventReadout,.originReadout');
+  let index=points.findIndex(p=>p.t===selected);
   function show(i){
     index=Math.max(0,Math.min(points.length-1,i));
     for(const el of svg.querySelectorAll('[data-point]'))el.classList.toggle('active',+el.dataset.point===index);
     const p=points[index];
-    root.querySelector('.eventReadout').innerHTML=describe(p);
+    readout.innerHTML=describe(p);
     box.setAttribute('aria-valuenow',p.t);
-    box.setAttribute('aria-valuetext',root.querySelector('.eventReadout').innerText.replaceAll('\n',' '));
+    box.setAttribute('aria-valuetext',readout.innerText.replaceAll('\n',' '));
   }
   function draw(){
     const w=box.clientWidth,h=box.clientHeight;
@@ -32,21 +62,9 @@ function drawEvents({root,session,fmt},points,eventYear,describe){
       html+=`<path class="${Math.abs(v)<1e-8?'eventZero':'eventGrid'}" d="M${left} ${y(v)}H${w}"/>
         <text x="${left-9}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`;
     }
-    // Draw capped intervals behind a single line through the reference.
-    const cap=Math.min(9,dx*.23);
+    html+=marks(points,x,y,Math.min(9,dx*.23),w<480?4.5:5.5);
     points.forEach((p,i)=>{
-      if(p.t===-1)return;
-      const a=y(p.upper),b=y(p.lower);
-      html+=`<path class="eventCI" transform="translate(${x(i)} 0)"
-        d="M0 ${a}V${b}M-${cap} ${a}h${2*cap}M-${cap} ${b}h${2*cap}"/>`;
-    });
-    const path=points.map((p,i)=>`${i?'L':'M'}${x(i)} ${y(p.estimate)}`).join('');
-    html+=`<path class="eventPath" d="${path}"/>`;
-    points.forEach((p,i)=>{
-      const c=y(p.estimate);
-      html+=`<g data-point="${i}" transform="translate(${x(i)} 0)">
-        <circle class="eventHalo" cy="${c}" r="11"/>
-        <circle class="eventDot" cy="${c}" r="${w<480?4.5:5.5}"/>
+      html+=`<g transform="translate(${x(i)} 0)">
         <text class="eventOffset" y="${bottom+29}">${signed(p.t)}</text>
         ${eventYear?`<text y="${bottom+46}">${eventYear+p.t}</text>`:''}</g>`;
     });
@@ -61,12 +79,64 @@ function drawEvents({root,session,fmt},points,eventYear,describe){
     const keys={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index+1,ArrowDown:index-1,Home:0,End:points.length-1};
     if(Object.hasOwn(keys,e.key)){e.preventDefault();show(keys[e.key])}
   };
-  session.observer=new ResizeObserver(draw);
-  session.observer.observe(box);
   draw();
+  return draw;
 }
 
-export function workerEvents(deps,top,{survey,year,flow},jobs){
+function originPanel(deps,{survey,year,flow},jobs,eventYear,offset,label){
+  const {root,session,payload,l,fmt,table,download}=deps;
+  const [from,to]=flow.split(':');
+  const points=payload.origin[survey][year][flow];
+  const firstFollow=points.find(p=>p.t===1);
+  const selected=firstFollow||points.find(p=>p.t===0);
+  const arms=['movers','stayers'];
+  const names={movers:l('Cambiaron','Movers'),stayers:l('Permanecieron','Stayers')};
+  const title=l('Porcentaje en la categoría inicial','Share in the starting category');
+  const percent=v=>fmt(v,v===100||v===0?0:1)+'%';
+  const ci=l('IC del 95 %','95% CI'),fixed=l('Por definición','By definition');
+  const bounds=(p,k)=>p.t===0||p.t===-1?fixed:`${ci} [${fmt(p[k].lower)}, ${fmt(p[k].upper)}]`;
+  const description=l('Los grupos se definen en el año 0. ','Groups are fixed at year 0. ')+(firstFollow?l(
+    'A partir de +1, la línea azul muestra qué porcentaje de quienes cambiaron está de nuevo en la categoría inicial.',
+    'From +1 onward, the blue line shows the share of movers back in the starting category at each interview.'):
+    l('No hay seguimiento anual suficiente después del cambio para observar retornos.',
+      'There is insufficient annual follow-up after the move to measure returns.'));
+  const legend=`<div class="originLegend">
+    <span class="movers"><svg aria-hidden="true" width="34" height="18"><path class="originPath" d="M1 9H33"/><circle class="originDot" cx="17" cy="9" r="5"/></svg>${names.movers}</span>
+    <span class="stayers"><svg aria-hidden="true" width="34" height="18"><path class="originPath" d="M1 9H33"/><rect class="originDot" x="12" y="4" width="10" height="10" transform="rotate(45 17 9)"/></svg>${names.stayers}</span>
+    ${points.length>2?`<span><svg aria-hidden="true" width="16" height="20"><path class="originCI" d="M8 2V18M2 2H14M2 18H14"/></svg>${ci}</span>`:''}
+  </div>`;
+  const describe=p=>`<div><b>${label(p)}</b>${p.pairs?`<span>${p.pairs} ${l('pares de años','year pairs')}</span>`:''}</div>`+
+    arms.map(k=>`<div class="${k}"><span>${names[k]}</span><strong>${percent(p[k].estimate)}</strong>
+      <span>${bounds(p,k)}</span><span>n = ${fmt(p[k].n,0)}</span></div>`).join('');
+  const pairHeader=eventYear?[]:[l('Pares de años','Year pairs')];
+  const years=p=>eventYear?[eventYear+p.t]:[];
+  const pairCount=p=>eventYear?[]:[p.pairs];
+  const timeHeader=eventYear?[l('Año','Year'),offset]:[offset];
+  const content=session.originTable?table([...timeHeader,...Object.values(names),...pairHeader],points.map(p=>[
+    ...years(p),signed(p.t),...arms.map(k=>`${percent(p[k].estimate)}<small>${bounds(p,k)}</small><small>n = ${fmt(p[k].n,0)}</small>`),...pairCount(p)])):
+    `<div class="originPlot" role="slider" tabindex="0" aria-label="${jobs[from]}, ${offset}" aria-valuemin="${points[0].t}" aria-valuemax="${points.at(-1).t}">
+      <svg aria-hidden="true" text-anchor="middle"></svg>
+    </div><p class="axisTitle">${offset}</p><div class="originReadout">${describe(selected)}</div>`;
+  const html=`<div class="tools workerEventTools"><h2>${title}</h2>
+    <div class="studyActions"><button id="origin-table" data-study="origin-table">${session.originTable?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button>
+    <button data-tool="csv" data-study="origin-csv">${l('Descargar CSV','Download CSV')}</button></div></div>
+    <p class="eventIntro">${description}</p>
+    <section class="panel originPanel"><div class="lineHead"><h2>${jobs[from]} <small>${l('(% del grupo)','(% of group)')}</small></h2>
+      ${session.originTable?'':legend}</div>${content}</section>`;
+  session.saveOrigin=()=>download([survey,'event',year,from,to,'origin'].join('_'),[
+    [l('Encuesta','Survey'),l('Origen','Origin'),l('Destino','Destination'),l('Año base','Reference year'),
+      ...timeHeader,l('Grupo','Group'),title+' (%)',l('Error estándar','Standard error'),ci+' (−)',ci+' (+)',
+      'n',l('Conglomerados','Clusters'),...pairHeader],
+    ...points.flatMap(p=>arms.map(k=>[survey.toUpperCase(),jobs[from],jobs[to],eventYear?year:'t = -1',
+      ...years(p),p.t,names[k],p[k].estimate,p[k].se,p[k].lower,p[k].upper,p[k].n,p[k].clusters,...pairCount(p)]))
+  ]);
+  const draw=()=>eventPlot(root.querySelector('.originPlot'),points,eventYear,describe,
+    {min:0,max:100,step:20,tick:v=>v+'%'},originMarks,selected.t);
+  return {html,draw};
+}
+
+export function workerEvents(deps,top,state,jobs){
+  const {survey,year,flow}=state;
   const {root,payload,session,l,fmt,notes,table,buttons,download}=deps;
   const [from,to]=flow.split(':'),pooled=year==='pooled',eventYear=pooled?null:+year+1;
   const points=payload[survey][year][flow];
@@ -74,8 +144,8 @@ export function workerEvents(deps,top,{survey,year,flow},jobs){
   const title=outcome+' <small>('+unit+')</small>';
   const metric=l('Cambio relativo a quienes permanecen','Change relative to stayers');
   const method=copy(l,'workers.events')+copy(l,'workers.'+survey);
-  const source='INEI, '+survey.toUpperCase()+l('. Estimaciones descriptivas con cdid en R.',
-    '. Descriptive estimates using cdid in R.')+(pooled?l(' Una persona puede contar en más de un par.',
+  const source='INEI, '+survey.toUpperCase()+l('. Ingresos estimados con cdid en R y porcentajes ponderados por grupo.',
+    '. Earnings estimates use cdid in R. Group percentages use survey weights.')+(pooled?l(' Una persona puede contar en más de un par.',
     ' Each worker can be counted in more than one pair.'):'');
   if(!points){
     session.save=null;
@@ -131,10 +201,11 @@ export function workerEvents(deps,top,{survey,year,flow},jobs){
     </div>
     <p class="axisTitle">${offset} ${l('(−1 = referencia)','(−1 = reference)')}</p>
     <div class="eventReadout">${describe(center)}</div>`;
+  const origin=originPanel(deps,state,jobs,eventYear,offset,label);
   root.innerHTML=top+`<div class="tools workerEventTools"><h2>${metric}</h2>${buttons(deps)}</div>
     <p class="eventIntro">${caption}</p>
     <section class="panel workerEvent"><div class="lineHead"><h2>${title}</h2>${session.table?'':legend}</div>${content}</section>
-    ${limited?`<p class="studyHint">${limited}</p>`:''}`+notes(source,method);
+    ${limited?`<p class="studyHint">${limited}</p>`:''}`+origin.html+notes(source,method);
   session.save=()=>download([survey,'event',year,from,to,'earnings'].join('_'),[
     [l('Encuesta','Survey'),l('Origen','Origin'),l('Destino','Destination'),l('Año base','Reference year'),
       l('Resultado','Outcome'),l('Unidad','Unit'),...columns,l('Error estándar','Standard error'),
@@ -142,5 +213,10 @@ export function workerEvents(deps,top,{survey,year,flow},jobs){
     ...points.map(p=>[survey.toUpperCase(),jobs[from],jobs[to],pooled?'t = -1':year,outcome,unit,...dates(p),
       p.t,p.estimate,p.se,p.lower,p.upper,p.movers,p.stayers,p.clusters,...counts(p)])
   ]);
-  if(!session.table)drawEvents(deps,points,eventYear,describe);
+  const plots=new Map();
+  const box=root.querySelector('.eventPlot');
+  if(box)plots.set(box,eventPlot(box,points,eventYear,describe,earningsScale(points,fmt),earningsMarks,0));
+  if(!session.originTable)plots.set(root.querySelector('.originPlot'),origin.draw());
+  session.observer=new ResizeObserver(entries=>entries.forEach(e=>plots.get(e.target)()));
+  for(const plot of plots.keys())session.observer.observe(plot);
 }

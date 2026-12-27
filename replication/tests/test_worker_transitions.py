@@ -32,6 +32,15 @@ def records(d, survey="enaho"):
         yield dict(zip(HEADER.split(","), ("" if x is None else str(x) for x in row), strict=True))
 
 
+def origin_rows(base):
+    for t in (-1, 0):
+        for arm, n in (("movers", base["n"]), ("stayers", base["num"])):
+            one = t == -1 or arm == "stayers"
+            value = "100" if one else "0"
+            yield dict(base, metric=f"{arm}_{t}", n=n, num=n if one else "0",
+                       estimate=value, lower=value, upper=value)
+
+
 class WorkerTransitions(unittest.TestCase):
     def test_movers_and_shared_stayers(self):
         d = pd.DataFrame({
@@ -95,14 +104,37 @@ class WorkerTransitions(unittest.TestCase):
                     estimate="0", se="0", lower="0", upper="0")
         event = dict(base, metric="earnings_0", estimate="-2", se="1",
                      lower="-3.95996398454", upper="-0.04003601546")
-        series = worker_events([event, base])["epen"]["2024"]["formal:informal"]
+        shares = list(origin_rows(base))
+        series = worker_events([event, base, *shares])["epen"]["2024"]["formal:informal"]
         self.assertEqual([x["t"] for x in series], [-1, 0])
         self.assertEqual(series[1]["stayers"], 420)
         for rows in ([base], [event], [base, event, event], [base, dict(event, se="2")],
                      [base, dict(event, n="99")], [base, event, dict(event, metric="earnings_-2")],
                      [base, dict(event, metric="hours_0")]):
             with self.assertRaises(ValueError):
-                worker_events(rows)
+                worker_events(rows + shares)
+        for bad in ([], shares[1:], shares + shares, shares[:-1] + [dict(shares[-1], num="0")]):
+            with self.assertRaises(ValueError):
+                worker_events([event, base, *bad])
+
+    def test_origin_uses_status_even_without_later_earnings(self):
+        base = dict(period="2023", region="00", area="total", group="enaho:informal:formal",
+                    metric="earnings_-1", n="120", num="420", den="95", flag="0",
+                    estimate="0", se="0", lower="0", upper="0")
+        event = dict(base, metric="earnings_0", estimate="2", se="1",
+                     lower="0.04003601546", upper="3.95996398454")
+        rows = [base, event, *origin_rows(base)]
+        m = dict(base, metric="movers_1", n="105", num="25", estimate="30", se="5",
+                 lower="20.2001800773", upper="39.7998199227")
+        s = dict(m, metric="stayers_1", n="200", num="60")
+        data = worker_events(rows + [m, s])
+        self.assertEqual(len(data["enaho"]["2023"]["informal:formal"]), 2)
+        series = data["origin"]["enaho"]["2023"]["informal:formal"]
+        self.assertEqual([p["movers"]["estimate"] for p in series], [100, 0, 30])
+        self.assertEqual([p["stayers"]["estimate"] for p in series], [100, 100, 30])
+        for extra in ([], [dict(m, n="121")], [dict(m, num="4")], [dict(m, lower="0")]):
+            with self.assertRaises(ValueError):
+                worker_events(rows + [s] + extra)
 
     def test_pool_requires_full_survey_coverage(self):
         rows = []
@@ -114,9 +146,10 @@ class WorkerTransitions(unittest.TestCase):
                                 estimate="0", se="0", lower="0", upper="0")
                     rows.extend([base, dict(base, metric="earnings_0", estimate="2", se="1",
                                             lower="0.04003601546", upper="3.95996398454")])
+                    rows.extend(origin_rows(base))
         data = worker_events(rows)["epen"]
         self.assertEqual([p["pairs"] for p in data["pooled"]["formal:informal"]], [3, 3])
         self.assertNotIn("pairs", data["2024"]["formal:informal"][0])
-        for partial in (rows[:-2], [r for r in rows if r["period"] != "2022"]):
+        for partial in (rows[:-6], [r for r in rows if r["period"] != "2022"]):
             with self.assertRaises(ValueError):
                 worker_events(partial)

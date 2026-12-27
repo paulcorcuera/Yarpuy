@@ -50,7 +50,19 @@ En ENAHO contribuyen 18 pares en −1 y 0, 17 en −2 y +1, y 16 en −3 y +2. E
 
 Los mínimos de publicación se aplican a cada estudio. En ENAHO 2009–2010 solo 86 asalariados formales que pasaron a asalariados informales tenían ingreso observado en ambas fechas. Ese par aporta información al estudio conjunto, aunque no se publica por separado. Hay 167 estudios individuales con 696 puntos y 16 conjuntos con 64 puntos, incluidas las referencias.
 
-El navegador dibuja la serie a partir de los agregados. La línea azul une las estimaciones, incluido el cero de referencia en −1. Las barras verticales naranjas muestran el intervalo puntual del 95 % de cada coeficiente estimado. El cero de referencia está fijado por definición y no lleva intervalo.
+El navegador dibuja la serie de ingresos a partir de los agregados. La línea azul une las estimaciones, incluido el cero de referencia en −1. Las barras verticales naranjas muestran el intervalo puntual del 95 % de cada coeficiente estimado. El cero de referencia está fijado por definición y no lleva intervalo.
+
+## Porcentaje en la categoría inicial
+
+Debajo del ingreso se muestra un segundo gráfico para los mismos grupos. El indicador vale uno cuando la persona se encuentra en la categoría de origen en esa entrevista y cero cuando se encuentra en otra situación conocida. Cada línea muestra la media ponderada de ese indicador, expresada como porcentaje del grupo. La línea azul sigue a quienes cambiaron entre −1 y 0 y la verde discontinua sigue a quienes permanecieron. Ninguna clasificación depende de lo que la persona haga después.
+
+Por ejemplo, en el paso de empleo informal a formal se pregunta si la persona tiene un empleo informal en cada entrevista. En −1 ambos grupos tienen un 100 %. En 0 quienes cambiaron tienen un 0 % y quienes permanecieron tienen un 100 %. Estos valores se conocen por definición. A partir de +1, la línea azul indica qué porcentaje está de nuevo en un empleo informal en esa fecha. Si una persona vuelve al empleo informal en +1 y al formal en +2, aporta uno en +1 y cero en +2. Los porcentajes de distintos años no se suman.
+
+Se aplican las definiciones de origen del cuadro inicial. Una persona desocupada o inactiva está fuera de cualquiera de las seis categorías de origen. En las demás situaciones se exige conocer la formalidad para los orígenes de empleo formal o informal, y la categoría ocupacional armonizada para los otros cuatro orígenes. Se excluyen las entrevistas ausentes y las situaciones que no se pueden clasificar. La condición de ingreso observado se aplica en −1 y 0. Fuera de ese par, una entrevista con situación conocida sirve para el segundo gráfico aunque falte el ingreso. Por eso las dos series pueden diferir en cobertura y tamaño muestral.
+
+Se mantienen los pesos del estudio inicial y se calcula el porcentaje en cada fecha entre los casos con situación conocida. Los intervalos puntuales del 95 % usan la varianza linealizada de la media ponderada, agrupando por UPM de origen a través de los años y acotando los extremos entre 0 y 100. Los años −1 y 0 no llevan barras. Se aplican los mismos mínimos de observaciones, UPM y tamaño efectivo que al ingreso. Fuera de las dos fechas centrales se exigen además cinco casos dentro y cinco fuera de la categoría en cada grupo.
+
+Cada gráfico tiene su propia tabla y descarga. El complemento abarca 792 fechas de los 183 estudios, con dos porcentajes por fecha. En 127 estudios de ENAHO se puede observar al menos un año posterior. En EPEN los datos anuales solo permiten mostrar las dos fechas centrales.
 
 ## Reproducción
 
@@ -75,4 +87,4 @@ Los argumentos de los maestros son años de destino. El campo `period` del CSV y
 
 Las dos rutas construyen por separado los enlaces individuales y los perfiles. Ambas ejecutan el mismo estimador en R sobre sus propias bases. El cotejo detecta discrepancias en la preparación y en los resultados, pero no es una segunda implementación de cdid.
 
-Los CSV de enlaces en `replication/work/{python,stata}/workerEvents/` son privados. Los únicos datos del visor son `workerTransitions.json` y `workerEvents.json`. El primer tema genera 2 310 filas por lenguaje. En el segundo, `metric` identifica el tiempo relativo, `n` cuenta a quienes cambian, `num` cuenta a quienes permanecen y `den` registra las UPM con datos en esa fecha.
+Los CSV de enlaces en `replication/work/{python,stata}/workerEvents/` son privados. Los únicos datos del visor son `workerTransitions.json` y `workerEvents.json`. El primer tema genera 2 310 filas por lenguaje. El segundo genera 2 344. En las 760 filas `earnings_t`, `n` cuenta a quienes cambian y `num` cuenta a quienes permanecen. En las 1 584 filas `movers_t` y `stayers_t`, `n` cuenta a quienes tienen situación conocida dentro de cada grupo y `num` cuenta a quienes están en la categoría inicial sin ponderar. En ambos casos `den` registra las UPM con datos en esa fecha. En el JSON, las series de ingresos conservan su estructura y `origin` contiene los porcentajes por encuesta, período y transición.

@@ -28,29 +28,32 @@ read_pair <- function(survey, year) {
 
 # Enlazar por las llaves de la entrevista común. No identificar personas por
 # posición, por el código de otra ola ni por pertenencia al mismo hogar.
-earnings <- function(pairs, year) {
+interviews <- function(pairs, year) {
   d <- pairs[[as.character(year)]]
   left <- d$id_o
   right <- d$id_d
-  x <- cbind(d$ingreso_o, d$ingreso_d)
-  colnames(x) <- as.character(-1:0)
+  fields <- c("ingreso", "estado", "formal")
+  visit <- function(data, side, pos) {
+    setNames(lapply(fields, function(k) data[[paste0(k, "_", side)]][pos]), fields)
+  }
+  central <- seq_len(nrow(d))
+  visits <- list("-1" = visit(d, "o", central), "0" = visit(d, "d", central))
   for (j in 1:2) {
     prev <- pairs[[as.character(year - j)]]
     if (!is.null(prev)) {
       pos <- match(left, prev$id_d)
       left <- prev$id_o[pos]
-      x <- cbind(prev$ingreso_o[pos], x)
-      colnames(x)[1] <- as.character(-1-j)
+      visits[[as.character(-1-j)]] <- visit(prev, "o", pos)
     }
     following <- pairs[[as.character(year + j)]]
     if (!is.null(following)) {
       pos <- match(right, following$id_o)
       right <- following$id_d[pos]
-      x <- cbind(x, following$ingreso_d[pos])
-      colnames(x)[ncol(x)] <- as.character(j)
+      visits[[as.character(j)]] <- visit(following, "d", pos)
     }
   }
-  x
+  visits <- visits[order(as.integer(names(visits)))]
+  setNames(lapply(fields, function(k) do.call(cbind, lapply(visits, `[[`, k))), fields)
 }
 
 groups <- function(status, formal) {
@@ -65,8 +68,57 @@ supported <- function(w, psu) {
   length(w) >= 100 && length(unique(psu)) >= 30 && sum(w)^2 >= 50 * sum(w^2)
 }
 
-estimate <- function(d, x, move, stay, year, group) {
+# Desocupados e inactivos están fuera del origen. Una visita o clasificación
+# ausente no se convierte en 0.
+in_origin <- function(a, status, formal) {
+  if (a %in% c("informal", "formal")) {
+    value <- formal == as.integer(a == "formal")
+    value[status %in% 5:6] <- FALSE
+    return(value)
+  }
+  codes <- switch(a, wage = 1:2, independent = 3, wageInformal = 2, wageFormal = 1)
+  value <- status %in% codes
+  value[is.na(status)] <- NA
+  value
+}
+
+origin_shares <- function(waves, ok, a, mover, w, psu, years, year, group) {
+  status <- waves$estado[ok, , drop = FALSE]
+  formal <- waves$formal[ok, , drop = FALSE]
+  times <- as.integer(colnames(status))
+  arm <- function(v, take, name, t) {
+    j <- take & !is.na(v)
+    z <- v[j]
+    wt <- w[j]
+    cluster <- psu[j]
+    fixed <- t %in% -1:0
+    if (!supported(wt, cluster) || (!fixed && min(sum(z), sum(!z)) < 5)) return(NULL)
+    if (fixed) stopifnot(all(z == (t == -1 || name == "stayers")))
+    if (year == "pooled") {
+      eligible <- unique(years)
+      stopifnot(setequal(years[j], eligible[eligible+1+t >= min(eligible) & eligible+t <= max(eligible)]))
+    }
+    # Media ponderada en porcentaje y error linealizado por UPM de origen.
+    p <- if (fixed) 100 * z[1] else weighted.mean(100 * z, wt)
+    scores <- rowsum(wt * (100 * z - p) / sum(wt), cluster, reorder = FALSE)
+    se <- sqrt(sum(scores^2))
+    radius <- qnorm(.975) * se
+    data.frame(period = year, region = "00", area = "total", group = group,
+               metric = paste0(name, "_", t), n = length(z), num = sum(z), den = nrow(scores),
+               estimate = p, se = se, lower = max(0, p - radius), upper = min(100, p + radius), flag = 0)
+  }
+  rows <- lapply(seq_along(times), function(i) {
+    v <- in_origin(a, status[, i], formal[, i])
+    m <- arm(v, mover, "movers", times[i])
+    s <- arm(v, !mover, "stayers", times[i])
+    if (!is.null(m) && !is.null(s)) rbind(m, s)
+  })
+  do.call(rbind, rows)
+}
+
+estimate <- function(d, waves, a, move, stay, year, group) {
   # El grupo queda fijo aunque la persona vuelva a cambiar en un año posterior.
+  x <- waves$ingreso
   ok <- (move | stay) & is.finite(x[, "-1"]) & is.finite(x[, "0"])
   x <- x[ok, , drop = FALSE]
   mover <- move[ok]
@@ -95,6 +147,7 @@ estimate <- function(d, x, move, stay, year, group) {
     supported(w[a], psu[a]) && supported(w[b], psu[b])
   })
   if (!usable["0"]) return(NULL)
+  shares <- origin_shares(waves, ok, a, mover, w, psu, d$year[ok], year, group)
   x <- x[, usable, drop = FALSE]
   times <- as.integer(colnames(x))
   # cdid reserva 0 para quienes permanecen. En el panel alineado, 4 representa
@@ -118,23 +171,24 @@ estimate <- function(d, x, move, stay, year, group) {
     check <- weighted.mean(change[mover], w[mover]) - weighted.mean(change[!mover], w[!mover])
     stopifnot(abs(check - result$estimate[times == 0]) < 1e-6)
   }
-  data.frame(period = year, region = "00", area = "total", group = group,
+  earnings <- data.frame(period = year, region = "00", area = "total", group = group,
              metric = paste0("earnings_", times),
              n = colSums(is.finite(x[mover, , drop = FALSE])),
              num = colSums(is.finite(x[!mover, , drop = FALSE])),
              den = apply(x, 2, function(v) length(unique(psu[is.finite(v)]))),
              estimate = result$estimate, se = result$std.error,
              lower = result$conf.low, upper = result$conf.high, flag = 0, row.names = NULL)
+  rbind(earnings, shares)
 }
 
-estimate_flows <- function(survey, year, d, x) {
+estimate_flows <- function(survey, year, d, waves) {
   message(survey, " ", year)
   start <- groups(d$estado_o, d$formal_o)
   end <- groups(d$estado_d, d$formal_d)
   lapply(seq_len(nrow(flows)), function(j) {
     a <- flows[j, 1]
     b <- flows[j, 2]
-    estimate(d, x, start[[a]] & end[[b]], start[[a]] & end[[a]],
+    estimate(d, waves, a, start[[a]] & end[[b]], start[[a]] & end[[a]],
              year, paste(survey, a, b, sep = ":"))
   })
 }
@@ -150,18 +204,22 @@ for (survey in c("enaho", "epen")) {
   for (year in years) {
     key <- as.character(year)
     # La EPEN no ofrece una tercera observación a doce meses del mismo enlace.
-    windows[[key]] <- earnings(if (survey == "enaho") pairs else pairs[key], year)
+    windows[[key]] <- interviews(if (survey == "enaho") pairs else pairs[key], year)
     rows <- c(rows, estimate_flows(survey, year, pairs[[key]], windows[[key]]))
   }
   # No etiquetar como conjunto de todos los pares una ejecución parcial.
   if (min(years) == origin && max(years) == 2024) {
     times <- as.character(if (survey == "enaho") -3:2 else -1:0)
-    aligned <- lapply(windows, function(x) {
+    align <- function(x) {
       panel <- matrix(NA_real_, nrow(x), length(times), dimnames = list(NULL, times))
       panel[, colnames(x)] <- x
       panel
-    })
-    rows <- c(rows, estimate_flows(survey, "pooled", do.call(rbind, pairs), do.call(rbind, aligned)))
+    }
+    fields <- names(windows[[1]])
+    aligned <- setNames(lapply(fields, function(k) {
+      do.call(rbind, lapply(windows, function(window) align(window[[k]])))
+    }), fields)
+    rows <- c(rows, estimate_flows(survey, "pooled", do.call(rbind, pairs), aligned))
   }
 }
 table <- do.call(rbind, rows)
