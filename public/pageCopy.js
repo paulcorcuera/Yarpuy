@@ -18,7 +18,7 @@ const extra={
   industry:'classification method',
   workers:'method threshold',
   businesses:'method',
-  pensions:'method',
+  pensions:'baseline fietz method',
   ageProfiles:'legend population employed method',
   informality:'method',
   underemployment:'method imr',

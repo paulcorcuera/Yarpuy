@@ -1,4 +1,4 @@
-"""Participación previsional. Regla peruana de Fietz et al. (2022) para todos los años."""
+"""Pensiones. Todos los asalariados y regla de Fietz para Perú 2022, con muestra común."""
 import numpy as np
 import pandas as pd
 
@@ -15,7 +15,7 @@ def classify(d, year):
     salaried = d.p507.isin([3, 4, 6])
     public = salaried & d.p510.isin([1, 2, 3])
     size = d.p512b.mask(d.p512b.eq(9998))
-    mandated = public | ((salaried | d.p507.eq(1)) & size.gt(100))
+    fietz = public | ((salaried | d.p507.eq(1)) & size.gt(100))
     unknown_size = salaried & ~public & size.isna()
 
     # Mes de entrevista o mes previo, incluso en el cambio de año.
@@ -24,7 +24,7 @@ def classify(d, year):
     contributes = valid_date & months.between(0, 1)
     unknown_date = d.p558a5.eq(0) & (~valid_date | d.p558b3.eq(1))
     classified = eligible & ~unknown_size & ~unknown_date
-    return eligible, classified, mandated, contributes
+    return eligible, classified, {"baseline": salaried, "fietz": fietz}, contributes
 
 
 def results(years):
@@ -32,20 +32,23 @@ def results(years):
         d = pd.read_csv(ENAHO / f"personas_{year}.csv", usecols=FIELDS)
         require(d.facpob07.gt(0).all() and d.area.isin([0, 1]).all(), f"ENAHO {year}")
         design = Design(d.rename(columns={"facpob07": "peso"}))
-        eligible, classified, mandated, paid = classify(d, year)
+        eligible, classified, definitions, paid = classify(d, year)
+        require((definitions["baseline"][classified] == d.estado[classified].isin([1, 2])).all(),
+                f"Categorías de asalariados ENAHO {year}")
         for area, area_mask in (("total", eligible), ("urban", d.area.eq(0)), ("rural", d.area.eq(1))):
             for group, group_mask in (("all", eligible), ("formal", d.estado.eq(1)), ("informal", d.estado.eq(2)),
                                       ("independent", d.estado.eq(3)), ("other", ~d.estado.isin([1, 2, 3]))):
                 domain = area_mask & group_mask & eligible
                 base = domain & classified
-                required, exempt = base & mandated, base & ~mandated
-                metrics = {
-                    "coverage": (base, domain),
-                    "mandatedYes": (required & paid, base), "mandatedNo": (required & ~paid, base),
-                    "exemptYes": (exempt & paid, base), "exemptNo": (exempt & ~paid, base),
-                    "mandated": (required, base), "contributes": (base & paid, base),
-                    "compliance": (required & paid, required), "voluntary": (exempt & paid, exempt),
-                }
-                for metric, (num, den) in metrics.items():
-                    a, b = (design.domain(np.flatnonzero(mask)) for mask in (num, den))
-                    yield year, "00", area, group, metric, *design.estimate(a, b)
+                for rule, mandated in definitions.items():
+                    required, exempt = base & mandated, base & ~mandated
+                    metrics = {
+                        "coverage": (base, domain),
+                        "mandatedYes": (required & paid, base), "mandatedNo": (required & ~paid, base),
+                        "exemptYes": (exempt & paid, base), "exemptNo": (exempt & ~paid, base),
+                        "mandated": (required, base), "contributes": (base & paid, base),
+                        "compliance": (required & paid, required), "voluntary": (exempt & paid, exempt),
+                    }
+                    for metric, (num, den) in metrics.items():
+                        a, b = (design.domain(np.flatnonzero(mask)) for mask in (num, den))
+                        yield year, "00", area, f"{rule}:{group}", metric, *design.estimate(a, b)

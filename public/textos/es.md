@@ -155,13 +155,19 @@ Ambas tasas dividen entre todos los ocupados residentes, incluidos los formales.
 # Obligación y aportes a pensiones
 
 <!-- pensions.intro -->
-¿Quiénes aportan a pensiones y quiénes estarían obligados a hacerlo? Usamos la clasificación de Fietz y coautores para aproximar la obligación. Contamos como aportantes a quienes declararon un último aporte en el mes de la entrevista o en el anterior.
+¿Quiénes aportan a pensiones y quiénes estarían obligados a hacerlo? Compara dos criterios para los mismos trabajadores. Contamos como aportantes a quienes declararon un último aporte en el mes de la entrevista o en el anterior.
+
+<!-- pensions.baseline -->
+El criterio base incluye a todos los asalariados formales e informales, sin importar el tamaño de la empresa. Los independientes, incluidos los empleadores, quedan fuera de la obligación.
+
+<!-- pensions.fietz -->
+Fietz y coautores incluyen a todos los asalariados públicos. Para los asalariados privados y los empleadores, la regla exige que la empresa tenga más de 100 trabajadores.
 
 <!-- pensions.reading -->
-Las cuatro situaciones suman 100 % dentro de cada grupo clasificado. El indicador de cumplimiento toma solo a los obligados. Un trabajador sin obligación puede aportar voluntariamente. Si no aporta, eso no implica incumplimiento.
+Las cuatro situaciones suman 100 % dentro de cada grupo clasificado. El cumplimiento mide qué porcentaje de los obligados declaró un aporte reciente. Al cambiar de criterio, cambia quién entra en ese cálculo. La proporción de aportantes entre todos los trabajadores se mantiene igual.
 
 <!-- pensions.method -->
-Aplicamos la regla del Banco Mundial para Perú en 2022 a toda la serie. Clasificamos como obligados a los asalariados del sector público y a los demás asalariados y empleadores en unidades con más de 100 trabajadores. Es una aproximación estadística. No determina la obligación legal individual ni verifica el pago en registros administrativos. Tampoco mide afiliación ni cobertura de salud.
+El criterio base supone que solo los asalariados están obligados a aportar (P507 igual a 3, 4 o 6). La alternativa aplica a toda la serie la regla del código del Banco Mundial para Perú en 2022. El umbral de 100 trabajadores aproxima la pertenencia a un régimen especial. Ambos criterios son supuestos estadísticos. No determinan la obligación legal individual ni verifican pagos en registros administrativos. El indicador tampoco mide afiliación ni cobertura de salud.
 
 Incluimos a residentes de 15 a 65 años que respondieron sí a P501, P502 o P503, salvo los códigos 8 y 9 de P203. Usamos el factor de población FACPOB07. P507 y P510 identifican la categoría y el sector. En P512B tratamos el código 9998 como dato faltante según la rutina de 2022. Excluimos a los asalariados fuera del sector público sin dato de tamaño y a los afiliados sin fecha conocida de último aporte en P558B. El indicador de cobertura muestra qué porcentaje de la población elegible se pudo clasificar.
 

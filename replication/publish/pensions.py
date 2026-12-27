@@ -6,15 +6,17 @@ from common import require
 STATES = ("mandatedYes", "mandatedNo", "exemptYes", "exemptNo")
 METRICS = (*STATES, "mandated", "contributes", "compliance", "voluntary", "coverage")
 GROUPS = ("all", "formal", "informal", "independent", "other")
+RULES = ("baseline", "fietz")
 
 
 def pensions(rows):
-    data = {}
+    panels = {rule: {} for rule in RULES}
     periods = set()
     for r in rows:
-        y, area, group, key = (r[k] for k in ("period", "area", "group", "metric"))
+        y, area, key = (r[k] for k in ("period", "area", "metric"))
+        rule, group = r["group"].split(":")
         periods.add(y)
-        cell = data.setdefault(area, {}).setdefault(y, {}).setdefault(group, {})
+        cell = panels[rule].setdefault(area, {}).setdefault(y, {}).setdefault(group, {})
         require(r["region"] == "00" and key in METRICS and key not in cell, r)
         n = int(r["n"])
         cell[key] = dict(n=n, base=round(float(r["den"]), 4), flag=bool(int(r["flag"])))
@@ -25,6 +27,32 @@ def pensions(rows):
             v = cell[key]
             require(0 <= v["lower"] <= v["estimate"] <= v["upper"] <= 100, r)
 
+    for data in panels.values():
+        validate(data, periods)
+    for area, by_year in panels["baseline"].items():
+        for y, groups in by_year.items():
+            for group, cell in groups.items():
+                other = panels["fietz"][area][y][group]
+                for k in ("coverage", "contributes"):
+                    require(cell[k] == other[k], ("Muestra común", area, y, group, k))
+                if group == "all":
+                    continue
+                salaried = group in ("formal", "informal")
+                excluded = ("exemptYes", "exemptNo", "voluntary") if salaried else (
+                    "mandatedYes", "mandatedNo", "compliance")
+                require(cell["mandated"]["estimate"] == (100 if salaried else 0), group)
+                require(cell[excluded[2]]["n"] == 0, group)
+                # Estos valores los fija el supuesto. Un error estándar nulo no indica baja precisión.
+                for k in ("mandated", *excluded):
+                    cell[k]["flag"] = False
+    # Sin fecha del último aporte de abril a agosto. Conservar el diagnóstico en los CSV largos.
+    for data in panels.values():
+        for by_year in data.values():
+            by_year.pop("2020", None)
+    return dict(years=sorted(int(y) for y in periods if y != "2020"), data=panels)
+
+
+def validate(data, periods):
     def check_total(whole, parts):
         for k in METRICS:
             require(whole[k]["n"] == sum(p[k]["n"] for p in parts), k)
@@ -50,7 +78,3 @@ def pensions(rows):
             check_total(groups["all"], [groups[g] for g in GROUPS[1:]])
         for g in GROUPS:
             check_total(data["total"][y][g], [data[a][y][g] for a in ("urban", "rural")])
-    # Sin fecha del último aporte de abril a agosto. Conservar el diagnóstico en los CSV largos.
-    for by_year in data.values():
-        by_year.pop("2020", None)
-    return dict(years=sorted(int(y) for y in periods if y != "2020"), data=data)

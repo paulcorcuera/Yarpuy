@@ -1,4 +1,4 @@
-* ENAHO. Regla previsional de Fietz et al. para Perú 2022, fija en toda la serie.
+* ENAHO. Todos los asalariados y regla de Fietz para Perú 2022, con muestra común.
 version 17
 args first last
 
@@ -13,7 +13,7 @@ void pension_tasa(real scalar f, struct diseno scalar d, string scalar clave,
     guardar(f,clave,estimar(d,U,N,1,2,1))
 }
 
-void pensiones(real scalar f, string scalar year)
+void pensiones(real scalar f, string scalar year, string scalar regla)
 {
     struct diseno scalar d
     real colvector elegible, estado, area, clasificado, obligado, aporta
@@ -26,13 +26,13 @@ void pensiones(real scalar f, string scalar year)
     area = st_data(.,"area")
     estado = st_data(.,"estado")
     clasificado = st_data(.,"clasificado")
-    obligado = st_data(.,"obligado"):==1
+    obligado = st_data(.,regla):==1
     aporta = st_data(.,"aporta"):==1
     zonas = tokens("total urban rural")
     grupos = tokens("all formal informal independent other")
     for (a=1; a<=3; a++) {
         for (g=1; g<=5; g++) {
-            clave = year+",00,"+zonas[a]+","+grupos[g]+","
+            clave = year+",00,"+zonas[a]+","+regla+":"+grupos[g]+","
             seleccion = elegible :& (a==1 :| area:==a-2)
             if (g==5) seleccion = seleccion :& ((estado:<1) :| (estado:>3))
             else if (g>1) seleccion = seleccion :& (estado:==g-1)
@@ -67,18 +67,20 @@ quietly forvalues y=`first'/`last' {
         & (p501==1 | p502==1 | p503==1)
 
     * El tipo de empleador y el tamaño son independientes del aporte observado.
-    gen byte asal = inlist(p507,3,4,6)
-    gen byte publico = asal & inlist(p510,1,2,3)
+    gen byte baseline = inlist(p507,3,4,6)
+    gen byte publico = baseline & inlist(p510,1,2,3)
     replace p512b = . if p512b==9998
-    gen byte obligado = publico | ((asal | p507==1) & p512b>100 & p512b<.)
-    replace obligado = . if asal & !publico & missing(p512b)
+    gen byte fietz = publico | ((baseline | p507==1) & p512b>100 & p512b<.)
+    replace fietz = . if baseline & !publico & missing(p512b)
 
     * Aporte en el mes de entrevista o en el anterior. Se respeta el cambio de año.
     gen double demora = 12*(`y'-p558b2)+mes-p558b1 if inrange(p558b1,1,12) & p558b2>0 & p558b2<.
     gen byte aporta = inrange(demora,0,1)
     replace aporta = . if p558a5==0 & (missing(demora) | p558b3==1)
-    gen byte clasificado = !missing(obligado,aporta)
-    mata: pensiones(salida,"`y'")
+    gen byte clasificado = !missing(fietz,aporta)
+    assert baseline == inlist(estado,1,2) if elegible & clasificado
+    mata: pensiones(salida,"`y'","baseline")
+    mata: pensiones(salida,"`y'","fietz")
 }
 mata: fclose(salida)
 copy "$out/pensions.tmp" "$out/pensions.csv", replace

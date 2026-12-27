@@ -19,7 +19,7 @@
     "publish/mobility.py": "1ef0d6024cb745593446b917ddeffd7bfeed99bf4d1b77ec7e22ac1d01fb3a9e",
     "publish/net_earnings.py": "f778a15d9618d4db17aa85550ecc4a2d60a8484c7b22d47146a600c35b9269ca",
     "publish/payroll.py": "0a233e4763dcb41c5a67f1d6ab0e5e79c250981196ddf07940a2f5fdd8925178",
-    "publish/pensions.py": "af23b519370a8b5ff340f4a73512ef396db4b7f628b15126322f3f3e48c107f2",
+    "publish/pensions.py": "71ab71e38efdd96cda57650459208c0acc90d46049794ba680451cfdb15a7095",
     "publish/profiles.py": "f6c7e9986da30a1d87866f7ed8343548fd5f2b628b10403ec960ab578d46ad57",
     "publish/quarterly.py": "194ec5bf13e9bb0579f68bd2cb3105427f30efaac4554258f2de98cf3bb657c9",
     "publish/salaried_size.py": "2a30b0081afaedec28e14f92a77b5c96bf7a4f7b047b0a8e218503070ba37839",
@@ -60,7 +60,7 @@
     "python/19_businesses.py": "c6ec2e16e0bd67a46cc97ea608b61900eb068ae2a2d897f530881f439664690f",
     "python/20_netEarnings.py": "0f36b7bd8e49ed02b01bdf7825370265c147cde5e9369fbb882a97c6199fcfc3",
     "python/21_earningsCdf.py": "5cd9201d68b929aa1254ba60fe8ebbca6ecdad95078b1a6ffbe1b4e9f0e710a8",
-    "python/22_pensions.py": "2bf6b13d50cc493e2be04eda12199a67e1d7a19879c4b903f968609bf7d54407",
+    "python/22_pensions.py": "ee16e0129b7c12114a8ead81e7c29fc65ae475ba020fe1065ca4e18be029eab7",
     "python/FEVC-LICENSE.txt": "47100fd2c51004029814aa82abe009e48e19d1b4596ee33b09433c1b70dff8a9",
     "python/akm_projection.cpp": "3470fc2da96ca10d1df865fadfcbf76cf593632cff4bcaea56a8d3a9628a6656",
     "python/browser_tables.py": "a08452ec215b31e8bf004069117bdeddd84355ecfd95f1579da36d5095180363",
@@ -88,8 +88,8 @@
     "reference/rao_wu.csv": "1c5a41870ddf2bd6a095743bd121979707a43ae70a56bb2804d0e4f353016469",
     "reference/rmv.csv": "5e6fa21f53ffb793680abef762eef55e9cacddf71fbf96603127ae76cdf0cdc7",
     "requirements.txt": "8b8ab1477005ffa068a77905115badd3274b0e5907d409ae0a06b871c4141215",
-    "spec/coverage.csv": "4eaec72668962c3a85983e63846f0bc1b662cd6404357758450f75cf74804af6",
-    "spec/keys.csv": "97942d6d9c8f374cfda8d83f9ea118b145fded94748cc111e6e5c9868faa25af",
+    "spec/coverage.csv": "595e197fc5ce749608cb5d9372c991b6dcb0ef61d8820834dfaeebb9b0afd4c2",
+    "spec/keys.csv": "9fba0173c87b619331bcc7b95ef701c8b02bb6c4afda65ff1c3dfc78968483c7",
     "spec/keys_surveys.csv": "579a73097d7c6d33d3cb907f56c0238b3ced1cc05bdfb3b8d7d1cca4cc4a6133",
     "spec/sources.csv": "2939aa80ae211ad8d444a8c48c33f51d39219991e6d69c1fd0a2d37cfb92efe4",
     "spec/tolerances.csv": "281b33567011fdb864a8d002fe81573ef199e750bc56bd1df5fdd0510e24f428",
@@ -132,7 +132,7 @@
     "stata/19_businesses.do": "aaaa34d78c34801a63414dd348a9e868debe5d710c794f2a0557b2d54e82c395",
     "stata/20_netEarnings.do": "9619aaa09bff7f2551576b0ffd14863d3805b6c643daace4afb6141c66a1933b",
     "stata/21_earningsCdf.do": "83cda5b1fc29054a6e7efdf5afb0f4658781d9c948e622dd27fe816a19ec133f",
-    "stata/22_pensions.do": "1fb26bf0d74b3d665f9f82d725d96664f6511ef3854052f25c79f9ede3fa3b00",
+    "stata/22_pensions.do": "d957b6c32b44584daa95e81e340576b1de66b993364f21a4bc71600bae3d8d53",
     "stata/Projection.java": "7529813b219fe07cc3f428ff8cea0d3e33bfdbf8791f9296e8d44aedde556d83",
     "stata/benchmark_payroll.do": "c8cd4438da03957b881b4de741e7c27d79e588384a621065123f747ba3c5e41c",
     "stata/browser_tables.do": "49423d95514359713cb63474c476992a18ad4b28625209867082c182ead942dd",
@@ -156,7 +156,7 @@
     "tests/test_models.py": "61559bcf55951f7f5d14cc790b9b38ef5587ca713c0ff9b319464ea79537c294",
     "tests/test_net_earnings.py": "311f34b5dad130faa0db2c9d4254c916ff99f74ffa2e3d538b192c56e3e83411",
     "tests/test_payroll.py": "fbbb1de81c6cc4674f02804bd35f7e6bef3d1f1ccce51f3bb5e24c318b977aa2",
-    "tests/test_pensions.py": "c9783dc595649854802bab1f8da9baca3fb10341eb1708dfed21d884f86f9538",
+    "tests/test_pensions.py": "27dd7844d56f79eb2eeb693cc53b8a3b1a41f489971cdadcaa8bcd0f66e9d8d5",
     "tests/test_salaried_size.py": "baac77b131916996f04e0de66cb6fa5988fd99fedc1808241983d11f0b662778"
   },
   "comparison": {
@@ -733,7 +733,7 @@
       "stata": "3fd9db42b359540bafde5a41c4461e73195c903292ee2474ed4b66efe101b230"
     },
     "pensions": {
-      "keys": "278ed37301b6bccdafa7a3eb441e5c81e8afe6ca632d1c9f703c5b242ed520de",
+      "keys": "68ed6cd74a57f68d34a258b67cfd65a1a7842cd3d0e200eb14de903c95556e73",
       "maximum_difference": {
         "den": 2.842170943040401e-14,
         "estimate": 1.734723475976807e-18,
@@ -754,9 +754,9 @@
         "se": 4.440892098500626e-10,
         "upper": 1.4210854715202004e-08
       },
-      "python": "d322ab5ec9203100d67cba5d80b1616f0c90eda773535ead1231feb0358c4dae",
-      "rows": 1755,
-      "stata": "08907682a743e96ded41a0f5e2014428eb95425662033a6510a0c2b437f7cf8b"
+      "python": "3aa6c70ce503acb9ba60827c6617f8ca1222d3575494f8d11bc4de99410e39ba",
+      "rows": 3510,
+      "stata": "a2d31d3b8272d615875a2bd626e6bcb884c24c42cb3db5ff09d63ea0be1c6212"
     },
     "piura": {
       "keys": "1d22a94987253d3ddddf69a1f4499a06bd0a1cefa33b69f8884245c4763eb819",
@@ -1116,13 +1116,13 @@
     "mobility.js": "33da51d1173b25d1f560501e3a03fe4dbefb6b7cbc5842d25c448a946bbe6487",
     "mobility.json": "ebe0c45405ecfe5654abff77e058d53b754dcf5d3139f0c71cb1f034c5930f33",
     "netEarnings.json": "75841ac0b65888ec2e02cf82c1b186dbde069bcc5625af629f21b854dd97b351",
-    "pageCopy.js": "cb06f509397652fa64dc9376c3be7eb95026940f9a24ab54a08ccbf10d0dbbf9",
+    "pageCopy.js": "5a5c215d917b1989c6a65d054a5e0a80176e98023048cc1ca58f79fe61bd6dfd",
     "panels.js": "13ac1b7faa31b948afcdbef8337bbcdba2515cc83e51379e655b1a66af19bfa0",
     "payrollContracts.json": "8cd14b860d773aed4a58f25ec778a9d5f496ae865aa787d4fdf08f8c9cedf4e8",
     "payrollCreation.json": "bdd88f1f0b68508977e2d970dee321eecd956ace78995b81cbd31d4e02eec0a9",
     "payrollTrends.json": "6046df14ca898f360c3486f644fe67b06edfab71928a57774feadc1972dd88fb",
-    "pensions.js": "98927c482be36923264e4ee9cac8a4219d1de95b9f941506dd37543b41366c0b",
-    "pensions.json": "c8b33883353fb43802b1569436dd8ebddac390f6eb7df1124f268d542c9effb9",
+    "pensions.js": "4be3e9d9d59f4976009db4404bed5fd017007e2a67158761dba27f301c3b366f",
+    "pensions.json": "be9a10a744f4da69b435aac881c9613c85bd8fd2216dfb04cebb7f52673ae7d3",
     "perfiles-departamentales.pdf": "3f4800ec5f5157f382b668ddd34f029b6cb45e9dbe76781a163ffaf7ce9440b5",
     "perspective.js": "1be63aee0a4e31cbfc9d276d0b67bb37f58a980591a4163ef69bbd9c73dfc7a8",
     "piura.json": "e950f6a1ff866229e0399d4c088e1a77bbe41af4a4b4847a9ffefcfec6a6af75",
@@ -1138,8 +1138,8 @@
     "surveyGaps.js": "b2ff9c946f9a4576d6f7fac5db707d07e805e6644a0f40720c02e43e7e858a05",
     "surveyGaps.json": "80858fe54991c20110d612c0aa86c59b94acc656939cf361bef47c7ea3529aa0",
     "territories.js": "14ca3f2d03ade30ef67288d31e46ce38feefca83d4fb4990befb2cc5fd42c081",
-    "textos/en.md": "16202e0d7b78f6814357442261f360addd08d5907a03c5eb87286b4e90031d88",
-    "textos/es.md": "2aa3a39ba0d1c8fedc707f2dd423e50ae1c4dd9408f2cd49614ca7d2eac2d212",
+    "textos/en.md": "ec9b1bddf08bd26ccbd4d6ba750a15ac62781d198af536486af6aa4c1cf1c6dd",
+    "textos/es.md": "5408a971c3bc364adda4ba5228b95f1128cd647e897e4f9c534d43cf8d65fb9e",
     "transitions.json": "4888e962ca21ed8a4b9d824c007bdc74fbaeb4a80152306eb5cad72b60583c1d",
     "trends.json": "651078a475cb929be1f4c3a96a3f636623e56d3b7012c7ad49eb47397d6c42df",
     "underemployment.json": "780b94c3dbf7a08a5909356b107de515505353bc74a16e73eb52ce6f0351e7cf",
@@ -1817,7 +1817,7 @@
   },
   "passed": true,
   "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
-  "revision": "18b479b74d68834f06aef788cb4f1727f385e8ce",
+  "revision": "233be22777287930caa4921d49ff18a53243dc3d",
   "scope": "businesses.json+earningsCdf.json+netEarnings.json+payrollContracts.json+payrollCreation.json+pensions.json+salariedSize.json",
   "sources": [
     {

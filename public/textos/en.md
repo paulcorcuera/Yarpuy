@@ -155,13 +155,19 @@ Both rates use all employed residents, including formal workers. The first count
 # Pension mandates and contributions
 
 <!-- pensions.intro -->
-Who contributes to a pension and who is required to do so? We use the classification developed by Fietz and coauthors to approximate the mandate. We count workers who reported their latest contribution in the interview month or the previous month.
+Who contributes to a pension and who is required to do so? Compare two definitions for the same workers. We count workers who reported their latest contribution in the interview month or the previous month.
+
+<!-- pensions.baseline -->
+The baseline covers all formal and informal employees, regardless of firm size. The self-employed, including employers, fall outside the mandate.
+
+<!-- pensions.fietz -->
+Fietz and coauthors include all public employees. Private employees and employers fall under the mandate only in firms with more than 100 workers.
 
 <!-- pensions.reading -->
-The four situations add up to 100% within each group of classified workers. The compliance rate covers only workers under the mandate. Contributions are voluntary for workers outside the mandate, so a missed payment does not imply noncompliance.
+The four situations add up to 100% within each group of classified workers. Compliance measures the share of workers under the mandate who reported a recent contribution. Switching definitions changes who enters that calculation. The share of contributors among all workers stays the same.
 
 <!-- pensions.method -->
-We apply the World Bank’s 2022 rule for Peru to every year. We classify public employees and all other employees and employers in firms with more than 100 workers as subject to the mandate. This statistical proxy cannot establish an individual’s legal obligation or verify payments in administrative records. It does not measure pension affiliation or health coverage.
+The baseline assumes that only employees are required to contribute (P507 codes 3, 4 and 6). The alternative applies the World Bank’s 2022 code for Peru to every year. Its 100-worker cutoff approximates whether a firm falls under a special regime. Both definitions are statistical assumptions. They cannot establish an individual’s legal obligation or verify payments in administrative records. The indicator does not measure pension affiliation or health coverage.
 
 We include residents aged 15 to 65 who answered yes to P501, P502 or P503, excluding P203 codes 8 and 9. We use the population weight FACPOB07. P507 and P510 identify employment category and sector. Following the 2022 code, we treat 9998 in P512B as missing. We exclude employees outside the public sector with missing firm size and pension members whose last contribution date in P558B is unknown. Classification coverage gives the share of eligible workers we could classify.
 
