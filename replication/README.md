@@ -111,7 +111,7 @@ El flujo de Pages ejecuta [release.py](checks/release.py) antes de subir `public
 
 Una vez cotejados todos los temas con los archivos completos, documenta la revisión en la matriz de cobertura y prepara las fichas en PDF en la carpeta candidata. Ejecuta `python replication/publish/edition.py` para comprobar las versiones, repetir la comparación y construir una edición aislada en `replication/work/edition/`. El programa se detiene si quedan verificaciones pendientes. El directorio `public/` y el informe `releases/comparison.json` de esa edición se revisan y se integran juntos. Ningún programa de estimación cambia el sitio en línea.
 
-### Edición con nueve hechos, negocios de independientes, ingresos laborales netos y pensiones
+### Edición con diez hechos, negocios de independientes, ingresos laborales netos y pensiones
 
 Para la serie de negocios, antes de ejecutar los maestros `all` o `surveys`, configura [los insumos de ENAHO.04](NEGOCIOS.md#reproducción). El módulo se incorpora al padrón de personas de cada lenguaje. La serie omite 2020 por falta de cobertura anual. Para el hecho de transiciones se usa el grupo temporal de `transitions.json`. Se cuentan personas según el puesto principal del mes inicial. El hecho de [nuevos contratos](PLAME.md#nuevos-contratos-y-total-de-puestos) cuenta vínculos con una empresa.
 
@@ -119,8 +119,10 @@ Para la distribución configura también los [archivos originales del módulo 50
 
 La serie de [pensiones](PENSIONS.md) utiliza las bases anuales de personas. En la regla base, el grupo de obligados a aportar coincide con el de asalariados formales e informales. La alternativa aplica la regla de Fietz y coautores para Perú en 2022 a todo el período. Ambas usan la misma muestra y el mismo criterio de aporte reciente. Se omite 2020 en el visor porque faltan las fechas del último aporte de abril a agosto.
 
+El [décimo hecho](https://yarpuy.pe/#hechos/pensiones/2025/total?lang=es) compara ambas reglas para el mismo año y ámbito. Reutiliza `pensions.json` y divide a quienes no declararon un aporte reciente entre obligados y no obligados. Los dos porcentajes suman 100 % dentro de ese conjunto.
+
 Los seis temas nuevos aportan 3 006 227 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings earningsCdf pensions`. El exportador acepta los mismos seis nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
 
-La opción `python replication/publish/edition.py --nine-facts` coteja las 35 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json`, `earningsCdf.json` y `pensions.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
+La opción `python replication/publish/edition.py --ten-facts` coteja las 35 tablas completas y genera los archivos candidatos. También se admite el nombre anterior `--nine-facts`. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json`, `earningsCdf.json` y `pensions.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
 
 El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

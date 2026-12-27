@@ -642,7 +642,9 @@ async function test(){
     await p.click('.brand');
     await p.click('a.factsLink');
     await p.waitForSelector('.factPlot svg');
-    assert.equal(await p.locator('.factNav a').count(),9);
+    assert.equal(await p.locator('.factNav a').count(),10);
+    assert(await p.locator('.factNav a span').evaluateAll(numbers=>numbers.every(n=>n.clientHeight<=parseFloat(getComputedStyle(n).lineHeight)+1)));
+    assert((await text('.factNav a[href="#hechos/temporales"]')).includes('contrato temporal'));
     await p.click('[data-option="epen"]');
     await p.locator('.factCanvas').press('Home');
     assert.equal(await p.innerText('.factReading b'),'2023');
@@ -712,6 +714,29 @@ async function test(){
         assert((await text('.categoryBars')).includes('855 829'));
       }
     }
+    await p.click('.factNav a[href="#hechos/pensiones"]');
+    await p.waitForSelector('.pensionGap');
+    assert(p.url().endsWith('#hechos/pensiones/2025/total'));
+    assert.deepEqual(await p.locator('.gapRule strong').allTextContents(),['39,6 %','60,4 %','5,6 %','94,4 %']);
+    assert((await text('.gapTotal')).includes('11 796 761'));
+    assert.equal(await p.locator('.factLinks a').count(),2);
+    assert((await csv(2,'[data-fact-csv]')).includes('11796761'));
+    await png('[data-fact-png]');
+    const factsWidth=p.viewportSize();
+    await p.setViewportSize({width:360,height:780});
+    await fits();
+    const pensionShares=await p.locator('.gapRule svg').evaluateAll(rows=>rows.map(r=>
+      r.querySelector('rect').getBoundingClientRect().width/r.getBoundingClientRect().width));
+    assert(Math.abs(pensionShares[0]-.396)<.001 && Math.abs(pensionShares[1]-.056)<.001);
+    assert.equal(await p.locator('.factNav select').inputValue(),'pensiones');
+    await p.selectOption('.factTools [data-field="0"]','2022');
+    await p.selectOption('.factTools [data-field="1"]','rural');
+    assert(p.url().endsWith('#hechos/pensiones/2022/rural'));
+    await p.click('[data-fact-view="table"]');
+    assert.equal(await p.locator('.factPlot tbody tr').count(),2);
+    await fits();
+    await p.click('[data-fact-view="chart"]');
+    await p.setViewportSize(factsWidth);
     await click('nav','businesses');
     await p.waitForSelector('.businessSummary');
     assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['S/ 2,689','S/ 1,149','S/ 1,090']);

@@ -3,18 +3,20 @@ import {factChart} from './factsData.js';
 import {exportImage} from './figures.js';
 
 const topics = {
-  movilidad: ['Movilidad', 'Mobility'],
-  contratos: ['Contratos', 'Contracts'],
-  pobreza: ['Pobreza', 'Poverty'],
-  edad: ['Edad', 'Age'],
-  subempleo: ['Subempleo', 'Underemployment'],
-  ingresos: ['Ingresos', 'Earnings'],
-  temporales: ['Al año', 'One year on'],
-  tamano: ['Tamaño', 'Firm size'],
-  creacion: ['Creación', 'Job creation']
+  movilidad: ['Destinos del asalariado informal', 'Where informal employees go next'],
+  contratos: ['Contratos de los nuevos puestos', 'Contracts for new hires'],
+  pobreza: ['Informalidad y pobreza monetaria', 'Informal work and poverty'],
+  edad: ['Tipo de empleo por edad', 'Employment type by age'],
+  subempleo: ['Subempleo por ingresos y horas', 'Underemployment by pay and hours'],
+  ingresos: ['Ingresos antes de formalizarse', 'Earnings before formal employment'],
+  temporales: ['Un año después del contrato temporal', 'A year after a temporary contract'],
+  tamano: ['Informalidad asalariada por tamaño de empresa', 'Informal employees by firm size'],
+  creacion: ['Creación de empleo por tamaño de empresa', 'Job creation by firm size'],
+  pensiones: ['Quiénes no aportan a pensiones', 'Workers without pension contributions']
 };
 const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles',
-  subempleo:'underemployment', ingresos:'mobility', temporales:'transitions', tamano:'salariedSize', creacion:'payrollCreation'};
+  subempleo:'underemployment', ingresos:'mobility', temporales:'transitions', tamano:'salariedSize', creacion:'payrollCreation',
+  pensiones:'pensions'};
 const num = i => String(i+1).padStart(2,'0');
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 
@@ -59,8 +61,9 @@ export async function showFacts({root, session, l, file, download}) {
         const nav = content.querySelector('.factNav');
         nav.innerHTML = page.facts.map((fact,i)=>`<a href="#hechos/${fact.id}" ${fact.id===id?'aria-current="page"':''}>
           <span>${num(i)}</span> ${l(...topics[fact.id])}</a>`).join('') +
-          `<select aria-label="${l('Elegir un hecho','Choose a fact')}">${page.facts.map((f,i)=>
-            `<option value="${f.id}" ${f.id===id?'selected':''}>${num(i)} / ${num(page.facts.length-1)} — ${l(...topics[f.id])}</option>`
+          `<span class="factSelected" aria-hidden="true">${num(page.facts.indexOf(selected))} — ${l(...topics[id])}</span>
+          <select aria-label="${l('Elegir un hecho','Choose a fact')}">${page.facts.map((f,i)=>
+            `<option value="${f.id}" ${f.id===id?'selected':''}>${num(i)} — ${l(...topics[f.id])}</option>`
           ).join('')}</select>`;
         nav.querySelector('select').onchange = e=>{location.hash = '#hechos/'+e.target.value};
         content.querySelector('h2').textContent = selected.title;
@@ -170,6 +173,24 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
   draw();
 }
 
+function splitBars({bars,columns,total,gap},fmt,l){
+  const summary=l('Sin aporte reciente','No recent contribution');
+  return `<div class="pensionGap">
+    <div class="gapTotal">${summary} <strong>${fmt(total,'count')}</strong>
+    <span>${fmt(gap,'pct')}${l(' de los trabajadores clasificados',' of classified workers')}</span></div>
+    ${bars.map(({name,value,other},i)=>`<div class="gapRule">
+      <h3>${name}</h3>
+      <svg aria-hidden="true" viewBox="0 0 100 10" width="100%" height="20" preserveAspectRatio="none">
+        <rect width="${value}" height="10" fill="var(--informal)"/>
+        <rect x="${value}" width="${other}" height="10" fill="var(--formal)"/>
+      </svg>
+      ${[0,1].map(j=>`<div><span>${columns[j].name}</span>
+        <strong>${fmt(columns[j].values[i],'pct')}</strong>
+        <small>${fmt(columns[j+2].values[i],'count')}${l(' personas',' workers')}</small></div>`).join('')}
+    </div>`).join('')}
+  </div>`;
+}
+
 function renderBars({figure,session,l,id,payload,download},chart) {
   const fmt=(v,type)=>{
     if(v==null)return '—';
@@ -191,6 +212,8 @@ function renderBars({figure,session,l,id,payload,download},chart) {
         ${columns.map(c=>`<th scope="col">${c.name}</th>`).join('')}</tr></thead><tbody>
         ${bars.map(({name},i)=>`<tr><th scope="row">${name}${mark(i)}</th>${columns.map(c=>`<td>${fmt(c.values[i],c.type)}</td>`).join('')}</tr>`).join('')}
         </tbody></table></div>`;
+    }else if(chart.split){
+      content=splitBars(chart,fmt,l);
     }else{
       const values=bars.map(b=>b.value);
       const min=Math.min(0,...values), max=chart.ceiling??Math.max(0,...values);

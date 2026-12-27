@@ -6,7 +6,7 @@ import {parseFacts} from './public/factsMarkdown.js';
 
 const read = file => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
 const files = {movilidad: 'mobility', pobreza: 'poverty', edad: 'ageProfiles', subempleo: 'underemployment', ingresos: 'mobility', contratos: 'payrollContracts'};
-Object.assign(files,{temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation'});
+Object.assign(files,{temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation',pensiones:'pensions'});
 const routes = {...files, contratos:'transitions',tamano:'tendencias',creacion:'payroll'};
 const data = Object.fromEntries([...new Set(Object.values(files))].map(file => [file, JSON.parse(read(file + '.json'))]));
 const years = (first, last) => Array.from({length: last - first + 1}, (_, i) => String(first + i));
@@ -164,10 +164,33 @@ for(const [y,d] of Object.entries(data.payrollCreation.data)){
 }
 assert.deepEqual(chart('creacion').bars.map(b=>b.value),[216354,-6222,-3233,17771,-14890]);
 
+const gap=chart('pensiones');
+figures.pensiones=[gap.gap,...gap.bars.flatMap(b=>[b.value,b.other])];
+assert.deepEqual(figures.pensiones.map(round),[78.8,39.6,60.4,5.6,94.4]);
+assert.equal(gap.total,11796761);
+assert.equal(gap.selected,'2025/total');
+assert.equal(chart('pensiones','2020/invalid').selected,gap.selected);
+for(const year of data.pensions.years)for(const area of ['total','urban','rural']){
+  const filter=year+'/'+area;
+  const view=chart('pensiones',filter);
+  assert.equal(view.selected,filter);
+  assert.deepEqual(view.columns.map(c=>c.values),chart('pensiones',filter,en).columns.map(c=>c.values));
+  for(const [i,rule] of ['baseline','fietz'].entries()){
+    const row=data.pensions.data[rule][area][year].all;
+    const [mandated,exempt,mandatedCount,exemptCount,total]=view.columns.map(c=>c.values[i]);
+    assert(Math.abs(mandated+exempt-100)<1e-8);
+    assert(Math.abs(mandated*view.gap/100-row.mandatedNo.estimate)<1e-6);
+    assert(Math.abs(exempt*view.gap/100-row.exemptNo.estimate)<1e-6);
+    assert.equal(mandatedCount+exemptCount,total);
+    assert.equal(total,Math.round(row.contributes.base*(1-row.contributes.estimate/100)));
+  }
+}
+
 for (const lang of ['es', 'en']) {
   const page = parseFacts(read('hechos/' + lang + '.md'));
   assert.ok(page.title && page.intro);
-  assert.equal(page.facts.length,9);
+  assert.equal(page.facts.length,10);
+  assert.equal(page.facts.at(-1).id,'pensiones');
   assert.deepEqual(page.facts.slice(5,7).map(f=>f.id),['contratos','temporales']);
   for (const {id, title, lead, body, links} of page.facts) {
     assert.ok(title && lead && links.length && links.every(link => link.label && link.href.split('/')[0]==='#'+routes[id]));

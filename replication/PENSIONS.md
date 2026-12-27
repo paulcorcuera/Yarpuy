@@ -31,6 +31,17 @@ En la muestra nacional se clasificaron 46 793 personas, equivalentes a 14 966 41
 | Aportantes entre los asalariados formales obligados | 86,51 | 89,13 |
 | Aportantes entre los asalariados informales obligados | 4,74 | 15,95 |
 
+## Décimo hecho estilizado
+
+El [gráfico de trabajadores sin aporte reciente](https://yarpuy.pe/#hechos/pensiones/2025/total?lang=es) muestra las dos reglas juntas. En cada año y ámbito toma como denominador a todos los trabajadores clasificados que no declararon un aporte en el mes de la entrevista ni en el anterior. En 2025 fueron 11,80 millones, el 78,82 % de los clasificados en el país.
+
+| Entre quienes no declararon un aporte reciente en 2025 | Base (%) | Fietz y coautores (%) |
+|---|---:|---:|
+| Obligados sin aporte (incumplimiento según la regla) | 39,61 | 5,58 |
+| Sin obligación de aportar según la regla | 60,39 | 94,42 |
+
+Para reproducirlo en `pensions.json`, elige la regla, el ámbito, el año y el grupo `all`. Llama `M` a `mandatedNo.estimate` y `E` a `exemptNo.estimate`. Las dos cifras del gráfico son `100 × M / (M + E)` y `100 × E / (M + E)`. Redondea solo al final. El cambio de regla modifica la clasificación de las mismas personas. La comparación no identifica por qué no aportaron ni cuánto aumentaría la cobertura con otra norma.
+
 ## Denominadores y precisión
 
 Las cuatro categorías suman 100 % de las personas clasificadas de cada grupo, año y ámbito. Los porcentajes de obligados (`mandated`) y aportantes (`contributes`) también usan como base a todos los clasificados. Las tasas de aporte entre obligados (`compliance`) y entre quienes no tienen obligación estimada (`voluntary`) usan como base solo al grupo respectivo. La cobertura de la clasificación (`coverage`) divide el número expandido de clasificados por el de elegibles.

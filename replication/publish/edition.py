@@ -55,7 +55,7 @@ def verify_inputs():
     return records
 
 
-def assemble(contracts_only=False, *, nine_facts=False, intermediate=None):
+def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
     proof = EDITION / "releases/comparison.json"
     require(not EDITION.exists(), "Ya existe work/edition. Conserve o retire la copia anterior antes de continuar.")
     versions = sources()
@@ -85,14 +85,14 @@ def assemble(contracts_only=False, *, nine_facts=False, intermediate=None):
     public = EDITION / "public"
     shutil.copytree(ROOT / "public", public)
     additions = {"payrollContracts.json"}
-    if nine_facts:
+    if ten_facts:
         additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json",
                           "earningsCdf.json", "pensions.json"})
     for row in coverage:
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":
             continue
-        if (contracts_only or nine_facts) and asset not in additions:
+        if (contracts_only or ten_facts) and asset not in additions:
             continue
         shutil.copyfile(CANDIDATE / asset, public / asset)
     for name in ("test_hechos.mjs", "test.cjs", "serve.ps1", "LICENSE", "README.md", "package.json", "preview.js"):
@@ -103,7 +103,7 @@ def assemble(contracts_only=False, *, nine_facts=False, intermediate=None):
     assets = release.inventory(public)
     report = dict(revision=git(ROOT, "rev-parse", "HEAD"), files=assets, code=release.implementation(),
                   sources=versions, intermediate=intermediate, comparison=results, passed=True)
-    if contracts_only or nine_facts:
+    if contracts_only or ten_facts:
         base = json.loads((release.RELEASES / "83316a9.json").read_bytes())
         extra = {name for name in assets.keys() - base["files"].keys() if name.endswith(".json")}
         require(extra == additions, "Los cuadros adicionales no corresponden a la edición seleccionada")
@@ -122,7 +122,7 @@ if __name__ == "__main__":
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--contracts-only", action="store_true",
                      help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
-    mode.add_argument("--nine-facts", action="store_true",
-                      help="Cotejar todo y conservar las series de 83316a9 al añadir contratos, tamaños, negocios e ingresos líquidos")
+    mode.add_argument("--ten-facts", "--nine-facts", action="store_true",
+                      help="Cotejar los diez hechos y conservar las series de 83316a9 al añadir contratos, tamaños, negocios, ingresos netos y pensiones")
     args = cli.parse_args()
-    assemble(args.contracts_only, nine_facts=args.nine_facts)
+    assemble(args.contracts_only, ten_facts=args.ten_facts)

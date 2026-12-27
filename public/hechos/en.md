@@ -1,4 +1,4 @@
-# Nine facts about employment in Peru
+# Ten facts about employment in Peru
 
 Where do informal employees work a year later? What contracts do new hires have when they join a private payroll? We explore these questions using national data from INEI’s ENAHO and EPEN surveys and MTPE’s electronic payroll.
 
@@ -103,3 +103,14 @@ Firms with at least 501 jobs recorded the highest gross creation, adding 855,829
 *How to read this.* We sum monthly gains and losses by each firm’s size at the start of each month. Entrants are classified by size on arrival. A firm that hires one worker and loses another in the same month has no change in its job count. Use the selector to compare creation, destruction, net change and December-to-December totals.
 
 [Jobs on the private payroll](#payroll)
+
+<!-- pensiones -->
+## Four in ten workers without a recent pension contribution are employees
+
+In 2025, 78.8% of classified workers in Peru reported no recent pension contribution. If all employees are required to contribute, **39.6% of noncontributors were out of compliance**. Under the definition used by Fietz and coauthors, **the figure was 5.6%**.
+
+Among noncontributors, 60.4% were outside the mandate under the baseline and 94.4% under the definition used by Fietz and coauthors. Their definition covers all public employees but includes private employees and employers only in firms with more than 100 workers.
+
+*How to read this.* Each bar covers the same workers aged 15 to 65 who reported no contribution in the interview month or the previous month. Both rules are assumptions. The comparison cannot determine individual legal obligations or explain why a worker did not contribute.
+
+[All employees](#pensions/total/mix/all/2025) · [Fietz and coauthors’ definition](#pensions/total/mix/all/2025/fietz)

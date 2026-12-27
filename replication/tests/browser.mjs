@@ -261,10 +261,17 @@ if(data.salariedSize){
   const sizes=data.salariedSize.data.epen[2025].total;
   pct.tamano=[sizes[1],sizes.at(-1),data.salariedSize.private2025.at(-1)].map(r=>100*r.people/r.salaried);
   pct.creacion=[];
+  if(data.pensions?.data.baseline){
+    const rules=['baseline','fietz'].map(k=>data.pensions.data[k].total[2025].all);
+    const missing=100-rules[0].contributes.estimate;
+    pct.pensiones=[missing,...rules.map(r=>100*r.mandatedNo.estimate/missing),
+      ...rules.map(r=>100*r.exemptNo.estimate/missing)];
+  }
   // Las descargas incluyen el denominador y todos los componentes, aun si solo
   // una serie determina el largo de cada barra.
   for(const l of [es,en])for(const [id,file] of Object.entries({
-    temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation'
+    temporales:'transitions',tamano:'salariedSize',creacion:'payrollCreation',
+    ...(pct.pensiones?{pensiones:'pensions'}:{})
   })){
     const payload=data[file],model=factChart(id,'',payload,l);
     let csv;
@@ -275,7 +282,12 @@ if(data.salariedSize){
     for(const [i,row] of csv.slice(1).entries()){
       assert.equal(row[0],model.periods[i]);
       for(const [j,c] of model.columns.entries())same(row[j+1],c.values[i],id);
-      if(id!=='creacion')same(row[1],100*row[2]/row[3],id);
+      if(id==='pensiones'){
+        same(row[1]+row[2],100,id);
+        same(row[3]+row[4],row[5],id);
+        same(row[1],pct.pensiones[1+i],id);
+        same(row[2],pct.pensiones[3+i],id);
+      }else if(id!=='creacion')same(row[1],100*row[2]/row[3],id);
       else {
         same(row[1],row[2]-row[3],id);
         same(row[4],row[1]+row[5],id);

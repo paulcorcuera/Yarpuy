@@ -247,6 +247,36 @@ function jobCreation(payload,option='',l) {
   });
 }
 
+function pensionGap(payload,option='',l) {
+  const [y,a]=option.split('/');
+  const year=chooser(l('Año','Year'),y,payload.years.slice().reverse().map(String));
+  const area=chooser(l('Ámbito','Area'),a,[['total',l('Nacional','National')],
+    ['urban',l('Urbano','Urban')],['rural',l('Rural','Rural')]]);
+  const rows=['baseline','fietz'].map(rule=>payload.data[rule][area.value][year.value].all);
+  // The same noncontributors form the entire denominator under each rule.
+  const shares=rows.map(({mandatedNo:m,exemptNo:e})=>100*m.estimate/(m.estimate+e.estimate));
+  const gap=100-rows[0].contributes.estimate;
+  const total=Math.round(rows[0].contributes.base*gap/100);
+  const required=rows.map(r=>Math.round(r.mandatedNo.base*r.mandatedNo.estimate/100));
+  const columns=[
+    column(l('Incumplimiento','Noncompliance'),'pct',shares),
+    column(l('Sin obligación','Outside the mandate'),'pct',shares.map(v=>100-v)),
+    column(l('Obligados sin aporte','Mandated noncontributors'),'count',required),
+    column(l('No obligados sin aporte','Noncontributors outside the mandate'),'count',required.map(n=>total-n)),
+    column(l('Total sin aporte','All noncontributors'),'count',rows.map(()=>total))
+  ];
+  const scope=area.items.find(([key])=>key===area.value)[1];
+  return barModel([year,area],l('Criterio de obligación','Mandate definition'),
+    [l('Todos los asalariados','All employees'),'Fietz et al.'],columns,0,1,{
+      split:true,gap,total,
+      title:l('De quienes no aportaron a pensiones, ¿cuántos estaban obligados a hacerlo?',
+        'How many noncontributors were required to contribute?'),
+      source:'INEI — ENAHO — '+scope+' — '+year.value,
+      note:l('Cada barra representa al mismo grupo de trabajadores sin aporte reciente. Se omite 2020 por falta de fechas de aporte.',
+        'Both bars represent the same workers without a recent contribution. Missing contribution dates prevent an estimate for 2020.')
+    });
+}
+
 export function factChart(id, option, payload, l) {
   const base = {unit: '%', digits: 1, options: [], selected: ''};
   switch (id) {
@@ -259,6 +289,7 @@ export function factChart(id, option, payload, l) {
     case 'temporales': return temporaryOutcomes(payload, option, l);
     case 'tamano': return byWorkplaceSize(payload, option, l);
     case 'creacion': return jobCreation(payload, option, l);
+    case 'pensiones': return pensionGap(payload, option, l);
     default: throw new Error(l('Hecho desconocido', 'Unknown fact') + ' ' + id);
   }
 }

@@ -3,7 +3,7 @@
 const routes = {
   movilidad: 'mobility', contratos: 'transitions', pobreza: 'poverty', edad: 'ageProfiles',
   subempleo: 'underemployment', ingresos: 'mobility', temporales: 'transitions',
-  tamano: 'tendencias', creacion: 'payroll'
+  tamano: 'tendencias', creacion: 'payroll', pensiones: 'pensions'
 };
 
 export function inline(text) {

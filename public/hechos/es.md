@@ -1,4 +1,4 @@
-# Nueve hechos sobre el empleo en el Perú
+# Diez hechos sobre el empleo en el Perú
 
 ¿Qué pasa un año después de tener un empleo asalariado informal? ¿Con qué tipo de contrato se ingresa a la planilla privada? Exploramos estas preguntas con datos nacionales de la ENAHO y la EPEN del INEI y de la Planilla Electrónica del MTPE.
 
@@ -103,3 +103,14 @@ Las empresas de 501 puestos o más registraron la mayor creación bruta, con 855
 *Cómo leerlo.* Se suman los aumentos y las reducciones mensuales del número de puestos de cada empresa según su tamaño al inicio del mes. Para las que entran se usa el tamaño de llegada. Una empresa que contrata y pierde a una persona en el mismo mes mantiene su número de puestos. El selector permite comparar creación, destrucción, saldo y variación entre diciembres.
 
 [Puestos en la planilla privada](#payroll)
+
+<!-- pensiones -->
+## Cuatro de cada diez trabajadores sin aporte a pensiones son asalariados
+
+En 2025, el 78,8 % de los trabajadores clasificados en el Perú no declaró un aporte reciente a pensiones. Entre quienes no aportaron, **el incumplimiento alcanzó el 39,6 %** si se considera obligados a todos los asalariados. Con el criterio de Fietz y coautores, **la cifra fue de 5,6 %**.
+
+Entre quienes no aportaron, el 60,4 % quedaba fuera de la obligación según el criterio base y el 94,4 % según Fietz y coautores. Estos últimos incluyen a todos los asalariados públicos, pero solo a los asalariados privados y empleadores de empresas con más de 100 trabajadores.
+
+*Cómo leerlo.* Cada barra representa a las mismas personas de 15 a 65 años sin aporte declarado en el mes de la entrevista o en el anterior. Las dos reglas son supuestos. La comparación no determina la obligación legal de cada persona ni explica por qué no aportó.
+
+[Todos los asalariados](#pensions/total/mix/all/2025) · [Criterio de Fietz y coautores](#pensions/total/mix/all/2025/fietz)

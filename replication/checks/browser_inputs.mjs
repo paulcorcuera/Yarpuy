@@ -52,12 +52,12 @@ export function inputs(folder, tables=null){
   const sizeFacts=!tables && (!archived || existsSync(resolve(folder,'salariedSize.json')));
   if(sizeFacts)for(const file of ['salariedSize','payrollCreation','businesses','transitions','netEarnings'])load(file);
   if(!tables&&(!archived||existsSync(resolve(folder,'earningsCdf.json'))))load('earningsCdf');
-  if(!tables&&(!archived||existsSync(resolve(folder,'pensions.json'))))load('pensions');
+  const pensions=!tables&&(!archived||existsSync(resolve(folder,'pensions.json')))&&load('pensions');
   if(!tables) for(const lang of ['es','en']) {
     const article=read(resolve(site,'hechos/'+lang+'.md'));
     hashes[lang]=digest(article);
     const count=article.match(/<!--\s*[\w-]+\s*-->/g)?.length;
-    assert.equal(count,sizeFacts?9:hasContracts?6:5,'Artículos y datos deben pertenecer a la misma edición');
+    assert.equal(count,pensions?.data?.baseline?10:sizeFacts?9:hasContracts?6:5,'Artículos y datos deben pertenecer a la misma edición');
   }
   for (let i=0;i<hires.length;i++) {
     const r=hires[i];
