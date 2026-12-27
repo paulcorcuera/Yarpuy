@@ -1,7 +1,7 @@
 # Home
 
 <!-- inicio.intro -->
-Yarpuy is an independent observatory studying employment, earnings and inequality in Peru. We use INEI surveys and the {{planilla}}.
+Yarpuy is an independent observatory founded by Paul J. Corcuera to study Peru’s labor market. It uses INEI surveys and the open data release of MTPE’s electronic payroll. To learn more about Yarpuy, click [here](#about). To learn more about the data sources, click [here](#methods).
 
 <!-- inicio.territories -->
 How does my region compare with Peru?

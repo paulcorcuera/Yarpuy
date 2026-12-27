@@ -1887,7 +1887,14 @@ async function test(){
         for(const [page,selector] of Object.entries({inicio:'.opening',perfil:'.regionalQuality',perspective:'#perspectiveAmount',home:'.snapshot',gender:'.genderScatter circle',mobility:'.destinations',surveyGaps:'.gapMark',methods:'.methods'})){
           await p.goto(base+'#'+page);
           await p.waitForSelector(selector);
-          if(['inicio','home','methods'].includes(page)){
+          if(page==='inicio'){
+            const links=p.locator('[data-copy="inicio.intro"] a');
+            const here=lang?'here':'aquí';
+            assert.deepEqual(await links.allTextContents(),[here,here]);
+            assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),['#about','#methods']);
+            assert.notEqual(await links.first().getAttribute('aria-label'),await links.last().getAttribute('aria-label'));
+          }
+          if(['home','methods'].includes(page)){
             const link=p.locator('#studies .payrollSource');
             assert.equal(await link.getAttribute('href'),payrollSourceUrl);
             assert.equal(await link.getAttribute('target'),'_blank');

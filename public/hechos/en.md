@@ -1,6 +1,6 @@
 # Ten facts about employment in Peru
 
-Where do informal employees work a year later? What contracts do new hires have when they join a private payroll? We explore these questions using national data from INEI’s ENAHO and EPEN surveys and MTPE’s electronic payroll.
+These charts show how working conditions vary across workers and firms.
 
 <!-- movilidad -->
 ## More informal employees move into self-employment than into formal wage work

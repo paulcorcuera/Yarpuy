@@ -1,5 +1,5 @@
 // Editable text can change independently of charts and the active selection.
-import {topics} from './labels.js';
+import {labels,topics} from './labels.js';
 import {inline} from './factsMarkdown.js';
 import {indexMethod,wageNote} from './changes.js';
 
@@ -54,7 +54,7 @@ function payrollSource(l){
     'MTPE’s open data release of the electronic payroll')}</a>`;
 }
 
-const tokens={'inicio.intro':['planilla'],'home.source':['planilla'],'methods.guide':['planilla','indice','rmv']};
+const tokens={'home.source':['planilla'],'methods.guide':['planilla','indice','rmv']};
 const snippets={planilla:payrollSource,indice:indexMethod,rmv:wageNote};
 
 function parse(source,l){
@@ -80,7 +80,12 @@ function parse(source,l){
     if(found.length!==required.length||required.some(t=>!found.includes('{{'+t+'}}'))){
       throw Error(name+' · '+l('Revisa las etiquetas','Check placeholders')+' '+required.map(t=>'{{'+t+'}}').join(' '));
     }
-    const format=text=>inline(text).replace(/\[([^\[\]<>]+)\]\((#[a-zA-Z]+(?:\/[\w,-]+)*)\)/g,'<a href="$2">$1</a>')
+    const format=text=>inline(text).replace(/\[([^\[\]<>]+)\]\((#[a-zA-Z]+(?:\/[\w,-]+)*)\)/g,(_,label,href)=>{
+      // Distinguish the two “here” links for readers navigating by link name.
+      const describe=name==='inicio.intro' && (href==='#about'||href==='#methods');
+      const aria=describe?` aria-label="${label} — ${l(...labels[href.slice(1)])}"`:'';
+      return `<a href="${href}"${aria}>${label}</a>`;
+    })
       .replace(/\{\{(\w+)\}\}/g,(_,tag)=>snippets[tag](l));
     const blocks=text?text.split(/\n{2,}/):[];
     const html=blocks.map(block=>{

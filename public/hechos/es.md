@@ -1,6 +1,6 @@
 # Diez hechos sobre el empleo en el Perú
 
-¿Qué pasa un año después de tener un empleo asalariado informal? ¿Con qué tipo de contrato se ingresa a la planilla privada? Exploramos estas preguntas con datos nacionales de la ENAHO y la EPEN del INEI y de la Planilla Electrónica del MTPE.
+Estos gráficos muestran cómo varían las condiciones laborales entre trabajadores y empresas.
 
 <!-- movilidad -->
 ## Más asalariados informales pasan al trabajo independiente que al empleo asalariado formal

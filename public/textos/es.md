@@ -1,7 +1,7 @@
 # Inicio
 
 <!-- inicio.intro -->
-Yarpuy es un observatorio independiente que estudia el empleo, los ingresos y la desigualdad en el Perú. Usamos encuestas del INEI y la {{planilla}}.
+Yarpuy es un observatorio independiente, fundado por Paul J. Corcuera, que estudia el mercado laboral peruano. Utiliza encuestas del INEI y la versión de datos abiertos de la Planilla Electrónica del MTPE. Para conocer más sobre Yarpuy, haga clic [aquí](#about). Para conocer más sobre las fuentes de datos utilizadas, haga clic [aquí](#methods).
 
 <!-- inicio.territories -->
 ¿Cómo se compara mi región con el país?

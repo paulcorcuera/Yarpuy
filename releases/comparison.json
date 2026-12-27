@@ -1116,7 +1116,7 @@
     "mobility.js": "33da51d1173b25d1f560501e3a03fe4dbefb6b7cbc5842d25c448a946bbe6487",
     "mobility.json": "ebe0c45405ecfe5654abff77e058d53b754dcf5d3139f0c71cb1f034c5930f33",
     "netEarnings.json": "75841ac0b65888ec2e02cf82c1b186dbde069bcc5625af629f21b854dd97b351",
-    "pageCopy.js": "5a5c215d917b1989c6a65d054a5e0a80176e98023048cc1ca58f79fe61bd6dfd",
+    "pageCopy.js": "1181f1fd844148c3ee3717174776574b940cc18e1f55bead6be14d64536acf72",
     "panels.js": "13ac1b7faa31b948afcdbef8337bbcdba2515cc83e51379e655b1a66af19bfa0",
     "payrollContracts.json": "8cd14b860d773aed4a58f25ec778a9d5f496ae865aa787d4fdf08f8c9cedf4e8",
     "payrollCreation.json": "bdd88f1f0b68508977e2d970dee321eecd956ace78995b81cbd31d4e02eec0a9",
@@ -1817,7 +1817,7 @@
   },
   "passed": true,
   "retained_from": "83316a9f3d8e230f31dbdd810ba273afa4fc90a3",
-  "revision": "c1cae0e866b1bce4f10a3f8fea649aecfaaf863b",
+  "revision": "32339560e6c83177c09718b31fe0935e57d8043a",
   "scope": "businesses.json+earningsCdf.json+netEarnings.json+payrollContracts.json+payrollCreation.json+pensions.json+salariedSize.json",
   "sources": [
     {
