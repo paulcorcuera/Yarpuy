@@ -11,12 +11,14 @@
 }
 .study .dataOrigin{font-size:15px;font-weight:600;color:var(--teal)}
 .businessSummary{padding:17px 20px;margin:18px 0;background:var(--surface);border-left:3px solid var(--teal)}
-.businessSummary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0}
+.businessSummary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}
 .businessSummary dl div{display:flex;flex-direction:column;justify-content:space-between}
 .businessSummary dt,.study .businessSummary p{font-size:13px;color:var(--muted);margin:0}
 .businessSummary dd{color:var(--teal);font-weight:600;font-size:clamp(20px,2.4cqi,27px);margin:4px 0 0}
 @container(max-width:740px){
-  .businessSummary dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .businessSummary dl{grid-template-columns:1fr;gap:8px}
+  .businessSummary dl div{flex-direction:row;align-items:center;gap:12px}
+  .businessSummary dd{margin:0;white-space:nowrap}
   .businessSummary{padding:13px}
   #main .businessTools label:has(#business-metric){grid-column:1/-1;width:100%;min-width:0}
   .businessTools select{width:100%}

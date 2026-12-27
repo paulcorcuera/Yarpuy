@@ -23,7 +23,7 @@ def survey(year):
     module[FIELDS] = module[FIELDS].apply(pd.to_numeric)
     module = module[module.activida == 1].rename(columns={"mes": "interview"})
     require(set(module.interview) == set(range(1, 13)), f"{year}: cobertura mensual incompleta")
-    fields = "anio edad mes area resident ocupado independiente p507 peso fac500a he_estrato he_upm"
+    fields = "anio edad mes area resident ocupado independiente p507 p530a ingreso peso fac500a he_estrato he_upm"
     roster = pd.read_csv(ENAHO / f"personas_{year}.csv", usecols=KEY + fields.split(),
                          dtype=dict.fromkeys(KEY, str), float_precision="round_trip")
     d = roster.merge(module, on=KEY, how="left", validate="one_to_one")
@@ -41,6 +41,8 @@ def survey(year):
     for name, column in zip(("e13a", "e13b", "e13c"), SALES):
         complete &= ~d[name].gt(0) | observed[column].notna()
     d["profit"] = d.e25t3
+    # Aplicar la misma regla de validez que el padrón ENAHO-Peru. Conservar ceros observados.
+    d["cash"] = d.p530a.where(d.p530a.abs().lt(99999))
     # E8A incluye un titular. E8C omite a ese titular en las bases de este período.
     d["unpaid"] = d.e8a - d.e8b - 1
     d["paid"] = d.e8b
@@ -49,6 +51,7 @@ def survey(year):
             & d.e8a.between(1, 9998) & d.paid.between(0, 9998)
             & d.unpaid.ge(0) & d.unpaid.eq(d.e8c))
     require((d.e25st4 - d.e25t1 - d.e25t2)[keep].eq(d.profit[keep]).all()
+            and np.allclose(d.cash[keep], d.ingreso[keep], equal_nan=True)
             and d.sales[keep].ge(0).all() and keep.sum() > 0.85 * owner.sum(),
             f"{year}: revisar ventas, hoja de control o enlace")
     return d, keep
@@ -79,6 +82,22 @@ def quantiles(design, indices, base, values, metric):
         yield name, base.n, None, base.people, values[order[j]], None, None, None, int(base.n < 100 or base.psus < 30)
 
 
+def observations(d, design, selected, key, shares, metrics, prefix=""):
+    indices = np.flatnonzero(selected)
+    base = design.domain(indices)
+    require(base.n >= 30, f"Muestra insuficiente en {key} {prefix}")
+    yield *key, prefix + "people", *design.estimate(base)
+    for name, event in shares.items():
+        numerator = design.domain(np.flatnonzero(selected & event))
+        yield *key, prefix + name, *design.estimate(numerator, base)
+    for metric in metrics:
+        values = d[metric].to_numpy(dtype=float)[indices]
+        yield *key, prefix + metric, *mean(design, indices, base, values)
+        if metric in ("sales", "profit", "cash"):
+            for name, *stats in quantiles(design, indices, base, values, metric):
+                yield *key, prefix + name, *stats
+
+
 def results(years):
     for year in years:
         if year == 2020:  # No hay entrevistas del módulo entre abril y agosto.
@@ -88,23 +107,15 @@ def results(years):
         shares = {"withUnpaid": d.withUnpaid, "zeroSales": d.sales.eq(0),
                   "zeroProfit": d.profit.eq(0), "negativeProfit": d.profit.lt(0),
                   "nonpositiveProfit": d.profit.le(0)}
+        common_shares = {"nonpositiveProfit": shares["nonpositiveProfit"]}
         for area, mask in [("total", keep), ("urban", keep & d.area.eq(0)), ("rural", keep & d.area.eq(1))]:
             for group, selected in [("all", mask), ("registered", mask & d.e1.isin((1, 2))),
                                     ("unregistered", mask & d.e1.eq(3))]:
-                selected_rows = np.flatnonzero(selected)
-                base = design.domain(selected_rows)
                 key = year, "00", area, group
-                require(base.n >= 30, f"Muestra insuficiente en {key}")
-                yield *key, "people", *design.estimate(base)
-                for name, event in shares.items():
-                    numerator = design.domain(np.flatnonzero(selected & event))
-                    yield *key, name, *design.estimate(numerator, base)
-                for metric in ("sales", "profit", "paid", "unpaid"):
-                    v = d[metric].to_numpy(dtype=float)[selected_rows]
-                    yield *key, metric, *mean(design, selected_rows, base, v)
-                    if metric in ("sales", "profit"):
-                        for row in quantiles(design, selected_rows, base, v, metric):
-                            yield *key, *row
+                yield from observations(d, design, selected, key, shares, ("sales", "profit", "paid", "unpaid"))
+                # Recalcular los tres montos sobre los mismos titulares con P530A válida.
+                yield from observations(d, design, selected & d.cash.notna(), key, common_shares,
+                                        ("sales", "profit", "cash"), "common.")
 
 
 if __name__ == "__main__":

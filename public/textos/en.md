@@ -113,15 +113,15 @@ Each estimate requires at least 30 responses, 10 clusters and a Kish effective s
 # Self-employed businesses
 
 <!-- businesses.intro -->
-How much do self-employed workers sell and how much do they earn after expenses? ENAHO also asks how many family members help in the business without pay.
+How much do self-employed workers sell, how much profit does the business make and how much does the owner earn in cash? ENAHO also records how many family members help without pay.
 
 <!-- businesses.reading -->
-Profit can compensate both the owner’s labor and capital invested in the business. Amounts are in current soles. The median shows what the business in the middle of the distribution reports.
+Sales are measured before costs. Net profit may compensate the owner’s labor and invested capital and include goods or services used by the household. Net cash earnings (P530A) exclude the value of that household use.
 
 <!-- businesses.method -->
 The sample covers the main nonfarm activity of employers and own-account workers aged 14 or older with complete ENAHO.04 records. Each observation represents an operator and their main activity. A business may have several operators. Area refers to place of residence. The annual weight is fac500a. The module lacks interviews from April through August 2020.
 
-Sales include goods sold and services provided in the preceding month, excluding own consumption. Net profit comes from the business accounts (E25T3), which may include production for household use. Unpaid family workers exclude the owner. RUC indicates reported tax registration of the business. Employment formality is measured separately.
+Sales include goods sold and services provided in the preceding month, excluding own consumption. Net profit comes from the business accounts (E25T3). Comparisons with net cash earnings from the employment module (P530A) require valid amounts for all three measures and use the same survey weight for each operator across series. Excluding missing amounts may change averages. Unpaid family workers exclude the owner. RUC indicates reported tax registration of the business. Employment formality is measured separately.
 
 # Age profiles
 
@@ -500,7 +500,7 @@ Employee counts use ENAHO module 500 item P507 (3, 4, 6) and EPEN item C310 (3, 
 
 {{rmv}} Historical percentiles use their own January–December average. Growth differences in percentage points use unrounded indices.
 
-The earnings curve in minimum wages shows smoothed density. The table and tooltips show observed cumulative percentages at each tenth of a minimum wage, including ties. The share below one minimum wage excludes earnings exactly at the threshold.
+The earnings curve shows smoothed density. The table and tooltips show the weighted share earning up to each S/ 100 or tenth of a minimum wage, including ties. Shares come directly from observed earnings. The share below one minimum wage excludes earnings exactly at the threshold.
 
 ## Wage costs and contributions
 

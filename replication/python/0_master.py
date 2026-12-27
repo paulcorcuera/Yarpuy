@@ -30,6 +30,7 @@ TOPICS = {
     "salariedSize": ("17_salariedSize", 2013, 2025),
     "businesses": ("19_businesses", 2013, 2025),
     "netEarnings": ("20_netEarnings", 2013, 2025),
+    "earningsCdf": ("21_earningsCdf", 2013, 2025),
     "payrollCreation": ("payroll_creation", 2021, 2025),
     "payroll": ("08_payroll", 2020, 2025),
     "contributions": ("09_contributions", 2024, 2025),
@@ -40,7 +41,7 @@ TOPICS = {
     "browser": ("18_browser", 2025, 2025),
 }
 PAYROLL = {"payroll", "contributions", "exposure", "gender", "variance", "levels", "benchmark", "payrollCreation"}
-PRICES = {"market", "growth", "earnings", "netEarnings", "trends", "surveyContributions"} | (PAYROLL - {"payrollCreation"})
+PRICES = {"market", "growth", "earnings", "netEarnings", "earningsCdf", "trends", "surveyContributions"} | (PAYROLL - {"payrollCreation"})
 
 
 def main():

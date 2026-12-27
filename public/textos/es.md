@@ -113,15 +113,15 @@ Se requiere un mínimo de 30 respuestas, 10 conglomerados y tamaño efectivo de 
 # Negocios de independientes
 
 <!-- businesses.intro -->
-¿Cuánto venden los negocios de los trabajadores independientes y cuánto les queda después de cubrir los gastos? El módulo de la ENAHO recoge también cuántas personas ayudan en el negocio familiar sin recibir pago.
+¿Cuánto venden los negocios de los independientes, qué ganancia obtienen y cuánto recibe el titular en dinero? La ENAHO también registra cuántas personas ayudan en el negocio familiar sin recibir pago.
 
 <!-- businesses.reading -->
-La ganancia puede remunerar tanto el trabajo del titular como el capital del negocio. Los montos están en soles de cada año. La mediana permite ver cuánto declara el negocio que queda en el centro de la distribución.
+Las ventas se miden antes de descontar los costos. La ganancia neta puede remunerar el trabajo y el capital del titular e incluir bienes o servicios destinados al hogar. El ingreso laboral neto monetario (P530A) excluye el valor de ese consumo.
 
 <!-- businesses.method -->
 Se estudia la actividad principal no agropecuaria de empleadores y trabajadores por cuenta propia de 14 años o más con datos completos en ENAHO.04. Cada registro representa a un titular y su actividad. Un negocio puede tener varios titulares. El ámbito corresponde a la residencia. El factor anual es fac500a. En 2020 faltan entrevistas del módulo de abril a agosto.
 
-Se suman las ventas de bienes y los ingresos por servicios del mes previo, sin autoconsumo. La ganancia neta corresponde al resultado de la cuenta del negocio (E25T3), que puede incluir producción destinada al hogar. El trabajo familiar sin pago excluye al titular. El RUC distingue el registro tributario declarado del negocio. La formalidad del empleo del titular se mide por separado.
+Se suman las ventas de bienes y los ingresos por servicios del mes previo, sin autoconsumo. La ganancia neta es el resultado de la cuenta del negocio (E25T3). Para comparar ambas medidas con el ingreso laboral neto monetario se exigen montos válidos en las tres variables, con el mismo peso para cada titular en las tres series. Se toma P530A del módulo de empleo. Excluir a quienes no declararon el monto puede cambiar los promedios. El trabajo familiar sin pago excluye al titular. El RUC distingue el registro tributario declarado del negocio. La formalidad del empleo del titular se mide por separado.
 
 # Perfiles por edad
 
@@ -500,7 +500,7 @@ Para contar asalariados se usan P507 del módulo 500 de ENAHO (3, 4 y 6) y C310 
 
 {{rmv}} El panel histórico de percentiles usa su propio promedio de enero a diciembre. La diferencia en puntos porcentuales se calcula con los índices sin redondear.
 
-En la distribución expresada en RMV, la curva es una densidad suavizada. La tabla y la consulta sobre la curva muestran el porcentaje observado con ingresos hasta cada décima de RMV, incluidos los empates. El cálculo de quienes reciben menos de una RMV excluye a quienes ganan exactamente una.
+La curva de ingresos es una densidad suavizada. La tabla y la consulta sobre la curva muestran el porcentaje ponderado con ingresos hasta cada S/ 100 o cada décima de RMV, incluidos los empates. Se calcula directamente con los ingresos observados. El cálculo de quienes reciben menos de una RMV excluye a quienes ganan exactamente una.
 
 ## Costo salarial y aportes
 

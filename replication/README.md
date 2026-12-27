@@ -79,6 +79,7 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `payrollCreation` | [Creación y destrucción de puestos por tamaño](payrollCreation.md), incluidos ajustes por reclasificación |
 | `businesses` | [Ventas, ganancias y personal de negocios independientes](NEGOCIOS.md), módulo ENAHO.04 |
 | `netEarnings` | [Ingresos laborales netos de asalariados](NET_EARNINGS.md), módulo 500 de la ENAHO |
+| `earningsCdf` | [Porcentaje acumulado en cada corte de S/ 100](EARNINGS_CDF.md), módulo 500 de la ENAHO |
 | `benchmark`, `gender` y `variance` | Comparaciones sectoriales, brechas por sexo y componentes de varianza |
 | `browser` | [Cálculos que realiza el visor](VERIFICACION.md), incluidos índices, variaciones y comparaciones sectoriales |
 
@@ -115,8 +116,8 @@ Para la serie de negocios, antes de ejecutar los maestros `all` o `surveys`, con
 
 Para la distribución configura también los [archivos originales del módulo 500](NET_EARNINGS.md#reproducción). La opción de ingresos laborales netos usa el pago declarado después de descuentos para los asalariados y conserva P530A de `earnings` para independientes y empleadores.
 
-Los cuatro temas nuevos aportan 1 232 861 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings`. El exportador acepta los mismos cuatro nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
+Los cinco temas nuevos aportan 3 002 717 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings earningsCdf`. El exportador acepta los mismos cinco nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
 
-La opción `python replication/publish/edition.py --nine-facts` coteja las 33 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json` y `netEarnings.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
+La opción `python replication/publish/edition.py --nine-facts` coteja las 34 tablas completas y genera los archivos candidatos. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json` y `earningsCdf.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
 
 El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

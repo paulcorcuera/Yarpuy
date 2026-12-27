@@ -122,6 +122,7 @@ $types = @{
     '/trends.json' = 'application/json'
     '/earnings.json' = 'application/json'
     '/netEarnings.json' = 'application/json'
+    '/earningsCdf.json' = 'application/json'
     '/boundaries.json' = 'application/json'
     '/exposure.json' = 'application/json'
     '/index.html' = 'text/html'

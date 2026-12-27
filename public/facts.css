@@ -78,7 +78,7 @@
 .categoryBar.outside{--bar:var(--muted)}
 .categoryBar.other{--bar:var(--unpaid)}
 .categoryBar b{color:var(--bar)}
-.categoryBar svg{grid-column:1/-1;display:block;fill:var(--bar)}
+.categoryBar svg{grid-column:1/-1;display:block;width:100%;min-width:0;height:10px;fill:var(--bar)}
 .categoryBar .barTrack{fill:#eaf0f4}
 .categoryBar line{stroke:var(--ink);stroke-width:1.2}
 .barHeader span:first-child,.categoryBar span:first-child{text-align:left}
@@ -94,6 +94,7 @@
 
 @container(max-width:860px){
   .factArticle,.factBody{grid-template-columns:minmax(0,1fr);gap:18px}
+  .factArticle:is([data-id=tamano],[data-id=creacion]) .barTrack{display:none}
   .factLead p{margin:10px 0}
   .factStory h2{font-size:25px}
   .factCanvas{height:255px}

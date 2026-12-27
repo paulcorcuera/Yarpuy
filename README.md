@@ -164,9 +164,9 @@ Puedes reordenar bloques completos. Conserva las nueve claves, una vez cada una,
 | [tamano](http://127.0.0.1:8766/#hechos/tamano) | Tasa y número de asalariados informales por tamaño | EPEN, ENAHO o EPEN privada de 2025, año, ámbito y medida |
 | [creacion](http://127.0.0.1:8766/#hechos/creacion) | Creación y destrucción de puestos privados por tamaño | Año y medida |
 
-En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=es) permite comparar ingresos laborales brutos y [netos](replication/NET_EARNINGS.md) de asalariados formales e informales. Para independientes y empleadores ambas vistas usan la ganancia monetaria neta de la ocupación principal (P530A).
+En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=es) permite comparar ingresos laborales brutos y [netos](replication/NET_EARNINGS.md) de asalariados formales e informales. Para independientes y empleadores ambas vistas usan la ganancia monetaria neta de la ocupación principal (P530A). La curva muestra la densidad. Toca el gráfico o usa las flechas para consultar el [porcentaje que gana hasta cada monto](replication/EARNINGS_CDF.md) en pasos de S/ 100.
 
-En **Empleo e informalidad**, [Negocios de independientes](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=es) compara las distribuciones de ventas y ganancias de negocios no agropecuarios, el trabajo familiar y el personal remunerado por ámbito y registro tributario. Para replicar estos datos se requieren los [archivos de ENAHO.04](replication/NEGOCIOS.md).
+En **Empleo e informalidad**, [Negocios de independientes](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=es) compara ventas, ganancia neta del negocio e ingreso laboral neto monetario (P530A) de los mismos titulares. El trabajo familiar y el personal remunerado se miden con la muestra completa de negocios no agropecuarios. Se puede filtrar por ámbito y registro tributario. Consulta la [guía para enlazar ENAHO.04 y el módulo de empleo](replication/NEGOCIOS.md).
 
 Mueve el puntero, toca el gráfico o usa las flechas con el gráfico enfocado. **Tabla** muestra todos los valores. **Descargar CSV** guarda los datos y **Descargar PNG** guarda el gráfico. **Copiar enlace** conserva la nota, el filtro, el idioma y la vista elegida. Una dirección en `127.0.0.1` solo funciona donde se ejecuta el visor.
 
@@ -353,9 +353,9 @@ You can reorder whole blocks and edit link labels. Keep all nine keys exactly on
 | [tamano](http://127.0.0.1:8766/#hechos/tamano?lang=en) | Informality rates and headcounts among employees by workplace size | EPEN, ENAHO or private EPEN 2025, year, area and measure |
 | [creacion](http://127.0.0.1:8766/#hechos/creacion?lang=en) | Private payroll job creation and destruction by firm size | Year and measure |
 
-Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=en) lets you switch between gross and [take-home pay](replication/NET_EARNINGS.md) for formal and informal employees. Both views use net cash profit from the main job (P530A) for own-account workers and employers.
+Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#distribution/00/total/2025/nominal/density/level/all/net?lang=en) lets you switch between gross and [take-home pay](replication/NET_EARNINGS.md) for formal and informal employees. Both views use net cash profit from the main job (P530A) for own-account workers and employers. Tap the density curve or use the arrow keys to see the [share earning up to each amount](replication/EARNINGS_CDF.md) in S/ 100 steps.
 
-Under **Employment and informality**, [Self-employed businesses](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=en) compares the distributions of sales and profit for nonfarm businesses, unpaid family labor and paid staff by area and tax registration. Replication also requires the [ENAHO.04 files](replication/NEGOCIOS.md).
+Under **Employment and informality**, [Self-employed businesses](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=en) compares sales, business profit and net cash earnings (P530A) for the same operators. Unpaid family labor and paid staff use the full nonfarm business sample. All views can be filtered by area and tax registration. See [how to link the business and employment modules](replication/NEGOCIOS.md).
 
 </details>
 

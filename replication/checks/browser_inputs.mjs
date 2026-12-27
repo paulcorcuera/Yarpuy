@@ -51,6 +51,7 @@ export function inputs(folder, tables=null){
   const hires=surveysOnly || (archived && !hasContracts) ? [] : load('payrollContracts');
   const sizeFacts=!tables && (!archived || existsSync(resolve(folder,'salariedSize.json')));
   if(sizeFacts)for(const file of ['salariedSize','payrollCreation','businesses','transitions','netEarnings'])load(file);
+  if(!tables&&(!archived||existsSync(resolve(folder,'earningsCdf.json'))))load('earningsCdf');
   if(!tables) for(const lang of ['es','en']) {
     const article=read(resolve(site,'hechos/'+lang+'.md'));
     hashes[lang]=digest(article);

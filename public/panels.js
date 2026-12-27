@@ -197,11 +197,13 @@ export async function showStudy(key,lang,container,restoreTable){
       return view({root,session,l,fmt,controls,heading,notes,table,download},data,buttons);
     }
     const netPay=key==='distribution'&&parts.length>=9&&parts.at(-1)==='net';
-    const [payload,shapes,historyData]=await Promise.all(key==='home'?[file('trends'),file('market'),file('data')]:
+    const needCdf=key==='distribution'&&!['mean','median'].includes(parts[5])&&parts[4]!=='rmv';
+    const [payload,shapes,historyData,earningsCdf]=await Promise.all(key==='home'?[file('trends'),file('market'),file('data')]:
       key==='contributions'?[file('contributions'),file('surveyContributions')]:
       key==='surveyGaps'?[file('surveyGaps'),file('surveyControls')]:
       key==='mobility'?[file('mobility'),file('piura')]:exposure?[file('exposure'),file('boundaries')]:
-      [file(key==='industry'?'market':extension?key:epen?'trends':'earnings'),null,epen?file('history'):key==='workers'?file('market'):netPay?file('netEarnings'):null]);
+      [file(key==='industry'?'market':extension?key:epen?'trends':'earnings'),null,
+        epen?file('history'):key==='workers'?file('market'):netPay?file('netEarnings'):null,needCdf?file('earningsCdf'):null]);
     const minimums=epen||key==='distribution'?(await file('minimumReference')).survey:null;
     if(epen){
       payload.history=historyData.annual;
@@ -240,6 +242,7 @@ export async function showStudy(key,lang,container,restoreTable){
           choose('view',parts[2],['density','median','mean']);
           choose('basis',parts[3],['level','yoy','index','indexRmv']);
           choose('group',parts[4],['all',...payload.groups]);
+          deps.earningsCdf=earningsCdf;
         }else {
           choose('profile',parts[1],Object.keys(demographics(l)));
           s.industry=Object.keys(industryNames(l)).includes(parts[2])?parts[2]:'all';
@@ -254,9 +257,11 @@ export async function showStudy(key,lang,container,restoreTable){
           return rerender();
         }
         if(!Object.hasOwn(s,field))return;
-        if(key==='distribution'&&field==='pay'&&e.target.value==='net'&&!deps.netEarnings){
-          // Request the additional curves only when the reader selects take-home pay.
-          return window.navigateAtlas(surveyRoute(key,{...s,pay:'net'}));
+        if(key==='distribution'){
+          const next={...s,[field]:e.target.value};
+          // Only request extra curves for views that use them.
+          if((next.pay==='net'&&!deps.netEarnings)||(next.view==='density'&&next.scale!=='rmv'&&!deps.earningsCdf))
+            return window.navigateAtlas(surveyRoute(key,next));
         }
         if(epen&&field==='metric'&&s.basis==='yoy'&&metricUnit(s.metric)!=='%'&&metricUnit(e.target.value)==='%')s.basis='yoyPct';
         s[field]=e.target.value;
@@ -441,7 +446,7 @@ function drawPlot({root,session,l,fmt},plot){
   function draw(){
     const W=box.clientWidth,H=box.clientHeight;
     if(W<160||H<100)return;
-    const L=Math.max(tick(min).length,tick(max).length)*7+15,R=W-11,T=15,B=H-32;
+    const L=plot.solesDensity?11:Math.max(tick(min).length,tick(max).length)*7+15,R=W-11,T=15,B=H-32;
     const y=v=>B-(v-min)*(B-T)/(max-min);
     const columns=comparison||plot.bars?periodBars(L,R,labels.length,series.length,y):null;
     const x=columns?.x??(i=>labels.length===1?(R+L)/2:L+i*(R-L)/(labels.length-1));
@@ -449,7 +454,8 @@ function drawPlot({root,session,l,fmt},plot){
     for(let i=0;i<=Math.round((max-min)/step);i++){
       const v=min+i*step;
       if(unit==='index'&&Math.abs(y(v)-y(100))<16)continue;
-      out+=`<path stroke="#dce6ed" d="M${L} ${y(v)}H${R}"/><text x="${L-9}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`;
+      if(!plot.solesDensity||v===0)out+=`<path stroke="#dce6ed" d="M${L} ${y(v)}H${R}"/>`;
+      if(!plot.solesDensity)out+=`<text x="${L-9}" y="${y(v)+4}" text-anchor="end">${tick(v)}</text>`;
     }
     if(columns)out+=columns.axis;
     else if(unit==='index')out+=indexGuide(L,R,y);
@@ -463,6 +469,7 @@ function drawPlot({root,session,l,fmt},plot){
       const anchor=columns?.step>=spacing||!gaps?'middle':!i?'start':i===gaps?'end':'middle';
       out+=`<text text-anchor="${anchor}" x="${x(i)}" y="${H-7}">${name}</text>`;
     });
+    if(plot.solesDensity)out+=`<defs><clipPath id="earningThreshold"><rect x="${L}" y="0" width="0" height="${B}"/></clipPath></defs>`;
     series.forEach(({values,color,flags,dash},j)=>{
       const stroke=colors[color??j];
       if(columns){
@@ -476,13 +483,16 @@ function drawPlot({root,session,l,fmt},plot){
         if(!density) dots+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===point?4.5:3}" fill="${flags?.[i]?'white':stroke}" stroke="${stroke}" stroke-width="2"/>`;
       });
       if(density&&line)out+=`<path d="${line}L${R} ${B}H${L}Z" fill="${stroke}" opacity="0.07"/>`;
+      if(plot.solesDensity&&line)out+=`<path d="${line}L${R} ${B}H${L}Z" fill="${stroke}" opacity="0.14" clip-path="url(#earningThreshold)"/>`;
       out+=`<path fill="none" stroke="${stroke}" stroke-width="2.6" stroke-dasharray="${dash||'none'}" stroke-linejoin="round" stroke-linecap="round" d="${line}"/>${dots}`;
     });
     svg.innerHTML=out+'<g class="studyCursor"></g>';
     const cursor=svg.lastElementChild;
+    const shade=svg.querySelector('#earningThreshold rect');
     function show(i){
       selected=Math.max(0,Math.min(i,gaps));
       const X=x(selected);
+      shade?.setAttribute('width',X-L);
       cursor.innerHTML=columns?columns.focus(selected,T,B):`<path d="M${X} ${T}V${B}" stroke="#7589a0" stroke-dasharray="4 3"/>`+
         series.map(({values,color},k)=>values[selected]==null?'':`<circle cx="${X}" cy="${y(values[selected])}" r="5" fill="${colors[color??k]}" stroke="white" stroke-width="2"/>`).join('');
       tip.innerHTML=plot.tooltip?plot.tooltip(selected):'<strong>'+(plot.tipLabels||labels)[selected]+'</strong>'+series.map(({name,values,flags,people,detail})=>
@@ -492,7 +502,7 @@ function drawPlot({root,session,l,fmt},plot){
       tip.hidden=false;
       tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X>W/2?X-tip.offsetWidth-12:X+12))+'px';
     }
-    const hide=()=>{tip.hidden=true;cursor.replaceChildren()};
+    const hide=()=>{tip.hidden=true;cursor.replaceChildren();shade?.setAttribute('width',0)};
     hide();
     box.onpointermove=box.onpointerdown=e=>{
       const px=e.clientX-box.getBoundingClientRect().left;
@@ -777,6 +787,11 @@ function surveyDescription(l,s){
   return l('ENAHO del INEI. Ocupados de 14 años o más en su actividad principal. Los independientes incluyen a empleadores.',
     'INEI’s ENAHO. Workers aged 14+ by main job. Self-employed workers include employers.');
 }
+function cumulativeEarnings(data,s,g){
+  // The independent worker distribution uses P530A for both pay selections.
+  const source=data[s.pay==='net'&&g!=='independent'?'net':'gross'];
+  return (byAge(s)?source.ages[s.age]:source.data)[s.code]?.[s.area]?.[s.year]?.[g]?.[s.scale];
+}
 const warningNote=l=>l(' * Estimación referencial.',' * Use estimate with caution.');
 const criterion=l=>l('Se marcan celdas con menos de 100 observaciones, menos de 30 conglomerados o un coeficiente de variación superior al 15 %.','Cells with fewer than 100 observations, fewer than 30 clusters or a coefficient of variation above 15% are flagged.');
 function earnings(deps){
@@ -811,23 +826,23 @@ function earnings(deps){
   const monthly=net?l('Ingresos laborales netos al mes','Monthly take-home earnings'):l('Ingreso mensual','Monthly earnings');
   const xTitle=monthly+(rmv?l(' en RMV',' in minimum wages'):' (S/)');
   const description=rmv?fmt(.1)+' RMV':'S/ 100';
-  const plot={density,rmv:density&&rmv,periods,labels:density?periods.map(v=>fmt(v,rmv&&v%1?1:0)):periods,
+  const plot={density,solesDensity:density&&!rmv,rmv:density&&rmv,periods,labels:density?periods.map(v=>fmt(v,rmv&&v%1?1:0)):periods,
     series:benchmark?[...series,benchmark.line(periods)]:series,
     format:yoy||indexed?v=>unitValue(fmt,unit)(v,2):unitValue(fmt,unit),unit,
     tipLabels:density?periods.map(v=>currency(v,rmv?1:0)):yoy?periods.map((p,i)=>i?p+' vs. '+previousYear(p):p):
       indexed?periods.map(p=>p===baseYear?p:p+' vs. '+baseYear):null,
     stamp:yoy?periods.at(-1)+' vs. '+previousYear(periods.at(-1)):indexed?periods.at(-1)+' vs. '+baseYear:null,comparison:yoy,
     xTitle:density?xTitle:null,reference:density?null:indexed?100:s.basis==='yoy'?0:null,
-    title:density?l('Densidad (% por ','Density (% per ')+description+')':views[s.view]+(s.basis==='level'?' ('+prices[s.scale]+')':' — '+basis[s.basis])};
-  const cumulative=density&&rmv;
+    title:density?(rmv?l('Densidad (% por ','Density (% per ')+description+')':l('Densidad del ingreso mensual','Monthly earnings density')):views[s.view]+(s.basis==='level'?' ('+prices[s.scale]+')':' — '+basis[s.basis])};
   const cdfLabel=l('Acumulado hasta el umbral, inclusive (%)','Cumulative share at or below threshold (%)');
-  const probability=(g,i)=>annual[g].rmv?.cdf[i];
+  const cdf=density?Object.fromEntries(groups.map(g=>[g,rmv?annual[g].rmv?.cdf:cumulativeEarnings(deps.earningsCdf,s,g)])):null;
+  const probability=(g,i)=>cdf[g]?.[i];
   const cdfText=(g,i)=>probability(g,i)==null?'—':fmt(probability(g,i),2)+' %';
-  if(cumulative){
-    plot.tooltip=i=>'<strong>'+l('Ingreso ≤ ','Earnings ≤ ')+plot.tipLabels[i]+'</strong>'+
+  if(density){
+    plot.tooltip=i=>'<strong>'+l('Ganan hasta ','Earn at most ')+plot.tipLabels[i]+'</strong>'+
       groups.map((g,j)=>'<div>'+series[j].name+' <b>'+cdfText(g,i)+'</b></div>').join('');
-    if(session.table)plot.tableHTML=deps.table([l('Hasta (RMV)','Up to (RMV)'),...series.map(line=>line.name)],
-      periods.map((p,i)=>[fmt(p,1),...groups.map(g=>cdfText(g,i))]));
+    if(session.table)plot.tableHTML=deps.table([rmv?l('Hasta (RMV)','Up to (RMV)'):l('Hasta (S/)','Up to (S/)'),...series.map(line=>line.name)],
+      periods.map((p,i)=>[fmt(p,rmv?1:0),...groups.map(g=>cdfText(g,i))]));
     if(session.table)plot.title=cdfLabel;
   }
   if(density)plot.empty=l('Muestra insuficiente para esta selección.','Insufficient sample for this selection.');
@@ -854,8 +869,8 @@ function earnings(deps){
   const source=surveyDescription(l,s)+(benchmark?' '+wageSource(l):'')+l(' Trabajadores con ingreso monetario mensual positivo.',' Workers with positive monthly cash earnings.')+priceNote(s,l)+
     (rmv?l(' Se usa la RMV vigente en el mes del ingreso.',' Uses the minimum wage in the earnings month.'):'')+
     (groups.some(g=>!stats[g][s.scale])?l(' Un guion indica una base insuficiente.',' A dash indicates an insufficient sample.'):'')+
-    (cumulative?l(' El acumulado suma los pesos de los ingresos observados hasta cada décima de RMV, incluidos los empates. La base incluye los ingresos superiores a 6 RMV.',
-      'Cumulative shares sum observed earnings weights through each tenth of a minimum wage, including ties. The denominator includes earnings above 6 minimum wages.'):'')+
+    (density?l(' El porcentaje acumulado incluye a quienes ganan exactamente el monto elegido. El total incluye a quienes ganan más de ',
+      'Cumulative shares include those earning exactly the selected amount. The denominator includes those earning more than ')+currency(max,0)+'.':'')+
     (groups.some(g=>stats[g].referential||stats[g].rmv?.belowReferential)||s.basis==='level'&&series.some(a=>a.raw.some(v=>v[4]))?warningNote(l):'')+
     (!density&&s.basis!=='level'&&series.some(a=>a.raw.some(v=>v[4]))?l(' Se omiten comparaciones con estimaciones referenciales.',' Comparisons involving flagged estimates are omitted.'):'');
   const method=copy(l,'distribution.method')+'<p>'+criterion(l)+'</p>';
@@ -869,22 +884,23 @@ function earnings(deps){
     l('Ingresos por tipo de trabajador','Earnings by worker type');
   root.innerHTML=heading(title,'ENAHO ('+(density?s.year:'2013–2025')+')')+
     '<div class="tools">'+toolbar+'</div><p class="studyHint payDefinition">'+definition+businesses+'</p>'+chartBlock(deps,plot)+
-    (cumulative&&!session.table?'<p class="studyHint cdfGuide">'+l('La curva muestra la densidad. Mueve el puntero o usa las flechas para ver el porcentaje que gana hasta cada umbral de 0.1 RMV. La tabla muestra los acumulados.',
-      'The curve shows density. Hover or use the arrow keys for the share earning up to each 0.1 minimum wage threshold. The table shows cumulative shares.')+'</p>':'')+
+    (density&&!session.table?'<p class="studyHint cdfGuide">'+l(
+      `La altura de la curva indica dónde se concentran los ingresos. Toca el gráfico, mueve el puntero o usa las flechas para consultar qué porcentaje gana hasta cada monto, en pasos de ${description}.`,
+      `The curve peaks where earnings are most concentrated. Tap, hover or use the arrow keys to see the share earning up to each amount in ${description} steps.`)+'</p>':'')+
     (net?'':`<button class="sectionJump" id="toPerspective">${l('Mi ingreso en perspectiva','My earnings in perspective')} (ENAHO ${s.year==='2024'?'2024':'2025'}${byAge(s)?l(', todas las edades',', all ages'):''}) →</button>`)+
     (benchmark?benchmark.summary(year,String,series.map(a=>[a.name,a.values.at(-1)])):finding(l,belowFact()))+
     `<section class="detailBlock"><div class="lineHead"><h2>${monthly} (${year})</h2>
     ${switchPanel(l('Perfiles','Worker profiles'))}</div>${table(columns,details)}</section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+method+(indexed?'<p>'+indexMethod(l)+'</p>':''));
   if(!net)root.querySelector('#toPerspective').onclick=()=>window.navigateAtlas(comparisonRoute(s));
   session.save=()=>download([net?'ENAHO_net':'ENAHO',s.code,s.area,s.scale,s.view,density?s.year:s.basis,s.age].join('_'),[
-    ['ENAHO',l('Área','Area'),l('Año','Year'),columns[0],l('Precios','Prices'),l('Serie','Series'),l('Medida','Measure'),l('Ingreso','Earnings'),l('Valor','Value'),l('Unidad','Unit'),...columns.slice(1),l('Referencial','Flagged'),l('Bajo RMV referencial','Below minimum flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Nivel de referencia','Reference level'),...(benchmark?.headers||[]),l('Edad','Age'),...(net?[l('Concepto','Earnings definition')]:[]),...(cumulative?[cdfLabel]:[])],
+    ['ENAHO',l('Área','Area'),l('Año','Year'),columns[0],l('Precios','Prices'),l('Serie','Series'),l('Medida','Measure'),l('Ingreso','Earnings'),l('Valor','Value'),l('Unidad','Unit'),...columns.slice(1),l('Referencial','Flagged'),l('Bajo RMV referencial','Below minimum flagged'),l('Referencia','Reference'),l('Referencia marcada','Flagged reference'),l('Nivel de referencia','Reference level'),...(benchmark?.headers||[]),l('Edad','Age'),...(net?[l('Concepto','Earnings definition')]:[]),...(density?[cdfLabel]:[])],
     ...groups.flatMap((g,k)=>periods.map((p,i)=>{
       const y=density?s.year:p,d=seriesData[y][g],v=d[s.scale];
       const base=density||s.basis==='level'?null:indexed?baseYear:periods.includes(previousYear(p))?previousYear(p):null;
       return [regionName(s.code),areaName(s.area,l),y,labels[g],prices[s.scale],views[s.view],density?l('Densidad (% por ','Density (% per ')+description+')':basis[s.basis],density?p:'',series[k].values[i],unit,v?.median,v?.mean,d.rmv?.below,v?.tail,d.positiveWorkers,+d.referential,d.rmv?+d.rmv.belowReferential:null,base,base?+seriesData[base][g].referential:'',base?seriesData[base][g][s.scale]?.[s.view]:null,
         ...(benchmark?.row(p,series[k].values[i])||[]),ageLabels(l)[s.age],
         ...(net?[g==='independent'?l('Ganancia neta monetaria (P530A)','Net cash profit (P530A)'):payOptions.net+' (P524E1)']:[]),
-        ...(cumulative?[probability(g,i)]:[])];
+        ...(density?[probability(g,i)]:[])];
     }))
   ]);
   drawPlot(deps,plot);

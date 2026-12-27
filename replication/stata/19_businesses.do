@@ -21,15 +21,15 @@ capture program list preparar_encuesta
 if _rc do replication/stata/design.do
 
 mata:
-void tabular_negocios(real scalar f, string scalar year)
+void tabular_negocios(real scalar f, string scalar year, real scalar common)
 {
     struct diseno scalar d
     real colvector area, ruc, muestra, rowsel, w, psu, values, totals, order_i, z, center, sq, units
     real colvector sales, profit, cumulative
     real rowvector cuts, N
     real matrix U, panels
-    string rowvector areas, groups, metrics, shares
-    string scalar key, name
+    string rowvector areas, groups, metrics, shares, medians
+    string scalar key, name, prefix
     real scalar i, g, j, n, base, value, se, flag, critical, total, npsu, k, pos
     d = preparar()
     area = st_data(., "area")
@@ -38,8 +38,18 @@ void tabular_negocios(real scalar f, string scalar year)
     psu = st_data(., "_unidad")
     areas = tokens("total urban rural")
     groups = tokens("all registered unregistered")
-    metrics = tokens("sales profit paid unpaid")
-    shares = tokens("withUnpaid zeroSales zeroProfit negativeProfit nonpositiveProfit")
+    if (common) {
+        muestra = muestra :& (st_data(.,"cash"):<.)
+        prefix = "common."
+        metrics = tokens("sales profit cash")
+        shares = tokens("nonpositiveProfit")
+    }
+    else {
+        prefix = ""
+        metrics = tokens("sales profit paid unpaid")
+        shares = tokens("withUnpaid zeroSales zeroProfit negativeProfit nonpositiveProfit")
+    }
+    medians = tokens("medianSales medianProfit medianCash")
     cuts = (5,10,25,50,75,90,95)
     critical = invnormal(.975)
     for (i=1; i<=3; i++) {
@@ -47,7 +57,7 @@ void tabular_negocios(real scalar f, string scalar year)
             rowsel = selectindex(muestra :& ((i==1):|(area:==i-2)) :& ((g==1):|(ruc:==3-g)))
             n = rows(rowsel)
             assert(n>=30)
-            key = year+",00,"+areas[i]+","+groups[g]+","
+            key = year+",00,"+areas[i]+","+groups[g]+","+prefix
             w = d.peso[rowsel]
             U = J(rows(d.upm),cols(shares)+1,0)
             N = J(1,cols(U),n)
@@ -56,7 +66,8 @@ void tabular_negocios(real scalar f, string scalar year)
             units = totals[panels[,1]]
             sales = st_data(rowsel,"sales")
             profit = st_data(rowsel,"profit")
-            U[units,.] = panelsum(w :* (J(n,1,1), st_data(rowsel,"unpaid"):>0,
+            if (common) U[units,.] = panelsum(w :* (J(n,1,1), profit:<=0),panels)
+            else U[units,.] = panelsum(w :* (J(n,1,1), st_data(rowsel,"unpaid"):>0,
                 sales:==0, profit:==0, profit:<0, profit:<=0),panels)
             npsu = rows(units)
             base = sum(w)
@@ -75,13 +86,13 @@ void tabular_negocios(real scalar f, string scalar year)
                 se = sqrt(sum(sq :* d.m :/ (d.m:-1)))
                 flag = n<100 | npsu<30 | se<=0 | se>.15*abs(value)
                 guardar(f,key+metrics[j],(n,total,base,value,se,value-critical*se,value+critical*se,flag))
-                if (j<=2) {
+                if (j<=2 | common) {
                     order_i = order(values,1)
                     cumulative = runningsum(w[order_i])
                     for (k=1; k<=cols(cuts); k++) {
                         pos = min(selectindex(cumulative:>=base*cuts[k]/100))
                         name = metrics[j]+"P"+strofreal(cuts[k])
-                        if (cuts[k]==50) name = (j==1 ? "medianSales" : "medianProfit")
+                        if (cuts[k]==50) name = medians[j]
                         guardar(f,key+name,(n,.,base,values[order_i[pos]],.,.,.,n<100 | npsu<30))
                     }
                 }
@@ -120,7 +131,7 @@ forvalues y = `first'/`last' {
     gen double paid = e8b
     gen byte registrado = inlist(e1,1,2) if inlist(e1,1,2,3)
     save "`principal'", replace
-    use `keys' mes edad area resident ocupado independiente p507 peso fac500a he_estrato he_upm ///
+    use `keys' mes edad area resident ocupado independiente p507 p530a ingreso peso fac500a he_estrato he_upm ///
         using "$enaho/personas_`y'.dta", clear
     merge 1:1 `keys' using "`principal'", keep(master match)
     assert mes==interview if _merge==3
@@ -129,8 +140,11 @@ forvalues y = `first'/`last' {
     gen byte negocio = titular & !missing(registrado,sales) & abs(profit)<9999999 & ///
         inrange(e8a,1,9998) & inrange(paid,0,9998) & unpaid>=0 & unpaid==e8c
     assert sales>=0 & profit==e25st4-e25t1-e25t2 if negocio
+    gen double cash = p530a if abs(p530a)<99999
+    assert cash==ingreso if negocio
     preparar_encuesta
-    mata: tabular_negocios(negocios_salida,"`y'")
+    mata: tabular_negocios(negocios_salida,"`y'",0)
+    mata: tabular_negocios(negocios_salida,"`y'",1)
 }
 mata: fclose(negocios_salida)
 copy "$out/businesses.tmp" "$out/businesses.csv", replace

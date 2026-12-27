@@ -33,15 +33,16 @@ void distribucion(real scalar f, string scalar key, struct diseno scalar d, stru
     }
 }
 
-void ingresos_perfil(real scalar f, string scalar year, real scalar neto)
+void ingresos_perfil(real scalar f, string scalar year, real scalar neto, | real scalar solo_cdf)
 {
     struct diseno scalar d
     struct muestra scalar m
     real matrix vars, pagos
     real colvector dep, area, edad, upm, ocup, ix, region, grupo, tramo
-    real scalar r, a, b, c, j
+    real scalar r, a, b, c, j, i, p
     string rowvector edades, grupos, series
-    string scalar key
+    string scalar key, prefijo
+    if (args()==3) solo_cdf = 0
     d = preparar()
     vars = st_data(.,"age female male married secondary higher")
     pagos = st_data(.,"nominal national lima ratio")
@@ -65,13 +66,26 @@ void ingresos_perfil(real scalar f, string scalar year, real scalar neto)
                     key = inicio_perfil(year,r,a)+edades[b]+"."+grupos[c]+","
                     grupo = select(tramo,ocup[tramo]:==c)
                     m = submuestra(grupo,d.peso,upm)
-                    if (neto) guardar(f,key+"workers",conteo(m))
-                    else perfil(f,key,d,m,upm,vars)
+                    if (!solo_cdf) {
+                        if (neto) guardar(f,key+"workers",conteo(m))
+                        else perfil(f,key,d,m,upm,vars)
+                    }
                     if (!m.ok) continue
                     grupo = select(grupo,(pagos[grupo,1]:>0):&(pagos[grupo,1]:<.))
                     m = submuestra(grupo,d.peso,upm)
-                    guardar(f,key+"positiveWorkers",conteo(m))
+                    if (!solo_cdf) guardar(f,key+"positiveWorkers",conteo(m))
                     if (!m.ok) continue
+                    if (solo_cdf) {
+                        // La base es la de la densidad y conserva la cola superior.
+                        for (j=1; j<=3; j++) {
+                            prefijo = key+(neto ? "net." : "gross.")+series[j]+".cdf."
+                            for (i=0; i<=60; i++) {
+                                p = 100*sum(m.w:*(pagos[grupo,j]:<=100*i))/m.suma
+                                guardar(f,prefijo+strofreal(i),puntual(p))
+                            }
+                        }
+                        continue
+                    }
                     for (j=1; j<=4; j++) {
                         distribucion(f,key+series[j]+".",d,m,upm,pagos[grupo,j],j==4 ? .1 : 100)
                     }

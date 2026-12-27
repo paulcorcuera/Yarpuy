@@ -53,7 +53,7 @@ function comparisonPlot(el,l,row,view,amount,limits,concept){
   }
   const hist=view==='hist',density=view==='density';
   const w=Math.max(260,Math.floor(el.clientWidth)),h=w<430?224:269;
-  const left=w<430?38:46,right=w-19,top=15,bottom=h-31;
+  const left=density?16:w<430?38:46,right=w-19,top=15,bottom=h-31;
   // Keep secondary earnings visible when most observations lie near zero.
   // Extend the displayed range up to the last published grid point if needed.
   const target=Math.max(2000,1.5*row.cuts[8].cents/100,amount||0,...limits);
@@ -62,7 +62,7 @@ function comparisonPlot(el,l,row,view,amount,limits,concept){
   const x=v=>left+(right-left)*v/limit,y=v=>top+(bottom-top)*(1-v/ymax);
   const lines=hist||density?5:4;
   let body='';
-  for(let i=0;i<=lines;i++){
+  for(let i=0;!density&&i<=lines;i++){
     const v=ymax*i/lines;
     body+=`<path d="M${left},${y(v)}H${right}" stroke="var(--line)"/><text x="${left-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
   }
@@ -95,13 +95,45 @@ function comparisonPlot(el,l,row,view,amount,limits,concept){
     if(limits.length>1)body+=marker(limits.at(-1),'imrRule','IMR');
   }
   if(amount!=null&&amount<=limit)body+=marker(amount,'ownRule',l('Mi ingreso','My earnings'));
-  const title=density?l('Densidad de ingresos (% por S/ 100)','Earnings density (% per S/ 100)'):hist?l('Porcentaje del grupo en cada tramo de S/ 250','Share of the group in each S/ 250 band'):
+  const title=density?l('Densidad del ingreso mensual','Monthly earnings density'):hist?l('Porcentaje del grupo en cada tramo de S/ 250','Share of the group in each S/ 250 band'):
     l('Porcentaje que gana hasta cada monto','Share earning up to each amount');
   el.innerHTML=`<p class="axisLabel">${title}</p>
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}. ${l('Mediana','Median')} ${soles(row.cuts[4])}"><g>${body}</g></svg>
     <p class="axisMoney">${l('Ingreso mensual (S/)','Monthly earnings (S/)')}</p>
     ${amount>limit?`<p class="incomeWarning">${l('Su ingreso supera el eje del gráfico. El cálculo de su posición incluye la cola superior.','Your earnings exceed the axis range. The rank includes the full upper tail.')}</p>`:''}
     ${hist?`<p class="axisLabel">${l('El '+row.bins[20].toFixed(1)+' % gana más de S/ 5,000.',row.bins[20].toFixed(1)+'% earn over S/ 5,000.')}</p>`:''}`;
+  if(density){
+    const svg=el.querySelector('svg'),readout=el.querySelector('.axisLabel');
+    const guide=l('Toca la curva o usa las flechas para ver el acumulado cada S/ 100.',
+      'Tap the curve or use the arrow keys for cumulative shares every S/ 100.');
+    svg.setAttribute('tabindex','0');
+    svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. '+guide);
+    readout.setAttribute('aria-live','polite');
+    svg.insertAdjacentHTML('beforeend','<g class="studyCursor"></g>');
+    const cursor=svg.lastElementChild;
+    let i=0;
+    const hide=()=>{cursor.replaceChildren();readout.textContent=title+' — '+guide};
+    function show(index){
+      i=Math.max(0,Math.min(limit/100,index));
+      const threshold=100*i,pct=row.cdf[i],v='S/ '+number(threshold);
+      cursor.innerHTML=`<path d="M${x(threshold)},${top}V${bottom}" stroke="var(--blue)" stroke-dasharray="4 3"/>`;
+      // Suppressed cumulative shares must never be inferred from the smooth curve.
+      readout.textContent=title+' — '+(pct==null?l('Acumulado reservado en ','Share withheld at ')+v:
+        l('El '+decimal(pct)+' % gana hasta '+v,decimal(pct)+'% earn at most '+v));
+    }
+    svg.onpointerdown=svg.onpointermove=e=>{
+      const box=svg.getBoundingClientRect(),px=(e.clientX-box.left)*w/box.width;
+      show(Math.round((px-left)*limit/(right-left)/100));
+    };
+    svg.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};
+    svg.onblur=hide;
+    svg.onkeydown=e=>{
+      const target={Home:0,End:limit/100,ArrowLeft:i-1,ArrowRight:i+1};
+      if(Object.hasOwn(target,e.key)){e.preventDefault();show(target[e.key])}
+      if(e.key==='Escape')hide();
+    };
+    hide();
+  }
 }
 
 function assess(l,amount,limits,zones,hours,available,year='2024'){

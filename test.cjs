@@ -8,7 +8,7 @@ const data = require('./public/data.json').datasets;
 const base = 'http://127.0.0.1:18765/';
 const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLima.json','surveyBreakdown.json','compareSurveys.js','serviceComparison.js','minimumReference.json','changes.js','payrollTrends.json','figures.js','methods.js','growth.json','perspective.js','perspective.css','incomeGroups.json','imr.json','deciles.json','home.js','piura.json','yarpuy.css','market.js','market.json','favicon.svg','mobility.js','mobility.json','mobility.css','app.js','atlas.css','atlas.js','data.json','fonts/Montserrat-Regular.ttf','fonts/Montserrat-SemiBold.ttf',
   'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
-  'businesses.js','businesses.json','salariedSize.json','payrollCreation.json','netEarnings.json',
+  'businesses.js','businesses.json','salariedSize.json','payrollCreation.json','netEarnings.json','earningsCdf.json',
   'pageCopy.js','textos/es.md','textos/en.md',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
@@ -674,6 +674,21 @@ async function test(){
       await fits();
       await csv(n,'[data-fact-csv]');
       await png('[data-fact-png]');
+      if(id==='tamano'||id==='creacion'){
+        const large=p.viewportSize();
+        await p.setViewportSize({width:375,height:812});
+        const bars=await f.locator('.categoryBar').evaluateAll(rows=>rows.map(r=>{
+          const bar=r.querySelector('.barValue'),zero=r.querySelector('line');
+          return {width:bar.getBoundingClientRect().width/r.querySelector('svg').getBoundingClientRect().width,
+            track:getComputedStyle(r.querySelector('.barTrack')).display,origin:zero?.getAttribute('x1')};
+        }));
+        assert(bars.every(b=>b.track==='none'));
+        assert(new Set(bars.map(b=>b.width.toFixed(3))).size>2);
+        if(id==='tamano')assert(Math.abs(bars.at(-1).width-.153)<.001);
+        else assert(bars.every(b=>b.origin===bars[0].origin&&+b.origin>0));
+        await fits();
+        await p.setViewportSize(large);
+      }
       if(id==='temporales'){
         await f.locator('[data-field="1"]').selectOption('contract');
         assert((await text('.categoryBars')).includes('72,0 %'));
@@ -696,18 +711,24 @@ async function test(){
     }
     await click('nav','businesses');
     await p.waitForSelector('.businessSummary');
-    assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['S/ 2,817','S/ 1,204','0.25','19.4 %']);
+    assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['S/ 2,689','S/ 1,149','S/ 1,090']);
+    assert((await text('.businessSummary')).includes('14,121'));
+    assert((await csv(12,'[data-study="csv"]')).includes('P530A'));
+    await select('business-metric','medians');
+    assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['S/ 1,500','S/ 866','S/ 800']);
     await fits();
     await select('business-metric','percentiles');
-    assert.equal(await p.locator('.studyChart .changeBar').count(),14);
+    assert.equal(await p.locator('.studyChart .changeBar').count(),21);
     assert((await text('.lineLegend')).includes('866'));
     const profitCsv=await csv(7,'[data-study="csv"]');
-    assert(profitCsv.includes('"P90","5500","2425"'));
+    assert(profitCsv.includes('"P90","5456","2400","2293"'));
+    assert(profitCsv.includes('"P50","1500","866","800"'));
     await p.click('[data-study="table"]');
     assert((await text('.plotPanel tbody tr:nth-child(4)')).includes('1,500'));
     await p.click('[data-study="table"]');
     await fits();
     await select('business-metric','work');
+    assert.deepEqual(await p.locator('.businessSummary dd').allTextContents(),['0.25','0.12','19.4 %']);
     await select('business-area','urban');
     await select('business-group','unregistered');
     await select('business-year','2019');
@@ -1142,6 +1163,17 @@ async function test(){
     await select('study-scale','nominal');
     const netSummary=await text('.detailBlock');
     assert(['1,740','1,130','659'].every(x=>netSummary.includes(x)));
+    await p.locator('.studyChart').press('Home');
+    for(let i=0;i<10;i++)await p.keyboard.press('ArrowRight');
+    const shares=await text('.studyTip');
+    assert(['S/ 1,000','10.29 %','39.27 %','64.22 %'].every(s=>shares.includes(s)));
+    assert((await csv(183,studyCsv)).includes('"10.293948"'));
+    await p.click('#study-table');
+    assert((await text('.plotPanel tbody tr:nth-child(11)')).includes('39.27 %'));
+    await p.click('#study-table');
+    await select('study-pay','gross');
+    const solesCsv=await csv(183,studyCsv);
+    assert(['2.513431','38.750436','64.223914'].every(s=>solesCsv.includes(s)));
     await fits();
     await select('study-scale','rmv');
     await select('study-pay','gross');
@@ -1752,6 +1784,9 @@ async function test(){
     assert.equal(await p.inputValue('#incomeView'),'density');
     assert.equal(await p.inputValue('#perspectiveConcept'),'main');
     assert.equal(await p.locator('.earningsDensity').count(),1);
+    await p.locator('#incomeFigure svg').press('Home');
+    for(let i=0;i<10;i++)await p.keyboard.press('ArrowRight');
+    assert((await text('#incomeFigure .axisLabel')).includes('S/ 1,000'));
     assert(!await p.isVisible('#employmentTest'));
     await select('incomeView','hist');
     assert.equal(await p.locator('#incomeFigure rect').count(),21);

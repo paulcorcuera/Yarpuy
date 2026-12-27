@@ -35,7 +35,8 @@ def distribution(key, sample, scale):
             yield value(key, f"rmv.cdf.{i}", point)
 
 
-def results(years, net_income=None):
+def samples(years, net_income=None):
+    """Compartir dominios y criterios de publicación con la acumulada en soles."""
     groups = GROUPS[:2] if net_income else GROUPS
     for year in years:
         d = annual(year, income_loader=net_income)
@@ -47,13 +48,18 @@ def results(years, net_income=None):
                     key = year, code, area, age + "." + name
                     group = ix[d.estado[ix] == i]
                     sample = Sample(d, group)
-                    if net_income:
-                        yield sample.count(key, "workers")
-                    else:
-                        yield from profile(d, key, sample)
-                    if sample.ok:
-                        paid = Sample(d, group[d.ingreso[group] > 0])
-                        yield paid.count(key, "positiveWorkers")
-                        if paid.ok:
-                            for scale in SCALES:
-                                yield from distribution(key, paid, scale)
+                    paid = Sample(d, group[d.ingreso[group] > 0]) if sample.ok else None
+                    yield key, sample, paid
+
+
+def results(years, net_income=None):
+    for key, sample, paid in samples(years, net_income):
+        if net_income:
+            yield sample.count(key, "workers")
+        else:
+            yield from profile(sample.d, key, sample)
+        if paid is not None:
+            yield paid.count(key, "positiveWorkers")
+            if paid.ok:
+                for scale in SCALES:
+                    yield from distribution(key, paid, scale)

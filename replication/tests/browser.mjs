@@ -356,8 +356,10 @@ for(const l of [en,es])for(const year of data.earnings.years){
   });
   const s={view:'density',scale:'rmv',group:'all',area:'total',code:'00',age:'all',year,basis:'level'};
   const session={table:true},root={querySelector:()=>({})};
-  earnings({root,payload:data.earnings,l,fmt:(x,d=2)=>Number(x).toFixed(d),s,session,heading:blank,notes:blank,
-    regionName:blank,table:(columns,rows)=>{table=rows;return '';}});
+  const deps={root,payload:data.earnings,l,fmt:(x,d=2)=>Number(x).toFixed(d),s,session,heading:blank,notes:blank,
+    netEarnings:data.netEarnings,earningsCdf:data.earningsCdf,
+    regionName:blank,table:(columns,rows)=>{table=rows;return '';}};
+  earnings(deps);
   session.save();
   assert.equal(exported.length,1+data.earnings.groups.length*61);
   assert.equal(table.length,61);
@@ -371,6 +373,25 @@ for(const l of [en,es])for(const year of data.earnings.years){
     assert.equal(table[i][j+1],value.toFixed(2)+' %');
     assert(plot.tooltip(i).includes(value.toFixed(2)+' %'));
     incomeRows++;
+  }
+  if(data.earningsCdf)for(const pay of ['gross','net'])for(const scale of ['nominal','national','lima']){
+    Object.assign(s,{pay,scale});
+    earnings(deps);
+    session.save();
+    assert.equal(table.length,61);
+    for(const [j,group] of data.earnings.groups.entries()){
+      const measure=group==='independent'?'gross':pay;
+      const source=measure==='gross'?data.earnings:data.netEarnings;
+      const cdf=data.earningsCdf[measure].data['00'].total[year][group][scale];
+      for(const [i,share] of cdf.entries()){
+        const row=exported[1+j*61+i];
+        assert.equal(row[7],i*100);
+        assert.equal(row[8],source.data['00'].total[year][group][scale].density[i]);
+        assert.equal(row.at(-1),share);
+        assert.equal(table[i][j+1],share.toFixed(2)+' %');
+        assert(plot.tooltip(i).includes(share.toFixed(2)+' %'));
+      }
+    }
   }
 }
 console.log('Ingresos en RMV,',incomeRows,'filas adicionales de CSV, tablas y etiquetas ES/EN.');

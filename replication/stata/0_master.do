@@ -16,7 +16,7 @@ capture mkdir "replication/work"
 capture mkdir "$out"
 
 local temas all surveys prices poverty history trends earnings underemployment deciles employment imr market mobility profiles incomeGroups piura surveyContributions jointLima growth hours surveyGaps informality surveyControls surveyBreakdown browser payroll contributions exposure gender variance benchmark
-local temas `temas' salariedSize businesses payrollCreation netEarnings
+local temas `temas' salariedSize businesses payrollCreation netEarnings earningsCdf
 local existe : list topic in temas
 if !`existe' exit 198
 if "`last'"=="" local last 2025
@@ -24,7 +24,7 @@ if "`first'"=="" local first 2007
 assert inrange(`first',2007,`last') & `last'<=2025
 
 * Referencias comunes. Las encuestas y los modelos leen archivos locales.
-local precios all surveys prices market growth earnings netEarnings payroll trends contributions ///
+local precios all surveys prices market growth earnings netEarnings earningsCdf payroll trends contributions ///
     surveyContributions exposure gender variance levels benchmark
 local usa_ipc : list topic in precios
 if `usa_ipc' {
@@ -87,6 +87,17 @@ if inlist("`topic'","all","surveys","netEarnings") {
         do replication/stata/20_netEarnings.do `desde' `hasta'
     }
     else if "`topic'"=="netEarnings" exit 198
+}
+
+if inlist("`topic'","all","surveys","earningsCdf") {
+    local desde = max(`first',2013)
+    local hasta = min(`last',2025)
+    if `desde'<=`hasta' {
+        clear all
+        do replication/stata/design.do
+        do replication/stata/21_earningsCdf.do `desde' `hasta'
+    }
+    else if "`topic'"=="earningsCdf" exit 198
 }
 
 if inlist("`topic'","all","surveys","underemployment") {

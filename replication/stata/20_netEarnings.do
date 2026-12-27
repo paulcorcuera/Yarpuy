@@ -1,6 +1,6 @@
 * Ingresos laborales netos de los asalariados de ENAHO. Ver NET_EARNINGS.md.
 version 17
-args first last
+args first last definiciones
 do replication/stata/04_earnings.do `first' `last' definiciones
 
 program define ingreso_liquido
@@ -39,6 +39,7 @@ program define ingreso_liquido
     replace ingreso=liquido*factor
 end
 
+if "`definiciones'"=="definiciones" exit
 capture erase "$out/netEarnings.tmp"
 mata: f_neto = fopen("$out/netEarnings.tmp","w")
 mata: fput(f_neto,"$header")

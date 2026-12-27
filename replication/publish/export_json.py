@@ -24,6 +24,7 @@ from payroll import contributions, exposure
 from profiles import ageProfiles, workHours
 from businesses import businesses
 from net_earnings import net_earnings
+from earnings_cdf import earnings_cdf
 from salaried_size import salaried_size
 from payroll_creation import format_results as payroll_creation
 from payroll import payroll_contracts, payroll_trends, transitions, payroll_dataset
@@ -119,6 +120,7 @@ BUILDERS = {
     "history": ("history", history),
     "earnings": ("earnings", earnings),
     "netEarnings": ("netEarnings", net_earnings),
+    "earningsCdf": ("earningsCdf", earnings_cdf),
     "surveyContributions": ("surveyContributions", survey_contributions),
     "market": ("market", market),
     "incomeGroups": ("incomeGroups", incomeGroups),

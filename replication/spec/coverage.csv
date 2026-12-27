@@ -1,7 +1,7 @@
 asset,topics,source,periods,population,domain,estimate,weight,unit,precision,status
 salariedSize.json,salariedSize,ENAHO+EPEN,2013-25+2022-25,asalariados 14+ según tamaño declarado,nacional y urbano y privado nacional EPEN 2025,Incidencia y total de asalariados informales,fac500a y fac300_anual,personas y %,Taylor IC95 y reserva en bases menores de 30,paired
 payrollCreation.json,payrollCreation,PLAME,2021-25,puestos privados con par válido,tamaño de inicio mensual,Creación destrucción y reclasificación,puesto,puestos,cierres de diciembre,paired
-businesses.json,businesses,ENAHO+ENAHO04,2013-19+2021-25,titulares de actividad principal no agropecuaria,ámbito y RUC,Ventas ganancia neta percentiles y trabajadores,fac500a,soles corrientes y personas y %,Taylor y marcas de precisión,paired
+businesses.json,businesses,ENAHO+ENAHO04,2013-19+2021-25,titulares de actividad principal no agropecuaria,ámbito y RUC,Ventas ganancia neta e ingreso monetario P530A en muestra común y personal en muestra completa,fac500a,soles corrientes y personas y %,Taylor y marcas de precisión,paired
 minimumReference.json,prices,IPC+RMV,2007-25,RMV,Peru+Lima,Media mensual anterior y cociente anual,meses,PEN,IPC disponible,paired
 growth.json,growth+prices,ENAHO+IPC+RMV,2012-25,ocupados 25-65 ingreso positivo,Peru,P10 P50 P90 y RMV sobre IPC medio,fac500a,PEN,frontera media,paired
 poverty.json,poverty,ENAHO,2013-25,ocupados 14+,26 territorios por 2 áreas y 7 grupos,Totales y proporción en ocupados grupo y condición de pobreza,fac500a,personas y %,Taylor y supresión en bases menores de 30,paired
@@ -9,6 +9,7 @@ history.json,history,ENAHO,2013-25,PET PEA y ocupados,26 territorios por área y
 trends.json,trends,EPEN,2022-25,PET PEA y ocupados,25 territorios por área y edad,Tasas anuales y trimestrales e ingresos,fac300_anual,PEN horas personas y %,Taylor IC95 y marcas,paired
 earnings.json,earnings,ENAHO,2013-25,trabajadores con ingreso principal,departamento área y categoría,Medias medianas percentiles y densidades,fac500a,PEN y RMV,base efectiva UPM y CV,paired
 netEarnings.json,netEarnings,ENAHO,2013-25,asalariados con ingresos laborales netos positivos del empleo principal,departamento área edad y formalidad,Medias medianas densidades y acumulada en RMV,fac500a,PEN y RMV,base efectiva UPM y CV,paired
+earningsCdf.json,earningsCdf,ENAHO,2013-25,ocupados con ingreso monetario positivo del empleo principal,departamento área edad grupo y concepto,Acumulada ponderada a cada umbral de S/ 100,fac500a,%,misma base publicable de la densidad,paired
 market.json,market+prices,ENAHO+RMV,2007-25,ocupados,actividad y categoría,Composición y medias de perceptores y RMV al cierre,fac500a,PEN y %,mes previo para ingreso,paired
 ageProfiles.json,profiles,ENAHO,anual,PET y ocupados,edad y categoría,Proporciones sobre dos denominadores,fac500a,%,base efectiva,paired
 workHours.json,profiles,ENAHO,anual,ocupados,edad y categoría,Media y densidad de horas semanales,fac500a,horas,ancho de banda,paired

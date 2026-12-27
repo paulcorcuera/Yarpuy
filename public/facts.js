@@ -194,7 +194,9 @@ function renderBars({figure,session,l,id,payload,download},chart) {
     }else{
       const values=bars.map(b=>b.value);
       const min=Math.min(0,...values), max=chart.ceiling??Math.max(0,...values);
-      const scale=v=>100*(v-min)/(max-min||1),zero=scale(0);
+      // Use one numeric coordinate system for every row. Only the outer SVG
+      // depends on the viewport, so resizing cannot change relative lengths.
+      const span=500,scale=v=>span*(v-min)/(max-min||1),zero=scale(0);
       content=`<div class="categoryBars">
         <div class="barHeader"><span>${axis}</span><span>${columns[main].name}</span>${other==null?'':`<span>${columns[other].name}</span>`}</div>
         ${bars.map(({name,value,other:secondary},i)=>{
@@ -202,10 +204,10 @@ function renderBars({figure,session,l,id,payload,download},chart) {
           return `<div class="categoryBar ${chart.tones?.[i]||'informal'}">
             <span>${name}${mark(i)}</span>
             <b>${fmt(value,columns[main].type)}</b>${other==null?'':`<span>${fmt(secondary,columns[other].type)}</span>`}
-            <svg aria-hidden="true" width="100%" height="10">
-              <rect class="barTrack" width="100%" height="10" rx="2"/>
-              <rect x="${Math.min(zero,x)}%" width="${Math.abs(x-zero)}%" height="10" rx="1.5"/>
-              ${min<0?`<line x1="${zero}%" x2="${zero}%" y1="0" y2="10"/>`:''}
+            <svg aria-hidden="true" width="100%" height="10" viewBox="0 0 ${span} 10" preserveAspectRatio="none">
+              <rect class="barTrack" width="${span}" height="10" rx="2"/>
+              <rect class="barValue" x="${Math.min(zero,x)}" width="${Math.abs(x-zero)}" height="10" rx="1.5"/>
+              ${min<0?`<line x1="${zero}" x2="${zero}" y1="0" y2="10" vector-effect="non-scaling-stroke"/>`:''}
             </svg></div>`;
         }).join('')}</div>`;
     }
