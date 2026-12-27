@@ -87,7 +87,7 @@ def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
     additions = {"payrollContracts.json"}
     if ten_facts:
         additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json",
-                          "earningsCdf.json", "pensions.json"})
+                          "earningsCdf.json", "pensions.json", "workerTransitions.json", "workerEvents.json"})
     for row in coverage:
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":
@@ -123,6 +123,6 @@ if __name__ == "__main__":
     mode.add_argument("--contracts-only", action="store_true",
                      help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
     mode.add_argument("--ten-facts", "--nine-facts", action="store_true",
-                      help="Cotejar los diez hechos y conservar las series de 83316a9 al añadir contratos, tamaños, negocios, ingresos netos y pensiones")
+                      help="Cotejar los diez hechos y conservar las series de 83316a9 al añadir los nuevos cuadros")
     args = cli.parse_args()
     assemble(args.contracts_only, ten_facts=args.ten_facts)

@@ -17,6 +17,7 @@ import {industryPanel,industryNames,classification,about,geoNote,finding} from '
 import {exposurePanel} from './exposure.js';
 import {contributionsPanel} from './contributions.js';
 import {ageProfilesPanel,workHoursPanel,ageLabels} from './profiles.js';
+import {workerNav,workerTransitions} from './workerTransitions.js';
 
 import {transitionsPanel,underemploymentPanel} from './employmentDetails.js';
 import {povertyPanel} from './poverty.js';
@@ -62,6 +63,11 @@ function surveyRoute(key,s){
 export function studyRoute(key,previous){
   if(['inicio','hechos','methods','about'].includes(key))return '#'+key;
   const [,region,part,,freq]=location.hash.split('/');
+  // A national panel link has no region or area to pass to the next study.
+  if(previous==='workers'&&['transitions','events'].includes(region)){
+    if(key==='workers')return location.hash;
+    previous=null;
+  }
   const fromAtlas=['mapa','perfil'].includes(previous);
   if(key==='perspective'){
     if(previous===key)return location.hash;
@@ -190,7 +196,9 @@ export async function showStudy(key,lang,container,restoreTable){
       if(session===activeSession&&root.isConnected)perspective(root,l,data,imr,session,download);
       return;
     }
-    const epen=key==='tendencias'||diagnostic==='compare',exposure=key==='exposure',extension=extensions[key];
+    const transitions=key==='workers'&&['transitions','events'].includes(parts[1]);
+    const epen=key==='tendencias'||diagnostic==='compare',exposure=key==='exposure';
+    const extension=transitions?workerTransitions:extensions[key];
     if(diagnostic==='benchmark'||diagnostic==='levels'){
       const data=await file(diagnostic);
       if(session!==activeSession||!root.isConnected)return;
@@ -200,6 +208,7 @@ export async function showStudy(key,lang,container,restoreTable){
     const netPay=key==='distribution'&&parts.length>=9&&parts.at(-1)==='net';
     const needCdf=key==='distribution'&&!['mean','median'].includes(parts[5])&&parts[4]!=='rmv';
     const [payload,shapes,historyData,earningsCdf]=await Promise.all(key==='home'?[file('trends'),file('market'),file('data')]:
+      transitions?[file(parts[1]==='events'?'workerEvents':'workerTransitions')]:
       key==='contributions'?[file('contributions'),file('surveyContributions')]:
       key==='surveyGaps'?[file('surveyGaps'),file('surveyControls')]:
       key==='mobility'?[file('mobility'),file('piura')]:exposure?[file('exposure'),file('boundaries')]:
@@ -210,11 +219,15 @@ export async function showStudy(key,lang,container,restoreTable){
       payload.history=historyData.annual;
       if(diagnostic==='compare')[payload.lima,payload.breakdown]=await Promise.all([file('jointLima'),file('surveyBreakdown')]);
     }
-    if(key==='workers')payload.market=historyData;
+    if(key==='workers'&&!transitions)payload.market=historyData;
     if(session!==activeSession||!root.isConnected)return;
     const regionName=c=>c==='00'?l('Nacional','National'):key==='underemployment'||diagnostic==='compare'||epen&&state.epen.frequency!=='history'?window.territorialData.regions[c].name.replace(' y ',l(' y ',' and ')):
       extension||epen?(c==='15'?'Lima':c==='07'?'Callao':window.territorialData.regions[c].name):payload.territories[c];
     const deps={root,payload,shapes,historyData,minimums,l,fmt,controls,table,download,heading,notes,rerender,regionName,session,chartBlock,drawPlot,buttons};
+    if(transitions){
+      deps.byType=surveyRoute(key,state.enaho);
+      deps.demographics=demographics(l);
+    }
     if(!extension){
       const s=diagnostic==='compare'?{...state.epen,frequency:'compare',basis:'index',year:'2025',scale:'nominal'}:scoped(key);
       const [,code,area,...parts]=location.hash.split('/');
@@ -959,7 +972,8 @@ function profiles(deps){
   const source=surveyDescription(l,s)+l(' Incluye a quienes no declararon ingresos positivos.',' Includes workers without positive earnings.')+
     (groups.some(g=>row[g].profileReferential.length)||series.some(a=>a.flags.some(Boolean))?warningNote(l):'');
   const method=copy(l,'workers.method')+'<p>'+criterion(l)+'</p>';
-  root.innerHTML=heading(l('Perfil por tipo de trabajador','Profiles by worker type'),'ENAHO ('+s.year+')')+
+  root.innerHTML=heading(l('Perfil del trabajador','Worker profiles'),'ENAHO ('+s.year+')')+
+    workerNav(l,'type',null,'enaho/'+(s.year-1))+
     '<div class="tools">'+toolbar+'</div>'+(groups.every(g=>!row[g].workers)?'<p role="status">'+l('No hay base suficiente para esta selección.','Insufficient sample for this selection.')+'</p>':'')+'<section class="workerMatrix">'+table(headers,rows)+'</section>'+
     `<div class="tools"><h2>${l('Evolución','Trends')} (2013–2025)</h2>${controls('study-profile',l('Característica','Characteristic'),fields,s.profile)}
       <button id="study-table" data-study="table">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>`+

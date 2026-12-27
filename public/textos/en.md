@@ -108,6 +108,26 @@ Shares use valid responses in each group. Married excludes cohabitation. Complet
 <!-- workers.threshold -->
 Each estimate requires at least 30 responses, 10 clusters and a Kish effective sample size of 20.
 
+<!-- workers.panel -->
+The survey follows the same people aged 14 and older in two consecutive years. The table describes them at the first interview. Stayers are in their original category at the second interview, even if they changed jobs. The two interviews cannot capture every change in between or establish the effect of a transition.
+
+Formality refers to the main job across all types of employment. Moves between formal and informal wage jobs require wage employment in both years. Self-employment includes employers. Weekly hours cover all jobs and include zero hours.
+
+Means and shares are weighted. A dash indicates that the group or measure falls below 100 people, 30 clusters or a Kish effective sample size of 50. Shares require at least five people on each side. The CSV includes all year pairs in the survey for the groups shown.
+
+<!-- workers.enaho -->
+ENAHO uses official person links and the longitudinal weight for each year pair. Interview months can differ. The pandemic affected fieldwork in 2020 and 2021.
+
+<!-- workers.epen -->
+EPEN links the first interview to the same month in the following year and uses the first interview’s weight. The linked sample may differ from the population as a whole.
+
+<!-- workers.events -->
+Year 0 is the second interview in the pair. Year −1 is the reference. Positive values mean the outcome rose more or fell less for movers than for stayers. The groups remain fixed even if people change status at other dates. These comparisons alone cannot establish a causal effect of changing jobs.
+
+Monthly earnings from the main job are expressed in December 2025 soles using the Lima CPI for the reference month. Earnings must be observed in both years of the selected pair. Reported zeros and losses are included. Counts show people with observed earnings in each year.
+
+Each pair uses a chained difference-in-differences model fitted with cdid in R without covariates. Pointwise 95% intervals use standard errors clustered by the initial sampling unit. Each group must have at least 100 people, 30 clusters and a Kish effective sample size of 50 at each date shown. ENAHO can link up to two more annual interviews on either side of the pair. Attrition can affect the comparisons.
+
 <!-- workers.reading -->
 
 # Self-employed businesses

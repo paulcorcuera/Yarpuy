@@ -71,6 +71,7 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `poverty`, `history`, `trends`, `employment` y `jointLima` | Tasas y totales laborales por encuesta y dominio, incluida la unión de Lima y Callao |
 | `earnings`, `market`, `deciles`, `profiles` y `incomeGroups` | Perfiles de trabajadores, horas y distribución de ingresos |
 | `underemployment`, `mobility` y `piura` | Clasificación oficial y enlaces entre años. En movilidad el año identifica el destino |
+| `workerTransitions` y `workerEvents` | [Perfil inicial y estudios de eventos del ingreso mensual](WORKER_TRANSITIONS.md) en paneles de ENAHO y EPEN. Se indica el año de destino |
 | `surveyContributions` | Aportes sobre la masa salarial privada de la ENAHO |
 | `pensions` | [Obligación y aportes a pensiones por categoría ocupacional](PENSIONS.md), ENAHO 2013–2025 |
 | `imr`, `hours` e `informality` | Umbrales del IMR, salarios por jornada e informalidad trimestral con ajuste X-13 |
@@ -85,6 +86,8 @@ Desde la raíz de Yarpuy ejecuta `do replication/stata/0_master.do` o `python re
 | `browser` | [Cálculos que realiza el visor](VERIFICACION.md), incluidos índices, variaciones y comparaciones sectoriales |
 
 Los modos `surveys` y `all` incluyen los cálculos del visor al final si usas el período completo. Stata lee sus cuadros y Python lee los suyos. Los dos usan Node.js para ordenar los datos del mismo lenguaje y registrar las huellas de los archivos. En Windows de 64 bits se obtiene una copia local verificada de [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt). Para usar una instalación propia, define `YARPUY_NODE` con la ruta del ejecutable.
+
+El tema `workerEvents`, incluido en `surveys` y `all`, requiere [R con cdid y sus dependencias](WORKER_TRANSITIONS.md#reproducción). Las rutas de Stata y Python preparan por separado los enlaces individuales y usan el mismo estimador en R.
 
 ### Recursos para las encuestas
 
@@ -123,6 +126,6 @@ El [décimo hecho](https://yarpuy.pe/#hechos/pensiones/2025/total?lang=es) compa
 
 Los seis temas nuevos aportan 3 006 227 filas por lenguaje. Para comprobarlos por separado, una vez preparados los resultados de ambos maestros, ejecuta `python replication/checks/compare.py salariedSize payrollCreation businesses netEarnings earningsCdf pensions`. El exportador acepta los mismos seis nombres. Las pruebas de los hechos verifican además denominadores, cierres de diciembre y cifras en ambas traducciones.
 
-La opción `python replication/publish/edition.py --ten-facts` coteja las 35 tablas completas y genera los archivos candidatos. También se admite el nombre anterior `--nine-facts`. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json`, `earningsCdf.json` y `pensions.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
+La opción `python replication/publish/edition.py --ten-facts` coteja las 37 tablas completas y genera los archivos candidatos. También se admite el nombre anterior `--nine-facts`. Incorpora `payrollContracts.json`, `salariedSize.json`, `payrollCreation.json`, `businesses.json`, `netEarnings.json`, `earningsCdf.json`, `pensions.json`, `workerTransitions.json` y `workerEvents.json` a los datos de la edición 83316a9. Exige que los demás JSON, el atlas y el PDF conserven las huellas de aquella edición. Las diferencias históricas en brechas por sexo y varianza siguen en revisión. La opción `--contracts-only` corresponde a la revisión histórica que contenía seis hechos.
 
 El [informe de esta edición](../releases/comparison.json) registra las tres fuentes. El cotejo de PLAME se ejecutó por partes con `python tests/comparar.py AAAAMM` para cada mes y `python tests/comparar.py --febrero AAAA` para cada año. La ejecución sin argumentos abarca los mismos 78 archivos.

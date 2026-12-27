@@ -16,7 +16,7 @@ capture mkdir "replication/work"
 capture mkdir "$out"
 
 local temas all surveys prices poverty history trends earnings underemployment deciles employment imr market mobility profiles incomeGroups piura surveyContributions jointLima growth hours surveyGaps informality surveyControls surveyBreakdown browser payroll contributions exposure gender variance benchmark
-local temas `temas' salariedSize businesses payrollCreation netEarnings earningsCdf pensions
+local temas `temas' salariedSize businesses payrollCreation netEarnings earningsCdf pensions workerTransitions workerEvents
 local existe : list topic in temas
 if !`existe' exit 198
 if "`last'"=="" local last 2025
@@ -174,6 +174,25 @@ if inlist("`topic'","all","surveys","mobility") {
         do replication/stata/06_mobility.do `desde' `hasta'
     }
     else if "`topic'"=="mobility" exit 198
+}
+
+if inlist("`topic'","all","surveys","workerTransitions") {
+    local desde = max(`first',2008)
+    if `desde'<=`last' {
+        clear all
+        do replication/stata/design.do
+        do replication/stata/23_workerTransitions.do `desde' `last'
+    }
+    else if "`topic'"=="workerTransitions" exit 198
+}
+
+if inlist("`topic'","all","surveys","workerEvents") {
+    local desde = max(`first',2008)
+    if `desde'<=`last' {
+        clear all
+        do replication/stata/24_workerEvents.do `desde' `last'
+    }
+    else if "`topic'"=="workerEvents" exit 198
 }
 
 if inlist("`topic'","all","surveys","profiles") {

@@ -5,6 +5,61 @@
 .groupProfiles .studyLine.c5{color:#556679}
 .groupProfiles .studyLine.c6{color:#856106}
 .groupProfiles .studyHint{line-height:1.55}
+#main .workerNav{border-top:0;margin-bottom:16px}
+.study .workerFilters label:has(#worker-flow){flex:1 1 315px}
+.workerOrigin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px}
+.workerOrigin label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--teal);cursor:pointer;min-height:38px}
+.workerOrigin input{width:18px;height:18px;margin:0;accent-color:var(--teal);cursor:pointer}
+.workerPanel .arm0{color:var(--formal)}
+.workerPanel .arm1{color:var(--informal)}
+.study .workerPanel .atlasScroll{margin-top:6px}
+.study .workerPanel .atlasScroll :is(th,td){padding-block:8px}
+.study .workerPanel .atlasScroll small{font-size:12px}
+.study .workerEventTools{margin:22px 0 6px;align-items:center}
+.study .eventIntro{margin:0 0 18px;color:var(--muted);line-height:1.6;font-size:14px}
+.eventReadout{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr;align-items:baseline;gap:12px;margin:18px 0 14px}
+.eventReadout div{display:grid;gap:3px}
+.eventReadout span{color:var(--muted);font-size:13px}
+.eventReadout b{font-weight:600;font-size:18px}
+.eventReadout strong{color:var(--teal);font-size:26px;font-weight:600}
+.eventPlot{height:clamp(260px,31cqi,365px);cursor:crosshair;outline-offset:3px;touch-action:pan-y}
+.eventPlot svg{display:block;width:100%;height:100%}
+.eventPlot text{fill:var(--muted);font-size:12px;font-weight:500}
+.eventPlot .eventAfter{fill:var(--teal);font-weight:600}
+.eventGrid{stroke:var(--line)}
+.eventZero{stroke:#7790a1;stroke-width:1.4}
+.eventCut{stroke:#61928b;stroke-dasharray:4 4}
+.eventPath{stroke:#869ead;stroke-width:1.6;fill:none}
+.eventPlot .prior{color:var(--formal)}
+.eventPlot .after{color:var(--teal)}
+.eventCI{stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.eventHalo{fill:currentColor;opacity:0}
+.eventPlot .active .eventHalo{opacity:.18}
+.eventDot{stroke:white;stroke-width:2}
+.eventDot[fill=white]{stroke:currentColor}
+.eventPlot .eventOffset{fill:currentColor;font-weight:600;font-size:14px}
+.workerEvent .axisTitle{font-size:13px;line-height:1.55}
+.workerEvent h2 small{font-weight:500;color:var(--muted);white-space:nowrap}
+@container(max-width:620px){
+  #main .workerNav{display:flex;flex-wrap:nowrap;gap:14px}
+  #main .workerNav a[aria-current]{background:none;box-shadow:inset 0 -3px var(--teal);padding-left:0}
+  #main .workerNav a{font-size:12px;text-align:center}
+  .workerFilters label:has(#worker-flow),.workerFilters button,.workerEvolution label{grid-column:1/-1}
+  .eventReadout{grid-template-columns:1fr 1fr;gap:10px 4px}
+  .eventReadout span,.eventPlot text{font-size:11px}
+  .eventReadout strong{font-size:20px}
+  .eventReadout b{font-size:14px}
+  .study .workerEvent{padding:14px 9px}
+  .study .workerEvent h2{font-size:15px}
+  .study .workerEventTools .studyActions{justify-self:start}
+  .study .workerEvolution button{grid-column:1/-1}
+  .study .workerPanel tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .study .workerPanel tr>:only-child,.study .workerPanel tr>:nth-child(2):last-child{grid-column:1/-1}
+  .study .workerPanel .atlasScroll small{font-size:11px}
+}
+@media print{
+  #main .workerNav,.workerOrigin label{display:none}
+}
 .groupProfiles .studyTip{font-variant-numeric:tabular-nums}
 .groupProfiles .studyTip small{display:block;font-size:11px;color:#dbe4ef;margin:2px 0 5px}
 .groupProfiles .atlasScroll small{display:block;font-weight:400;font-size:11px;color:var(--muted)}

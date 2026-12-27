@@ -59,7 +59,7 @@ def inventory(public):
 def implementation():
     base = ROOT / "replication"
     files = {p.relative_to(base).as_posix(): digest(p.name, p.read_bytes())
-            for folder in ("spec", "reference", "python", "stata", "publish", "checks", "tests")
+            for folder in ("spec", "reference", "python", "stata", "r", "publish", "checks", "tests")
             for p in (base / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
     files["requirements.txt"] = digest("requirements.txt", (base / "requirements.txt").read_bytes())
     return files

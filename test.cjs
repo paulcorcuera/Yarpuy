@@ -10,6 +10,8 @@ const assets=['levels.json','levels.js','benchmark.json','benchmark.js','jointLi
   'facts.js','factsData.js','factsMarkdown.js','facts.css','hechos/es.md','hechos/en.md','payrollContracts.json',
   'businesses.js','businesses.json','salariedSize.json','payrollCreation.json','netEarnings.json','earningsCdf.json',
   'pensions.js','pensions.json',
+  'workerTransitions.js','workerTransitions.json',
+  'workerEvents.js','workerEvents.json',
   'pageCopy.js','textos/es.md','textos/en.md',
   'surveyGaps.js','surveyGaps.css','surveyGaps.json','surveyControls.json',
   'variance.js','variance.css','variance.json',
@@ -71,6 +73,46 @@ for (const asset of assets) {
 }
 // Reconcile packaged aggregates independently of the external survey and payroll files.
 const near=(v,w,tol=1e-5)=>assert(Math.abs(v-w)<tol, v+' differs from '+w);
+const workerProfiles=require('./public/workerTransitions.json');
+const workerEvents=require('./public/workerEvents.json');
+const workerFlows=['informal:formal','formal:informal','wage:independent','independent:wage',
+  'wageInformal:wageFormal','wageFormal:wageInformal','wageInformal:independent','independent:wageInformal'];
+for(const [survey,first] of [['enaho',2007],['epen',2022]]){
+  assert.equal(Object.keys(workerProfiles[survey]).length,2025-first);
+  for(let year=first;year<2025;year++){
+    const groups=workerProfiles[survey][year],events=workerEvents[survey][year];
+    assert.equal(Object.keys(groups).length,14);
+    for(const flow of workerFlows){
+      const origin=flow.split(':')[0],m=groups[flow],s=groups[origin+':'+origin];
+      for(const group of [m,s]){
+        assert(group.n>=100&&group.age.value>=14&&group.hours.value<=168);
+        assert.equal('married' in group,survey==='enaho');
+        assert(group.secondary.n===group.higher.n&&group.higher.value<=group.secondary.value);
+        for(const [key,stat] of Object.entries(group)){
+          if(key==='n')continue;
+          assert(stat.n<=group.n&&stat.n>=100&&stat.value>=0);
+          if(!['age','hours'].includes(key))assert(stat.value<=100);
+        }
+      }
+      const points=events[flow];
+      if(survey==='enaho'&&year===2009&&flow==='wageFormal:wageInformal'){
+        assert.equal(points,undefined);
+        continue;
+      }
+      if(survey==='epen')assert.deepEqual(points.map(p=>p.t),[-1,0]);
+      const ref=points.find(p=>p.t===-1);
+      assert.equal(ref.estimate,0);
+      assert.equal(ref.se,0);
+      assert(points.some(p=>p.t===0));
+      for(const p of points){
+        assert(p.movers<=m.n&&p.stayers<=s.n&&p.movers>=100&&p.stayers>=100&&p.clusters>=30);
+        assert(p.t>=-3&&p.t<=2&&year+1+p.t>=first&&year+1+p.t<=2025);
+        near(p.upper-p.estimate,1.95996398454*p.se);
+        near(p.estimate-p.lower,1.95996398454*p.se);
+      }
+    }
+  }
+}
 const payExtra=require('./public/payrollTrends.json');
 assert.deepEqual(payExtra.periods,data.payroll.periods);
 assert.equal(Object.keys(payExtra.groups).length,49);
@@ -1278,6 +1320,49 @@ async function test(){
     assert((await csv(234,studyCsv)).includes('Casados'));
     await select('study-year','2014');
     assert((await text('.dataOrigin')).includes('2014'));
+    await p.click('.workerNav [href^="#workers/transitions"]');
+    await p.waitForSelector('#worker-flow');
+    assert.equal(await p.inputValue('#worker-year'),'2013');
+    assert.equal(await p.locator('#worker-year option').count(),18);
+    await select('worker-year','2024');
+    for(const flow of workerFlows){
+      await select('worker-flow',flow);
+      const a=flow.split(':')[0];
+      const stay=workerProfiles.enaho[2024][a+':'+a];
+      assert((await text('.workerPanel th:last-child')).includes(stay.n.toLocaleString('en-US')));
+    }
+    await select('worker-flow','informal:formal');
+    await select('worker-field','married');
+    assert((await csv(252,studyCsv)).includes('Casados'));
+    await p.uncheck('#worker-compare');
+    assert.equal(await p.locator('.workerPanel thead th').count(),2);
+    assert(!(await csv(126,studyCsv)).includes('Permanecen'));
+    await select('worker-survey','epen');
+    assert.equal(await p.locator('#worker-year option').count(),3);
+    assert.equal(await p.inputValue('#worker-field'),'age');
+    assert(!(await text('.workerPanel')).includes('Casados'));
+    await p.check('#worker-compare');
+    await select('worker-year','2022');
+    await p.click('.workerNav [href^="#workers/events"]');
+    await p.waitForSelector('.eventDot');
+    assert.equal(await p.locator('.eventDot').count(),2);
+    await select('worker-survey','enaho');
+    assert.equal(await p.locator('.eventDot').count(),6);
+    await p.locator('.eventPlot').press('ArrowLeft');
+    assert.equal(await p.getAttribute('.eventPlot','aria-valuenow'),'-1');
+    assert((await csv(6,studyCsv)).includes('556.8540232'));
+    await p.click('#study-table');
+    assert.equal(await p.locator('.workerEvent tbody tr').count(),6);
+    await p.click('#study-table');
+    await select('worker-flow','wageFormal:wageInformal');
+    await select('worker-year','2009');
+    assert(await p.isVisible('#studies [role=status]'));
+    await select('worker-year','2024');
+    await p.waitForSelector('.eventDot');
+    await fits();
+    await p.click('.workerNav [href^="#workers/20/urban"]');
+    await p.waitForSelector('#study-profile');
+    assert.equal(await p.inputValue('#study-year'),'2014');
 
     await p.goto(base+'#ageProfiles/00/total/2025/all/youth/population');
     await p.waitForSelector('#profileBands');

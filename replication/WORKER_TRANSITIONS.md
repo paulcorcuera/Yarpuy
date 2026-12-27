@@ -1,0 +1,66 @@
+# Perfil inicial y estudios de eventos del ingreso laboral
+
+En **Perfil del trabajador**, elige **Transiciones** para comparar las características iniciales de dos grupos que partían de la misma situación. La casilla de comparación añade o retira a quienes permanecieron. Abre **Estudios de eventos** para ver cómo varió el ingreso de quienes cambiaron en relación con quienes permanecieron. La encuesta, el par y la transición se conservan al pasar de una vista a la otra.
+
+## A quién se compara
+
+Cada par sigue a las mismas personas de 14 años o más entre dos entrevistas consecutivas. La primera define el origen. La segunda define el destino. La comparación es nacional. Se usan 18 pares de ENAHO desde 2007–2008 hasta 2024–2025 y tres pares de EPEN desde 2022–2023 hasta 2024–2025.
+
+| Origen y destino, en ambos sentidos | Criterio en cada entrevista | Quién permanece |
+|---|---|---|
+| Empleo informal ↔ formal | `formal` igual a 0 o 1 en la ocupación principal | Conserva la formalidad inicial, aunque cambie de categoría ocupacional |
+| Asalariado ↔ independiente | `estado` en 1 y 2 frente a 3 | Conserva el tipo de trabajo inicial, aunque cambie de formalidad |
+| Asalariado informal ↔ asalariado formal | `estado` igual a 2 frente a 1 | Continúa como asalariado con la misma formalidad |
+| Asalariado informal ↔ independiente | `estado` igual a 2 frente a 3 | Continúa como asalariado informal o como independiente, según el origen |
+
+Los independientes incluyen a los empleadores. La formalidad general se mide entre ocupados con formalidad observada, incluso cuando falta la categoría ocupacional. En cambio, los perfiles de la matriz de movilidad requieren también una categoría conocida en ambos años. Las comparaciones se superponen y no se suman. Permanecer en una categoría no exige mantener el mismo empleador.
+
+En ENAHO se utiliza el enlace oficial entre personas, con coincidencia de sexo y diferencia de edad de cero a dos años. El mes puede variar entre entrevistas. El peso es el factor longitudinal del par. En EPEN se toma la primera entrevista del año y se sigue a la persona en el mismo mes del año siguiente con el peso inicial. Se excluyen enlaces ambiguos de acuerdo con los criterios de cada [repositorio de origen](spec/sources.csv).
+
+## Cómo leer el perfil
+
+Los indicadores describen el primer año. Las medias y los porcentajes usan los pesos del par y las respuestas válidas para cada característica. Los tamaños de muestra son conteos sin ponderar. El CSV incluye los pares de la encuesta para los grupos que se muestran.
+
+* La edad se expresa en años cumplidos. Se muestran las proporciones de mujeres y residentes rurales.
+* Casados corresponde a `P209 = 2` entre respuestas de 1 a 6. Excluye a los convivientes. La EPEN disponible carece de esta variable.
+* Secundaria completa o más corresponde a `nivel` de 6 a 11. Superior completa incluye los niveles 8, 10 y 11 de la clasificación armonizada. Se excluyen los niveles fuera de 1 a 11 del denominador.
+* Las horas semanales de todos los empleos incluyen de 0 a 168 horas.
+
+Se exigen 100 personas, 30 unidades primarias de muestreo (UPM) y un tamaño efectivo de Kish de 50 por grupo e indicador. Una proporción requiere al menos cinco observaciones en cada categoría. Las seis referencias de permanencia se calculan una sola vez por par. Por ejemplo, los independientes que permanecen son los mismos en las dos comparaciones que parten del trabajo independiente.
+
+## Ingreso laboral mensual real
+
+Se estima un estudio por encuesta, par y sentido de la transición. El resultado es el ingreso mensual de la ocupación principal (`ingreso` en las bases preparadas). Se usa la remuneración monetaria mensualizada o la ganancia del independiente en ENAHO y `INGTOTP` en EPEN. Se conservan ceros y pérdidas observadas. Los faltantes no se sustituyen por cero. Se convierte el monto a soles de diciembre de 2025 mediante el [IPC de Lima](reference/ipc.csv) del mes de referencia. Esta serie de precios cubre toda la ventana desde diciembre de 2006. Las definiciones del ingreso pueden diferir entre encuestas.
+
+El año 0 es la segunda entrevista del par. La fecha de referencia −1 es la primera. Se requieren ingresos observados en ambas fechas. Cada persona conserva el grupo que le asigna el par aunque cambie de categoría en otras entrevistas. El evento describe el cambio observado en ese intervalo y puede haber movimientos previos o posteriores. El año exacto de la primera transición de la vida laboral se desconoce.
+
+En ENAHO se enlaza la llave de destino de un par con la de origen del siguiente. Se admiten hasta dos visitas anuales adicionales a cada lado del par, desde −3 hasta +2. Se mantiene el peso del par central. La muestra en cada fecha debe satisfacer los mínimos de personas, UPM y tamaño efectivo en ambos grupos. En EPEN los paneles no tienen una tercera entrevista a la misma distancia anual para la misma persona. Solo se muestran −1 y 0. El cambio de la composición de la muestra, la pérdida de seguimiento y las condiciones de entrevista durante la pandemia pueden afectar los resultados.
+
+El [programa en R](r/worker_events.R) usa [cdid](https://cran.r-project.org/package=cdid) 1.4.0.0. Para cada par se define una cohorte de quienes cambian y un grupo de comparación de quienes permanecen. Se usa `att_gt` en modo encadenado con `est_method = "ipw"`, constante sin otras covariables, `base_period = "universal"` y ponderaciones fijas por persona. `aggte(type = "dynamic")` expresa el resultado en tiempo de evento. Con dos fechas se verifica que coincida con el cambio medio ponderado de quienes cambian menos el de quienes permanecen. Con más fechas se combinan las comparaciones disponibles en el panel incompleto. Se reportan intervalos normales puntuales del 95 % con errores agrupados por UPM inicial. El cero en −1 es una normalización.
+
+Los perfiles y los estudios son descriptivos. La selección en la transición puede depender de cambios previos del ingreso. Estos datos por sí solos no acreditan tendencias paralelas ni permiten atribuir la diferencia al cambio laboral.
+
+Hay 167 comparaciones publicables y 696 puntos, incluidas las referencias. En ENAHO 2009–2010 solo 86 asalariados formales que pasaron a asalariados informales tenían ingreso observado en ambas fechas. Ese estudio queda reservado. Los conteos de la tabla y el CSV corresponden a las personas con información observada en cada fecha. La visualización se dibuja en SVG en el navegador a partir de los agregados.
+
+## Reproducción
+
+Prepara los paneles y las bases anuales de [ENAHO y EPEN](README.md#preparar-las-fuentes-para-la-edición-completa). Para `workerEvents` instala R y [cdid](https://cran.r-project.org/package=cdid) 1.4.0.0 con sus dependencias en la biblioteca de R. Se verificó con R 4.6.1. Si `Rscript` no está en la ruta de búsqueda, define `YARPUY_RSCRIPT` con la ruta al ejecutable. El visor y `workerTransitions` funcionan sin R.
+
+Desde la raíz de Yarpuy, en Stata y en la terminal, respectivamente, ejecuta
+
+~~~stata
+do replication/stata/0_master.do workerTransitions 2008 2025
+do replication/stata/0_master.do workerEvents 2008 2025
+~~~
+
+~~~sh
+python replication/python/0_master.py workerTransitions 2008 2025
+python replication/python/0_master.py workerEvents 2008 2025
+python replication/checks/compare.py workerTransitions workerEvents
+python replication/publish/export_json.py workerTransitions workerEvents
+python replication/checks/dashboard.py workerTransitions.json workerEvents.json
+~~~
+
+Los argumentos de los maestros son años de destino. El campo `period` del CSV y el año de la URL indican el origen. Una ejecución parcial de `workerEvents` también lee los pares adyacentes necesarios para las fechas anteriores y posteriores. Las dos rutas construyen por separado los enlaces individuales y los perfiles. Ambas ejecutan el mismo estimador en R sobre sus propias bases. El cotejo detecta discrepancias en la preparación y en los resultados, pero no es una segunda implementación de cdid.
+
+Los CSV de enlaces en `replication/work/{python,stata}/workerEvents/` son privados. Los únicos datos del visor son `workerTransitions.json` y `workerEvents.json`. El primer tema genera 2 310 filas por lenguaje. En el segundo, `metric` identifica el tiempo relativo, `n` cuenta a quienes cambian, `num` cuenta a quienes permanecen y `den` registra las UPM con datos en esa fecha.

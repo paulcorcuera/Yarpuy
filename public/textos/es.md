@@ -108,6 +108,26 @@ Las proporciones se calculan entre las respuestas válidas de cada grupo. Casado
 <!-- workers.threshold -->
 Se requiere un mínimo de 30 respuestas, 10 conglomerados y tamaño efectivo de Kish de 20 para cada indicador.
 
+<!-- workers.panel -->
+Se observa a las mismas personas de 14 años o más en dos años consecutivos. La tabla describe cómo eran en la primera entrevista. El grupo de comparación conserva la categoría inicial en la segunda entrevista, aunque haya cambiado de puesto. No se observan todos los cambios entre entrevistas ni se mide el efecto de la transición.
+
+La formalidad corresponde al empleo principal, cualquiera que sea la categoría ocupacional. Las transiciones entre asalariados formales e informales exigen empleo asalariado en ambos años. Los independientes incluyen a los empleadores. Las horas semanales suman todos los empleos e incluyen jornadas de cero horas.
+
+Se muestran promedios y porcentajes ponderados. Un guion indica que el grupo o el indicador no alcanza 100 personas, 30 conglomerados o un tamaño efectivo de Kish de 50. En los porcentajes se exigen al menos cinco personas a cada lado. El CSV incluye todos los pares de años de la encuesta para los grupos visibles.
+
+<!-- workers.enaho -->
+Se usan los enlaces oficiales entre personas y el factor longitudinal de cada par de la ENAHO. Las entrevistas pueden corresponder a meses distintos. La pandemia afectó el levantamiento de 2020 y 2021.
+
+<!-- workers.epen -->
+Se enlaza la primera entrevista de la EPEN con la del mismo mes del año siguiente. Se usa el peso de la entrevista inicial. La muestra enlazada puede diferir de la población total.
+
+<!-- workers.events -->
+El año 0 es la segunda entrevista del par y el año −1 es la referencia. Un valor positivo indica que el resultado de quienes cambiaron aumentó más o cayó menos que el de quienes permanecieron. Se conservan los grupos definidos por ese par aunque las personas cambien de situación en otros años. El gráfico describe diferencias y no identifica por sí solo el efecto causal de cambiar de empleo.
+
+Se usa el ingreso mensual de la ocupación principal en soles de diciembre de 2025, ajustado con el IPC de Lima del mes de referencia. Se exige un ingreso observado en ambos años del par. Se conservan los ceros y las pérdidas declaradas. Los conteos indican personas con dato en cada año.
+
+Para cada par se estima un modelo de diferencias en diferencias encadenadas con cdid en R, sin covariables. Los intervalos del 95 % son puntuales, con errores agrupados por conglomerado de origen. Cada grupo requiere al menos 100 personas, 30 conglomerados y un tamaño efectivo de Kish de 50 en cada año mostrado. La ENAHO permite enlazar hasta dos entrevistas anuales adicionales a cada lado del par. Las pérdidas de seguimiento pueden afectar la comparación.
+
 <!-- workers.reading -->
 
 # Negocios de independientes

@@ -16,7 +16,7 @@ const extra={
   employment:'method',
   structure:'method',
   industry:'classification method',
-  workers:'method threshold',
+  workers:'method threshold panel enaho epen events',
   businesses:'method',
   pensions:'baseline fietz method',
   ageProfiles:'legend population employed method',

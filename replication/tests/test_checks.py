@@ -98,7 +98,7 @@ class Agreement(unittest.TestCase):
         inventory = release.read("coverage.csv")
         expected = {k for k in base if k.endswith(".json")} | {
             "payrollContracts.json", "salariedSize.json", "payrollCreation.json", "businesses.json",
-            "netEarnings.json", "earningsCdf.json", "pensions.json"}
+            "netEarnings.json", "earningsCdf.json", "pensions.json", "workerTransitions.json", "workerEvents.json"}
         names = [r["asset"] for r in inventory if r["asset"].endswith(".json")]
         self.assertEqual(len(names), len(expected))
         self.assertEqual(set(names), expected)

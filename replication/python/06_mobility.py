@@ -25,11 +25,11 @@ def education(d, level, year, grade):
     d["ingreso"] = d.ingreso.where(d.ingreso.gt(0))
 
 
-def enaho(year):
+def enaho(year, baseline=()):
     # La llave puede cambiar en el segundo año. Se usa el factor longitudinal
     # del panel y se conservan las características de la entrevista de origen.
     extra = "p301a p301b p301c p513a1 p513a2".split() + PROFILES if year == 2024 else []
-    base = read(ENAHO / f"personas_{year}.csv", KEY + ORIGIN + extra)
+    base = read(ENAHO / f"personas_{year}.csv", [*KEY, *ORIGIN, *extra, *baseline])
     base = base[base.sexo.isin([1, 2])].copy()
     if year == 2024:
         education(base, base.p301a, base.p301b, base.p301c)
@@ -47,12 +47,12 @@ def enaho(year):
                   "quarter": d[(d.mes_o-1)//3 == (d.mes_d-1)//3]}
 
 
-def epen(year):
+def epen(year, baseline=()):
     # Una persona aporta solo la primera entrevista. El panel exige coincidencia
     # exacta del mes. En estos años coincide con el corte del mismo trimestre.
     keys = ["llave_panel", "trimestre"]
     extra = ["formal", "c366", "c366_1", "c366_2", *PROFILES] if year == 2024 else []
-    base = read(EPEN / f"entrevistas_{year}.csv", keys + ["mes", *ORIGIN, *extra])
+    base = read(EPEN / f"entrevistas_{year}.csv", keys + ["mes", *ORIGIN, *extra, *baseline])
     base = base.sort_values("mes", kind="stable").drop_duplicates("llave_panel").copy()
     base["area"] = base.area - 1
     if year == 2024:
@@ -64,9 +64,11 @@ def epen(year):
     d = d.merge(base, how="left", on=keys, validate="1:1")
     require(d.mes_o.eq(d.mes_d).all() and d.mes_o.eq(d.mes).all()
             and d.estado.fillna(0).eq(d.estado_o.fillna(0)).all(), f"Panel EPEN {year} incompatible")
-    if year == 2024:
-        end = read(EPEN / "entrevistas_2025.csv", keys + ["formal"])
-        d = d.merge(end.rename(columns={"formal": "formal_d"}), on=keys, how="left", validate="1:1")
+    if "formal" in base:
+        end = read(EPEN / f"entrevistas_{year+1}.csv", keys + ["formal"])
+        d = d.merge(end.rename(columns={"formal": "formal_d"}), on=keys, how="left",
+                    validate="1:1", indicator=True)
+        require(d.pop("_merge").eq("both").all(), f"Destinos EPEN {year+1} incompletos")
     return base, {"month": d}
 
 
