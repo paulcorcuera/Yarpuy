@@ -458,8 +458,13 @@ Se asignan el departamento y el sector más frecuentes de cada empresa. Para los
 
 <!-- variance.intro -->
 
+<!-- payroll.selection -->
+**Empleo principal.** Para cada persona se suman los pagos del año por empresa en millonésimas de sol. Gana la empresa con mayor total y, en caso de empate, la primera al ordenar los códigos como texto. Si esa empresa no pagó un monto positivo en febrero, se excluye ese año para esa persona.
+
+Esta regla corrigió seis selecciones de 2021 y 2022 afectadas por el redondeo de las sumas. Cuatro cambiaron de empresa con el mismo pago de febrero. Se incorporó una observación en 2021 y se retiró otra en 2022.
+
 <!-- variance.sample -->
-Se elige el empleador con mayor remuneración anual y se exige pago positivo en febrero en ese empleo. Se usa el logaritmo natural de la remuneración mensual permanente publicada, en soles de junio de 2026 según el IPC de Lima. Cada persona pesa una vez por febrero.
+Se usa el logaritmo natural de la remuneración mensual permanente publicada, en soles de junio de 2026 según el IPC de Lima. Cada persona pesa una vez por febrero.
 
 <!-- variance.network -->
 Los cuadros adaptan los de Kline, Saggio y Sølvsten (2020). El Largest Connected Set es el componente conectado por movilidad con más observaciones. En el Leave-out Connected Set se mantiene la conexión al retirar un vínculo completo trabajador–empresa para los Movers o una observación para quienes permanecen. En este último grupo se supone independencia de las perturbaciones entre años.

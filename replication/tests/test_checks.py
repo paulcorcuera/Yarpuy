@@ -1,4 +1,5 @@
 """Pruebas con observaciones inventadas. No requieren microdatos ni bibliotecas externas."""
+from decimal import Decimal
 import json
 from pathlib import Path
 import sys
@@ -8,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "checks"))
 import compare
+import payroll_ties
 import release
 
 
@@ -92,6 +94,29 @@ class Agreement(unittest.TestCase):
         parts[-1] = parts[0]
         with self.assertRaisesRegex(ValueError, "PLAME"):
             release.check_inputs(records)
+
+    def test_decimal_ties_before_february_filter(self):
+        # "10" precedes "2" in the text codes. A binary floating sum would break this tie.
+        d = Decimal
+        jobs = {"2": {1: d("0.1"), 2: d("0.2")}, "10": {3: d("0.3")}}
+        self.assertEqual(payroll_ties.calendar_winner(jobs), "2")
+        self.assertEqual(payroll_ties.float_bounds({1: d("0.1"), 2: d("0.2"), 3: d("0.3")}),
+                         (0.6, 0.6000000000000001))
+        self.assertEqual(payroll_ties.winner(jobs), (None, ["10", "2"]))
+        jobs["10"] = {2: d("0.2"), 3: d("0.1")}
+        self.assertEqual(payroll_ties.winner(jobs), ("10", ["10", "2"]))
+        jobs["2"][1] += d("0.000001")
+        self.assertEqual(payroll_ties.winner(jobs), ("2", ["2"]))
+
+    def test_february_model_release(self):
+        base = {"gender.json": "g", "variance.json": "v", "data.json": "other", "atlas.pdf": "pdf"}
+        revised = {"gender.json": "new-g", "variance.json": "new-v"}
+        release.check_retained(base | revised, base, set(revised))
+        for bad in ({"gender.json": "g"}, {"variance.json": "v"}, {"data.json": "new"}, {"atlas.pdf": "new"}):
+            with self.subTest(change=bad), self.assertRaises(ValueError):
+                release.check_retained(base | revised | bad, base, set(revised))
+        with self.assertRaises(ValueError):
+            release.check_retained(base | revised, base, set(revised) | {"data.json"})
 
     def test_edition_coverage(self):
         base = json.loads((release.RELEASES / "83316a9.json").read_text("utf8"))["files"]

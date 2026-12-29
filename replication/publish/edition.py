@@ -76,7 +76,9 @@ def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
     run(sys.executable, "replication/publish/export_json.py")
     run("node", "replication/checks/browser_inputs.mjs")
     run("node", "replication/tests/browser.mjs")
-    run(sys.executable, "replication/checks/atlas.py")
+    # Las ediciones parciales conservan el atlas y el PDF verificados de la edición inicial.
+    atlas = ["--archive"] if contracts_only or ten_facts else []
+    run(sys.executable, "replication/checks/atlas.py", *atlas)
     for topic, result in results.items():
         for language in ("python", "stata"):
             require(compare.sha(WORK / language / (topic + ".csv")) == result[language],
@@ -85,6 +87,7 @@ def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
     public = EDITION / "public"
     shutil.copytree(ROOT / "public", public)
     additions = {"payrollContracts.json"}
+    replacements = {"gender.json", "variance.json"} if ten_facts else set()
     if ten_facts:
         additions.update({"businesses.json", "payrollCreation.json", "salariedSize.json", "netEarnings.json",
                           "earningsCdf.json", "pensions.json", "workerTransitions.json", "workerEvents.json"})
@@ -92,7 +95,7 @@ def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
         asset = row["asset"]
         if asset in ("browser", "articles") or row["status"] == "geometry":
             continue
-        if (contracts_only or ten_facts) and asset not in additions:
+        if (contracts_only or ten_facts) and asset not in additions | replacements:
             continue
         shutil.copyfile(CANDIDATE / asset, public / asset)
     for name in ("test_hechos.mjs", "test.cjs", "serve.ps1", "LICENSE", "README.md", "package.json", "preview.js"):
@@ -107,10 +110,12 @@ def assemble(contracts_only=False, *, ten_facts=False, intermediate=None):
         base = json.loads((release.RELEASES / "83316a9.json").read_bytes())
         extra = {name for name in assets.keys() - base["files"].keys() if name.endswith(".json")}
         require(extra == additions, "Los cuadros adicionales no corresponden a la edición seleccionada")
-        for name, digest in base["files"].items():
-            if name.endswith((".json", ".pdf")) or name == "territories.js":
-                require(assets.get(name) == digest, f"Cambio ajeno a los cuadros nuevos en {name}")
-        report.update(scope="+".join(sorted(additions)), retained_from=base["revision"])
+        for name in additions | replacements:
+            require(assets[name] == release.digest(name, (CANDIDATE / name).read_bytes()),
+                    f"El visor no contiene el cuadro cotejado de {name}")
+        release.check_retained(assets, base["files"], replacements)
+        report.update(scope="+".join(sorted(additions | replacements)), retained_from=base["revision"],
+                      replaced=sorted(replacements))
     release.verify(assets, {}, report)
     proof.parent.mkdir(exist_ok=True)
     proof.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -123,6 +128,6 @@ if __name__ == "__main__":
     mode.add_argument("--contracts-only", action="store_true",
                      help="Verificar todas las tablas y añadir solo los datos del sexto hecho a la edición 83316a9")
     mode.add_argument("--eleven-facts", "--ten-facts", "--nine-facts", dest="ten_facts", action="store_true",
-                      help="Cotejar los once hechos y conservar las series de 83316a9 al añadir los nuevos cuadros")
+                      help="Cotejar los once hechos y actualizar los modelos de febrero con los empleadores anuales de PLAME")
     args = cli.parse_args()
     assemble(args.contracts_only, ten_facts=args.ten_facts)

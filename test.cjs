@@ -217,6 +217,12 @@ function validateVariance(){
   assert.deepEqual(variance.windows.map(w=>[w.start,w.end]),[[2020,2021],[2021,2022],[2022,2023],[2023,2024],[2024,2025]]);
   assert.deepEqual([variance.pooled.start,variance.pooled.end],[2020,2025]);
   assert(variance.probes>=200 && Number.isInteger(variance.seed));
+  // The decimal annual-pay selector adds one February in 2021 and removes one in 2022.
+  // A check on pooled headcounts alone would miss both changes.
+  assert.deepEqual(variance.windows.map(w=>w.samples.all.n),[5603853,5524091,5985776,6198552,6448622]);
+  assert.deepEqual(variance.windows.map(w=>w.samples.leaveout.n),[2383458,2324386,2593314,2730496,2881144]);
+  assert.equal(variance.pooled.samples.all.n,18038251);
+  assert.equal(variance.pooled.samples.leaveout.movers,1489042);
   for(const w of [...variance.windows,variance.pooled]){
     const {samples,fits,mcse}=w;
     assert(samples.all.n>=samples.eligible.n && samples.eligible.n>=samples.largest.n && samples.largest.n>=samples.leaveout.n);
@@ -309,7 +315,9 @@ for(const fit of Object.values(gender.results)){
   for(const sex of [fit.men,fit.women])assert(sex.payments>=sex.workers&&sex.workers>=sex.movers);
 }
 assert.equal(gender.bins.reduce((total,bin)=>total+bin.firms,0),main.firms);
-assert.equal(main.men.payments+main.women.payments,10507235);
+assert.equal(main.men.payments+main.women.payments,10507236);
+assert.equal(gender.split.firms,17922);
+near(main.sorting,0.06406509749679984,1e-9);
 const market=require('./public/market.json');
 const mobility=require('./public/mobility.json');
 for(const [source,n] of [['enaho',18],['epen',3]]){
@@ -1883,15 +1891,16 @@ async function test(){
       assert((await text('.varianceCompare')).includes('Correlation'));
       assert(!/Monte Carlo|residual|error variance/i.test(await text('.varianceTables')));
       assert.equal(await text('.varianceCompare tbody tr:last-child td.chosen'),variance.pooled.fits.kss.r2.toFixed(5));
-      assert.equal(await text('.varianceLine.firm strong'),'13.00 %');
-      assert.equal(await text('.varianceLine.worker strong'),'57.62 %');
-      assert.equal(await text('.varianceLine.sorting strong'),'18.10 %');
+      assert.equal(await text('.varianceLine.firm strong'),'12.99 %');
+      assert.equal(await text('.varianceLine.worker strong'),'57.61 %');
+      assert.equal(await text('.varianceLine.sorting strong'),'18.11 %');
       assert.equal(await text('.varianceLine.total strong'),'88.71 %');
       assert((await text('.varianceAnova')).includes('Explained variance'));
       assert((await text('.varianceAnova .varianceNote')).includes('11.29 %'));
-      assert((await text('#studies .findings')).includes('13.00 %'));
+      assert((await text('#studies .findings')).includes('12.99 %'));
       await p.click('#studies summary');
       assert((await text('.varianceMC')).includes('Monte Carlo'));
+      assert((await text('#studies .studyMethod')).includes('millionths of a sol'));
       if(variance.pooled.fits.ho)assert((await text('#studies details')).includes('trace'));
       const rowCount=[...variance.windows,variance.pooled].reduce((n,d)=>n+(d.fits.ho?6:5),0);
       const exported=await csv(rowCount,'#varianceCSV');
@@ -1942,6 +1951,7 @@ async function test(){
     await p.locator('#studies .readGuide summary').first().press('Enter');
     assert(await p.isVisible('.genderSupport'));
     assert((await text('.genderSupport')).includes('19,384'));
+    assert((await text('#studies .studyMethod')).includes('millonésimas de sol'));
     assert((await text('.genderSummary')).includes('0.064'));
     assert.equal(await p.getAttribute('.studyMethod a','href'),'https://doi.org/10.1093/qje/qjv038');
     await p.click('#genderSensitivity');

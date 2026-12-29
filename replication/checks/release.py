@@ -94,12 +94,28 @@ def check_inputs(records):
                     f"Falta la constancia del cotejo en {name}")
 
 
+def check_retained(actual, baseline, replacements):
+    """Solo se sustituyen las dos series históricas que usan la selección anual de febrero."""
+    require(not replacements or replacements == {"gender.json", "variance.json"},
+            "Sustitución de series no prevista")
+    for name, digest in baseline.items():
+        if name in replacements:
+            require(name in actual and actual[name] != digest, f"Serie histórica sin corregir en {name}")
+        elif name.endswith((".json", ".pdf")) or name == "territories.js":
+            require(actual.get(name) == digest, f"Cambio ajeno a la edición en {name}")
+
+
 def verify(actual, baseline, report=None):
     if actual == baseline:
         return "Edición 83316a9 sin cambios estadísticos"
     changed = sorted(k for k in actual.keys() | baseline.keys() if actual.get(k) != baseline.get(k))
     require(report, "Falta comparación integral para " + ", ".join(changed))
     require(actual == report["files"], "El informe corresponde a otros archivos del visor")
+    if baseline and "retained_from" in report:
+        replacements = set(report.get("replaced", []))
+        check_retained(actual, baseline, replacements)
+        additions = {name for name in actual.keys() - baseline.keys() if name.endswith(".json")}
+        require(report.get("scope") == "+".join(sorted(additions | replacements)), "Alcance incorrecto")
     require(implementation() == report["code"], "Cambiaron programas, fuentes o reglas")
     check_inputs(report.get("intermediate", {}))
     coverage = read("coverage.csv")

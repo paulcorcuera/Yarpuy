@@ -81,7 +81,7 @@ python replication/checks/dashboard.py payrollContracts.json
 
 ## Modelos de trabajador y empresa
 
-La [preparación en Stata](stata/11_panel.do) y la [preparación en Python](python/february_panel.py) eligen el empleador de mayor remuneración anual si pagó en febrero. Se usa el pago de febrero en soles de junio de 2026. El código de trabajador publicado por el MTPE se interpreta como estable entre meses y empresas. La continuidad de los atributos conocidos es una comprobación de esa hipótesis.
+La [preparación en Stata](stata/11_panel.do) y la [preparación en Python](python/february_panel.py) seleccionan el empleador con mayor pago anual y después exigen pago positivo en febrero en esa empresa. Se usa el pago de febrero en soles de junio de 2026. El código de trabajador publicado por el MTPE se interpreta como estable entre meses y empresas. La continuidad de los atributos conocidos es una comprobación de esa hipótesis.
 
 ### Reproducir la descomposición de varianza con Stata
 
@@ -157,16 +157,72 @@ Los 228 820 resultados de los seis temas coincidieron dentro de las [tolerancias
 
 En KSS la mayor diferencia fue 4,88 × 10⁻¹³. La referencia es Stata. El cotejo comprueba que las dos preparaciones de datos y las llamadas a `fevc` dan el mismo resultado dentro de la precisión numérica. Ambas usan el mismo motor para KSS.
 
-### Diferencias con la edición publicada
+### Corrección de los modelos de febrero
 
-Para contrastar los modelos con la [edición 83316a9](../releases/83316a9.json), ejecuta los siguientes comandos desde la raíz de Yarpuy después de estimar los dos temas.
+La [edición 70b65c1](https://github.com/paulcorcuera/Yarpuy/tree/70b65c1/public) conservaba los dos JSON de la [edición 83316a9](../releases/83316a9.json). El cotejo entre lenguajes ya usaba la regla corregida. La opción de publicar solo los cuadros añadidos seguía copiando los modelos anteriores. Ahora [el constructor de la edición](publish/edition.py) toma ambos modelos de las tablas cotejadas y conserva las demás series históricas.
+
+**Qué cambió en la muestra.** La selección antigua sumaba en doble precisión los pagos nominales de cada empresa. Dos totales monetarios iguales podían diferir en sus últimos dígitos binarios según el orden de suma. En ese caso se imponía el total numérico mayor antes de aplicar el desempate por código de empresa.
+
+La revisión [904334e de PLAME](https://github.com/paulcorcuera/PLAME-Peru-public/tree/904334e55c1dc2a9fe4035cd462357a259291d2e/code) suma unidades enteras de una millonésima de sol. Compiten todas las empresas con pago anual positivo. Ante un empate, se elige el código menor en orden textual. Solo después se exige un pago positivo de febrero en esa empresa. Si falta, se excluye la observación de ese año aunque otra empresa haya pagado en febrero.
+
+| Año | Observaciones anteriores | Observaciones corregidas | Cambios de empresa | Altas | Bajas |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 2 598 382 | 2 598 383 | 1 | 1 | 0 |
+| 2022 | 2 925 709 | 2 925 708 | 3 | 0 | 1 |
+| Seis febreros, 2020–2025 | 18 038 251 | 18 038 251 | 4 | 1 | 1 |
+
+El control anterior comparaba la suma histórica de Stata con otra suma en doble precisión en orden calendario. Detectó los cuatro cambios de empresa y omitió el alta y la baja. El cotejo con los decimales de los 24 CSV originales de 2021 y 2022 confirma seis empates exactos. En los seis casos el resultado decimal coincide con la regla de millonésimas. Se verificó que distintos órdenes de suma en doble precisión permiten las elecciones anteriores. El orden interno exacto de aquella ejecución de Stata no quedó registrado.
+
+Los 18 038 250 registros trabajador–año comunes tienen el mismo pago de febrero en ambas versiones. Cambiar la empresa puede alterar las características del puesto, la movilidad y las conexiones que permiten identificar los efectos. La selección alternativa por el pago más alto del mes sigue idéntica.
+
+**Brecha por sexo.** Con los mismos padrones y código, sustituir solo los selectores anuales reproduce los 29 campos que diferían en el visor. Son 15 resultados de los modelos, ocho valores de los deciles, tres recuentos de cobertura y tres diagnósticos de la partición aleatoria. Los 16 indicadores de continuidad mensual y anual, calculados aparte, coinciden y se mantuvieron fijos en esta prueba.
+
+| Referencia de 19 384 empresas | Anterior | Corregida |
+|---|---:|---:|
+| Pagos | 10 507 235 | 10 507 236 |
+| Brecha en puntos logarítmicos | 0,184833591 | 0,184833445 |
+| Asignación entre empresas | 0,064065737 | 0,064065097 |
+| Resto | 0,120767854 | 0,120768348 |
+
+La asignación representa el 34,7 % de la brecha en ambas versiones al redondear. El diagnóstico de muestra dividida cambia más. [La numeración por primera aparición](python/february_panel.py) cambia de posición a 237 099 personas. Con la misma [semilla 24122026](python/worker_effects.py), 118 260 de 5 616 868 trabajadores quedan en la otra mitad. El soporte común del diagnóstico pasa de 17 919 a 17 922 empresas. La estimación principal usa la muestra completa.
+
+**Varianza.** El [comparador del visor](checks/dashboard.py) encontró 103 campos fuera de la tolerancia original. Por tipo son 44 estadísticas de las muestras, 13 estimaciones directas en la red mayor, ocho en la de exclusión, nueve de HO, 21 de KSS y ocho errores de Monte Carlo. La fracción de la empresa se calcula como 100 veces el componente de empresa de KSS dividido por la varianza del logaritmo del pago ajustado por año en la red de exclusión.
+
+| Febreros | Campos distintos | Pagos en la red de exclusión, antes → ahora | Fracción de empresa, antes → ahora |
+|---|---:|---:|---:|
+| 2020–2021 | 12 | 2 383 458 → 2 383 458 | 8,3183 % → 8,3183 % |
+| 2021–2022 | 37 | 2 324 406 → 2 324 386 | 7,5462 % → 7,5613 % |
+| 2022–2023 | 43 | 2 593 312 → 2 593 314 | 7,0426 % → 7,0366 % |
+| 2023–2024 y 2024–2025 | 0 | Sin cambios | Sin cambios |
+| 2020–2025 agrupado | 11 | 13 377 802 → 13 377 802 | 12,9953 % → 12,9921 % |
+
+En 2020–2021 cambia la red mayor pero se conserva la de exclusión. En el panel agrupado, el número de pagos retenidos coincide y hay un trabajador móvil menos. La matriz de vínculos cambia incluso cuando el recuento total permanece fijo. Las proyecciones de KSS se aplican a esa matriz con la misma semilla, número de proyecciones y motor. Los cambios pequeños en los componentes deben leerse junto con los errores de simulación.
+
+**Control con la muestra anterior.** Se aplicó el código actual a la selección anterior para la brecha y al panel anterior para la varianza. Se reprodujeron los 29 y 103 campos identificados, respectivamente, incluidos los errores de simulación afectados. La diferencia absoluta máxima frente a los valores publicados anteriormente fue de 6,44 × 10⁻¹⁴ para esos campos de brecha y 2,71 × 10⁻¹¹ para los de varianza. Con la selección corregida, los dos JSON coinciden con los cuadros de Python y de Stata dentro de las tolerancias del visor.
+
+### Repetir el cotejo
+
+Con los 72 padrones y los seis selectores preparados según las instrucciones iniciales, ejecuta en Stata los dos temas y luego sus equivalentes en Python. El directorio de trabajo es la raíz de Yarpuy.
+
+~~~stata
+do replication/stata/0_master.do gender 2020 2025
+do replication/stata/0_master.do variance 2020 2025
+~~~
 
 ~~~sh
+python replication/python/0_master.py gender 2020 2025
+python replication/python/0_master.py variance 2020 2025
 python replication/checks/compare.py gender variance
 python replication/publish/export_json.py gender variance
 python replication/checks/dashboard.py gender.json variance.json
 ~~~
 
-El primer comando coteja los lenguajes. El último compara los archivos de Python con los de `public/` y devuelve un código de error si encuentra diferencias. En esta reconstrucción se encontraron 29 campos distintos en `gender.json` y 103 en `variance.json`. En la descomposición cambiaron los tres pares que incluyen 2021 o 2022 y el panel completo. Los dos últimos pares coincidieron con la edición publicada, al igual que las demás series públicas de PLAME.
+El resultado esperado es cero diferencias en ambos archivos, con las tolerancias originales. [Los resultados de referencia](../releases/plame.json) incluyen las huellas de las 178 y 432 celdas de cada lenguaje. Para generar el sitio completo sigue la [guía de edición](README.md).
 
-Un cotejo anterior identificó cuatro elecciones de empleador sensibles al orden de suma entre 18 038 251 observaciones, una en 2021 y tres en 2022. El pago de febrero fue el mismo. PLAME ahora suma en millonésimas de sol y desempata por el código textual de empresa. Cambiar de empleador puede modificar la red de trabajadores y empresas aun cuando el pago coincida. Las dos rutas aplican la misma regla y conservan las diferencias con la edición anterior para revisión. Este informe no sustituye las cifras del visor.
+Para contrastar las versiones con los mismos padrones, se puede usar una copia local aislada de la salida de Stata y cambiar únicamente los seis archivos de selección anual. [El lector de febrero](stata/11_panel.do) cruza cada selección con el mismo padrón mensual por persona y empresa. Se mantienen fijos los controles, el deflactor, los criterios de red y las semillas. Compara los resultados con [los JSON anteriores](https://github.com/paulcorcuera/Yarpuy/tree/70b65c1/public) y los corregidos mediante `differences` de [dashboard.py](checks/dashboard.py). El ejercicio histórico no se usa para construir la edición.
+
+El diagnóstico histórico es opcional. Requiere los seis archivos originales `febrero_AAAA.dta` de la ejecución anterior. [El verificador](checks/payroll_ties.py) valida su huella conjunta, compara los dos selectores en los seis años, verifica las huellas de los CSV de los años afectados y reconstruye las sumas con aritmética decimal. Solo informa recuentos por año. Los archivos históricos no son necesarios para estimar ni publicar los resultados corregidos.
+
+~~~sh
+python replication/checks/payroll_ties.py RUTA_SELECTORES_HISTORICOS RUTA_PLAME_PERU_PUBLIC
+~~~

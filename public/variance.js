@@ -214,8 +214,8 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
     `En el Leave-out Connected Set, la varianza de empresa estimada por KSS es ${fmt(Math.abs(correction),1)} % ${correction<0?'menor':'mayor'} que la estimada por PI sobre los mismos pagos.`,
     `On the Leave-out Connected Set, KSS estimates firm variance ${fmt(Math.abs(correction),1)}% ${correction<0?'below':'above'} the plug-in estimate for the same payments.`);
   const source=l(
-    `Planilla privada del MTPE, Perú. ${shortName[method]} mide la dispersión del logaritmo del pago de febrero del empleo principal tras descontar el efecto del año. Se conservan las cifras publicadas mientras se revisan las diferencias de la reconstrucción de los pares de 2020–23 y del panel agrupado.`,
-    `MTPE private payroll, Peru. ${shortName[method]} measures dispersion in log February pay at the main job after adjusting for year effects. Published figures are retained pending review of differences in the reconstructed 2020–23 pairs and pooled panel.`);
+    `Planilla privada del MTPE, Perú. ${shortName[method]} mide la dispersión del logaritmo del pago de febrero del empleo principal tras descontar el efecto del año.`,
+    `MTPE private payroll, Peru. ${shortName[method]} measures dispersion in log February pay at the main job after adjusting for year effects.`);
   const reference=`<a href="https://doi.org/10.3982/ECTA16410" target="_blank" rel="noreferrer">Kline, Saggio ${l('y','and')} Sølvsten (2020). <cite>Leave-Out Estimation of Variance Components</cite></a>. Econometrica, 88(5), 1859–1898.`;
   const methodology=[
     l('<b>Qué se compara.</b> El componente de trabajador recoge diferencias de pago que persisten al cambiar de empleador. El de empresa compara cuánto se paga en distintas empresas tras ajustar por trabajador y año. Es una asociación. Cambiar de empleo puede coincidir con otros cambios que afectan el pago.',
@@ -225,6 +225,7 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
     l(`<b>Porcentajes.</b> Dividimos cada aporte entre la varianza del logaritmo del pago ajustado por año en la misma muestra (${level(fit.adjusted)}). Las dos varianzas más 2Cov suman ${level(fit.total)}, el ${pct(fit.r2)} del total (R²). El resto puede incluir cambios transitorios del pago y errores de medición.`,
       `<b>Shares.</b> We divide each contribution by the variance of year-adjusted log pay in the same sample (${level(fit.adjusted)}). The two variances plus 2Cov add up to ${level(fit.total)}, or ${pct(fit.r2)} of the total (R²). The remainder may include temporary pay fluctuations and measurement error.`),
     l(`<b>Muestra.</b> ${context}`,`<b>Sample.</b> ${context}`),
+    inlineCopy(l,'payroll.selection'),
     inlineCopy(l,'variance.sample'),
     l(`La planilla original de estos febreros contiene ${count(payroll.n)} puestos, ${count(payroll.workers)} trabajadores y ${count(payroll.firms)} empresas identificables. Una persona puede tener varios puestos. Para cada recuento se excluyen las claves faltantes y se cuenta una sola vez a cada persona o empresa en todo el periodo.`,
       `The original February payroll covers ${count(payroll.n)} jobs, ${count(payroll.workers)} identifiable workers and ${count(payroll.firms)} identifiable firms. One person can hold several jobs. Each distinct worker or firm is counted once across the selected period, excluding missing identifiers from the corresponding count.`),

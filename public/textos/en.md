@@ -458,8 +458,13 @@ Firms are assigned their most frequent department and industry. Firm size and in
 
 <!-- variance.intro -->
 
+<!-- payroll.selection -->
+**Main job.** For each worker, we add up annual pay by employer in millionths of a sol. We select the highest total and break ties by sorting firm codes as text and taking the first. If that firm paid nothing in February or the payment is missing, we exclude that worker for the year.
+
+This rule corrected six selections affected by rounding in 2021 and 2022. Four changed employers with the same February pay. One observation entered the sample in 2021 and another left in 2022.
+
 <!-- variance.sample -->
-Each worker must have positive February pay from the employer with the highest annual pay. We take the natural log of published regular monthly pay in June 2026 soles using the Lima CPI. Each worker contributes once per February.
+We take the natural log of published regular monthly pay in June 2026 soles using the Lima CPI. Each worker contributes once per February.
 
 <!-- variance.network -->
 The tables follow Kline, Saggio and Sølvsten (2020). The Largest Connected Set is the mobility component with the most observations. The Leave-out Connected Set remains connected after dropping a full worker–firm match for Movers or one observation for stayers. Stayer disturbances are assumed independent across years.

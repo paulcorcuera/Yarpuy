@@ -31,7 +31,7 @@ const extra={
   minimum:'method',
   poverty:'method',
   surveyGaps:'robustness sample gap controls industries centering mean rif standard payroll adjustments experience',
-  payroll:'method pay',
+  payroll:'method pay selection',
   contributions:'payrollMethod payroll enaho method',
   transitions:'method',
   exposure:'rule breakdown method',
