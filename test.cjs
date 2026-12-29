@@ -64,6 +64,18 @@ for (const asset of assets) {
     content=content.replace('href="'+repository+'"','');
   }
   if(asset==='pageCopy.js')content=content.replace(payrollSourceUrl,'');
+  if(asset==='variance.js')content=content.replace('https://doi.org/10.3982/ECTA16410','');
+  if(asset==='gender.js')content=content.replace('https://doi.org/10.1093/qje/qjv038','');
+  if(asset==='contributions.js'){
+    for(const source of [
+      'https://www.sunat.gob.pe/legislacion/oficios/2007/oficios/i0032007.htm',
+      'https://orientacion.sunat.gob.pe/3290-07-principales-conceptos-gravados-con-el-aporte-a-la-onp',
+      'https://www.sbs.gob.pe/sistema-privado-de-pensiones/deberes-y-derechos-del-afiliado',
+      'https://busquedas.elperuano.pe/dispositivo/NL/2328060-1',
+      'https://busquedas.elperuano.pe/dispositivo/NL/2249422-1',
+      'https://www3.congreso.gob.pe/Docs/DGP/DIDP/files/ley_30003.pdf'
+    ])content=content.replace("'"+source+"'","''");
+  }
   if(asset==='pensions.js')content=content.replace('https://hdl.handle.net/10986/43535','').replace('https://reproducibility.worldbank.org/catalog/330','');
   if(asset==='methods.js'){
     for(const url of sourceRepos)content=content.replace("'"+url+"'","''");
@@ -269,7 +281,12 @@ for (const c of contrasts){
           for (const key of ['composition','structure'])for(const f of ['value','se','lo','hi'])assert.equal(d[key][f],null);
           continue;
         }
-        near(d.composition.value+d.structure.value,r.gap.value);
+        near(d.composition.value+d.structure.value,r.gap.value,1e-9);
+        if(stat==='mean'){
+          const ratio=Math.exp(r.a.value)/Math.exp(r.b.value);
+          near(100*Math.expm1(r.gap.value),100*(ratio-1),1e-9);
+          near(Math.exp(d.composition.value)*Math.exp(d.structure.value),ratio,1e-9);
+        }
         const keys=d.blocks.map(b=>b.key);
         assert.equal(keys.length,new Set(keys).size);
         assert.equal(keys.includes('sector'),model==='sector');
@@ -766,6 +783,10 @@ async function test(){
     assert((await text('.factNav a[href="#hechos/temporales"]')).includes('contrato temporal'));
     await p.click('[data-option="epen"]');
     await p.locator('.factCanvas').press('Home');
+    await p.locator('.factStory summary').press('Space');
+    assert(await p.locator('.factBody').isVisible());
+    await p.locator('.factStory summary').press('Enter');
+    assert(!(await p.locator('.factBody').isVisible()));
     assert.equal(await p.innerText('.factReading b'),'2023');
     assert(p.url().endsWith('#hechos/movilidad/epen'));
     await csv(3,'[data-fact-csv]');
@@ -984,7 +1005,14 @@ async function test(){
     await p.locator('g.district[data-code="20"]').evaluate(g=>g.blur());
     await screenshot('overview');
     await p.click('.profileLink');
-    assert.equal(await p.locator('.statistics tbody tr').count(),16);
+    assert.equal(await p.locator('.statistics tbody tr').count(),17);
+    assert.equal(await p.locator('.statistics:visible tbody tr').count(),11);
+    await p.focus('#regional-trend');
+    await p.keyboard.press('Enter');
+    assert(p.url().endsWith('/trend'));
+    assert.equal(await p.locator('.statistics:visible tbody tr').count(),6);
+    assert((await text('.statistics:visible thead')).includes('2024'));
+    await p.click('#regional-compare');
     const printed=await p.pdf({printBackground:true,preferCSSPageSize:true});
     assert.equal((printed.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1);
     await select('compare','04');
@@ -992,7 +1020,7 @@ async function test(){
     assert.equal(await p.inputValue('#compare'),'04');
     assert.equal(await p.inputValue('#area'),'1');
     assert((await text('#atlas footer')).startsWith('Note:'));
-    const profileCSV=await exportAtlas(34);
+    const profileCSV=await exportAtlas(35);
     assert(profileCSV.includes('Arequipa')&&profileCSV.includes('Adequate employment'));
     assert.equal(await p.locator('.regionalQuality .qualityRow').count(),2);
     assert((await p.getAttribute('.regionalQuality a','href')).endsWith('/urban/2024/rate'));
@@ -1171,16 +1199,22 @@ async function test(){
     await p.click('.relatedSeries');
     await p.waitForSelector('#rmvEvent');
     assert.equal(await p.locator('.district').count(),25);
+    assert.equal(await p.locator('.rmvReading,.rmvProfiles').count(),0);
+    assert((await text('#studies .findingValue')).includes('8.20'));
+    await p.locator('[data-rmv=focus]').press('Enter');
     assert.equal(await p.inputValue('#rmvRanking'),'bill');
-    assert((await text('.study .lead')).includes('8.2'));
+    assert.equal(await p.locator('.district').count(),0);
+    assert(p.url().endsWith('/perfiles'));
     for(const number of ['10.24','1.45','25.65','52.62'])assert((await text('.rmvReading')).includes(number));
+    await p.click('#rmvMap');
     assert.equal(await p.getAttribute('#rmv-benchmark','aria-pressed'),'true');
     await p.click('#rmv-between');
     assert(p.url().endsWith('/mapa/between'));
     assert((await text('.rmvDelta')).includes('−3.06'));
-    assert((await text('.study .lead')).includes('5.15'));
-    for(const number of ['6.84','0.61','19.68','68.61'])assert((await text('.rmvReading')).includes(number));
+    assert((await text('#studies .findingValue')).includes('5.15'));
     assert((await text('.rmvSensitivity')).includes('5.17'));
+    await p.click('#rmvProfiles');
+    for(const number of ['6.84','0.61','19.68','68.61'])assert((await text('.rmvReading')).includes(number));
     const sensitivityCsv=await csv(52,'[data-rmv=csv]');
     for(const token of ['Sensibilidad','8.203544','5.145105','-3.058439','2318795'])assert(sensitivityCsv.includes(token));
     assert((await csv(104,'[data-rmv=profiles]')).includes('Sensibilidad'));
@@ -1282,6 +1316,7 @@ async function test(){
     await select('rmvEvent','2022-05');
     assert.equal(await p.inputValue('#rmvWindow'),'calendar');
     await select('rmvWindow','prior3');
+    await p.click('#rmvProfiles');
     await select('rmvRanking','below');
     assert((await csv(52,'[data-rmv=csv]')).includes('2022-04'));
     assert((await csv(104,'[data-rmv=profiles]')).includes('Callao'));
@@ -1410,7 +1445,16 @@ async function test(){
     assert.equal(await p.locator('.workerMatrix tbody tr').count(),7);
     const weighted=earnings.data['20'].urban['2025'].formal.workers.toLocaleString('en-US',{maximumFractionDigits:0});
     assert((await text('.workerMatrix')).includes(weighted));
+    await p.focus('#worker-trend');
+    await p.keyboard.press('Space');
+    assert.equal(await p.locator('.workerMatrix').count(),0);
+    assert(p.url().endsWith('/trend'));
     await select('study-profile','married');
+    await p.click('#study-table');
+    assert.equal(await p.locator('.workerTrend tbody tr').count(),13);
+    await p.click('#worker-snapshot');
+    assert.equal(await p.inputValue('#study-profile'),'married');
+    assert((await text('.workerMatrix .highlight')).includes('Casados'));
     assert((await csv(234,studyCsv)).includes('Casados'));
     await select('study-year','2014');
     assert((await text('.dataOrigin')).includes('2014'));
@@ -1589,7 +1633,10 @@ async function test(){
     await p.goto(base+'#contributions/payroll/2025/all/floor');
     await p.waitForSelector('#contributionSource');
     assert((await text('.contributionTable')).includes('15.96'));
+    assert((await text('#studies .findingValue')).includes('+8.10'));
+    assert.equal(await p.locator('.contributionMeter.health line').count(),8);
     await select('contributionFloor','proportional');
+    assert((await text('#studies .findingValue')).includes('−8.10'));
     assert((await text('.contributionTable')).includes('7.86'));
     await select('contributionSource','formal');
     assert((await text('.contributionTable')).includes('11.01'));
@@ -1638,6 +1685,16 @@ async function test(){
     assert((await text('.underGrid')).includes('44.45 %'));
     await select('underYear','2022');
     await select('underUnit','people');
+    await p.focus('#under-trend');
+    await p.keyboard.press('Enter');
+    assert(p.url().endsWith('#underemployment/20/urban/2022/people/trend'));
+    assert.equal(await p.locator('.underMatrix').count(),0);
+    await p.click('#detailTable');
+    assert.equal(await p.locator('.plotPanel tbody tr').count(),3);
+    await p.click('#under-compare');
+    assert.equal(await p.inputValue('#underYear'),'2022');
+    assert.equal(await p.inputValue('#underUnit'),'people');
+    assert(await p.isVisible('.underMatrix'));
     assert((await csv(39,'#detailCSV')).includes('Piura'));
     await click('nav','poverty');
     assert.equal(await p.inputValue('#povertyRegion'),'20');
@@ -1688,6 +1745,12 @@ async function test(){
     assert(p.url().endsWith('#surveyGaps/formal/mean/standard/sector'));
     assert((await text('.dataOrigin')).includes('Nacional'));
     assert.equal(await p.locator('.gapMark svg').count()>0,true);
+    assert((await text('#studies .findingValue')).includes('36.8'));
+    assert((await text('.gapConversion')).includes('186.4'));
+    await select('gapContrast','gender');
+    assert((await text('.gapBreakdown .gapBlocks tbody tr:first-child')).includes('−0.055'));
+    assert((await text('#studies .findingValue')).includes('−15.8'));
+    await select('gapContrast','formal');
     await p.click('#gapHours summary');
     assert((await csv(15,'#gapControlsCSV')).includes('EPEN'));
     await p.click('#gapShowTenure');
@@ -1756,6 +1819,9 @@ async function test(){
       assert.equal(await p.locator('.varianceCoverage tbody tr').count(),8);
       assert.equal(await p.locator('.varianceCompare tbody tr').count(),5);
       assert.equal(await p.locator('.varianceCompare [data-fit]').count(),last.fits.ho?4:3);
+      await p.click('#varianceDetail-coverage');
+      assert(await p.isVisible('.varianceCoverage'));
+      await p.click('#varianceDetail-comparison');
       assert((await text('.varianceCompare')).includes('Covarianza simple'));
       assert((await text('.varianceAnova')).includes('Doble covarianza'));
       assert((await text('.varianceAnova')).includes('Varianza explicada'));
@@ -1873,7 +1939,11 @@ async function test(){
     await click('nav','gender');
     await p.waitForSelector('#genderCSV');
     assert.equal(await p.locator('.genderScatter circle').count(),10);
+    await p.locator('#studies .readGuide summary').first().press('Enter');
+    assert(await p.isVisible('.genderSupport'));
     assert((await text('.genderSupport')).includes('19,384'));
+    assert((await text('.genderSummary')).includes('0.064'));
+    assert.equal(await p.getAttribute('.studyMethod a','href'),'https://doi.org/10.1093/qje/qjv038');
     await p.click('#genderSensitivity');
     assert(await p.isVisible('#genderChecks table'));
     await p.click('#genderTable');
@@ -2315,8 +2385,8 @@ async function test(){
     await p.goto(base+payRoute);
     await p.waitForSelector('#payMetric');
     await p.click('[data-growth=yoy]');
-    assert((await text('#seriesInsights')).includes('4,391,815'));
-    assert((await text('#seriesInsights')).includes('4.78 %'));
+    assert((await text('#seriesFinding')).includes('4,391,815'));
+    assert((await text('#seriesFinding')).includes('4.78 %'));
     await select('payFrequency','quarter');
     assert((await text('#summary')).includes('4.61 %'));
     await select('payFrequency','annual');

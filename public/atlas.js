@@ -104,11 +104,11 @@
   // Reuse the map's thresholds and colors in the introduction.
   window.informalScale={edges:bins.informal,colors:palette('informal')};
 
-  function renderAtlas(view,lang,container,annual,employmentQuality,copy) {
+  function renderAtlas(view,lang,container,annual,employmentQuality,copy,{finding,viewSwitch}) {
     const en = lang==='en';
     const l = (es,english) => en ? english : es;
     const map = view==='mapa';
-    const [,place,measure,ref] = location.hash.slice(1).split('/');
+    const [,place,measure,ref,mode] = location.hash.slice(1).split('/');
     // Evitar que un enlace con un dominio ausente muestre un total nacional como sustituto.
     const unknownPlace = place && !Object.hasOwn(regions,place);
     const unknownRef = !map && ref && !Object.hasOwn(regions,ref);
@@ -126,6 +126,7 @@
     }
     const code = Object.hasOwn(regions,place) ? place : map?'00':'20';
     const metric = Object.hasOwn(bins,measure) ? measure : 'urbana';
+    const evolution=!map&&mode==='trend';
     const table = map && ref==='tabla';
     const other = peer(code, map?lastReference:ref);
     if (!map) lastReference = other;
@@ -176,7 +177,7 @@
     const display=(v,u,signed=false)=>{
       if (v==null) return '—';
       const sign=v<0?'−':signed && v>0?'+':'';
-      const x=num(Math.abs(v),2);
+      const x=num(Math.abs(v),v!==0&&Math.abs(v)<0.005?3:2);
       return sign+(u==='S/'?'S/ '+x:x+' '+u);
     };
     const fmt=(k,val)=>display(val,unit(k),k==='cambio');
@@ -198,7 +199,7 @@
       ${select('territory',l('Región','Region'),selectable,code,regionName)}
       ${map?select('metric',l('Indicador','Indicator'),Object.keys(bins),metric,k=>en&&k==='peso'?'Urban informal share of all workers':titles[k])
         :select('area',l('Área destacada','Featured area'),['0','1'],urban?'1':'0',v=>v==='1'?l('Urbana','Urban'):l('Total','Total'))
-          +select('compare',l('Comparar con','Compare with'),selectable.filter(c=>c!==code),other,regionName)}
+          +(evolution?'':select('compare',l('Comparar con','Compare with'),selectable.filter(c=>c!==code),other,regionName))}
       <div id="atlasTools">
         <button data-tool="history">${l('Tendencias','Trends')}</button>
         ${map?`<button data-tool="toggle">${table?l('Ver mapa','Show map'):l('Ver tabla','Show table')}</button>`
@@ -234,7 +235,7 @@
           `<td><b>${marked(metric,a)}</b></td><td>${interval(metric,a)}</td><td>${num(a[3])}</td><td>${c==='00'?'—':comparison(metric,a,datum('00',metric))}</td>`;
         return `<tr class="${c===code?'highlight':''}"><th scope="row"><button data-code="${c}" data-nav="perfil">${regionName(c)}</button></th>${values}</tr>`;
       }).join('');
-      return `<section class="panel statistics">${intro}<div class="atlasScroll"><table aria-label="${title}"><thead><tr>${sort('name',l('Región','Region'))}${columns}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      return `<section class="panel statistics">${intro}<div class="atlasScroll" tabindex="0"><table aria-label="${title}"><thead><tr>${sort('name',l('Región','Region'))}${columns}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
     }
 
     const {drawing,bindMap,legend}=departmentMap({shapes,code,colors,regionName,title,
@@ -276,6 +277,8 @@
     }
 
     const scope=urban?'urban':'total';
+    // EPEN trends also reports the urban rate missing from the 2024 profile.
+    const previous={...current.previous,urbana:annual.data[code].urban.informal[annual.periods.indexOf('2024')]};
     const informalCount=c=>annual.data[c][scope].informales.at(-1);
     const amount=informalCount(code),nationalCount=informalCount('00')[0];
     const countryShare=100*amount[0]/nationalCount;
@@ -306,21 +309,21 @@
     }
     function profile(){
       const key=urban?'urbana':'informal',a=current[key];
-      const annual=profileKeys.filter(k=>current.previous[k]);
-      const flagged=profileKeys.some(k=>current[k][4] || current.previous[k]?.[4] || comparisonRegion[k][4]);
+      const annualKeys=profileKeys.filter(k=>previous[k]);
+      const flagged=profileKeys.some(k=>current[k][4] || previous[k]?.[4] || comparisonRegion[k][4]);
       const row=(k,overTime)=>{
-        const cur=current[k],ref=overTime?current.previous[k]:comparisonRegion[k];
+        const cur=current[k],ref=overTime?previous[k]:comparisonRegion[k];
         const local=`<td><b>${marked(k,cur)}</b>${overTime?'':'<small class="onPaper">'+interval(k,cur)+'</small>'}</td>`;
         const otherCell=`<td>${marked(k,ref)}</td>`;
-        const highlight=overTime?metric==='cambio'&&k==='informal':metric===k;
+        const highlight=(overTime&&metric==='cambio'?'informal':metric)===k;
         return `<tr class="${highlight?'highlight':''}"><th scope="row">${rowNames[k]}</th>
           ${overTime?otherCell+local:local+otherCell}<td>${comparison(k,cur,ref)}</td></tr>`;
       };
       const panel=(caption,keys,overTime=false)=>{
         const headings=overTime?`<th>2024</th><th>2025</th><th>${l('Cambio','Change')}</th>`:
           `<th>${name}<small class="onPaper">${l('IC del 95 %','95% CI')}</small></th><th>${benchmark}</th><th>${difference}</th>`;
-        return `<section class="panel statistics"><h2>${caption}</h2>
-          <div class="atlasScroll"><table aria-label="${caption}"><thead><tr><th>${rowLabel}</th>${headings}</tr></thead>
+        return `<section class="panel statistics${overTime===evolution?'':' printOnly'}"><h2>${caption}</h2>
+          <div class="atlasScroll" tabindex="0"><table aria-label="${caption}"><thead><tr><th>${rowLabel}</th>${headings}</tr></thead>
           <tbody>${keys.map(k=>row(k,overTime)).join('')}</tbody></table></div></section>`;
       };
       const detail=profileKeys.map(k=>`<tr><th scope="row">${rowNames[k]}</th><td>${interval(k,current[k])}</td><td>${num(current[k][3])}</td>
@@ -329,35 +332,38 @@
         l('a ','')+benchmark+(urban?l(' (urbana)',' (urban)'):'');
       const employed=num(current.counts[urban?1:0]);
       const base=l('de '+employed+' ocupados'+(urban?' urbanos':'')+' en 2025','of '+employed+(urban?' urban':'')+' workers in 2025');
-      const bars=[code,other].flatMap(c=>['informal','urbana'].map(k=>{
+      const bars=(evolution?['2024','2025']:[code,other]).flatMap(c=>['informal','urbana'].map(k=>{
         const scope=k==='urbana'?l('urbana','urban'):'total';
-        return `<div class="barline${c===code&&k===key?' active':''}"><span class="bl">${regionName(c)} (${scope})</span>
-          <div class="track" aria-hidden="true"><div class="val" data-width="${regions[c][k][0]}"></div></div>
-          <span class="num">${marked(k,regions[c][k])}</span></div>`;
+        const estimate=evolution?(c==='2024'?previous:current)[k]:regions[c][k];
+        return `<div class="barline${(evolution?c==='2025':c===code)&&k===key?' active':''}"><span class="bl">${evolution?c:regionName(c)} (${scope})</span>
+          <div class="track" aria-hidden="true"><div class="val" data-width="${estimate[0]}"></div></div>
+          <span class="num">${marked(k,estimate)}</span></div>`;
       })).join('');
       const annualHeading=national?l('Evolución anual nacional','National annual changes'):l('Evolución anual en '+name,'Annual changes in '+name);
-      return `<div class="profileTop">
+      const views={compare:l('Comparación territorial','Compare regions'),trend:l('Evolución anual','Annual change')};
+      const against=evolution?l('frente a 2024','compared with 2024'):l('frente ','compared with ')+ref;
+      return viewSwitch(l,'regional',views,evolution?'trend':'compare')+`<div class="profileTop">
         <section class="panel lead"><div><h2>${titles[key]}</h2>
           <div class="big">${marked(key,a)}</div><p>${base}</p></div>
-          <p class="small">${comparison(key,a,comparisonRegion[key])} ${l('frente','compared with')} ${ref}</p>
+          <p class="small">${comparison(key,a,evolution?previous[key]:comparisonRegion[key])} ${against}</p>
         </section>
-        <section class="panel profilePlot"><h2>${l('Empleo informal por área','Informal employment by area')} (2025)</h2>
+        <section class="panel profilePlot"><h2>${l('Empleo informal por área','Informal employment by area')} (${evolution?'2024–2025':'2025'})</h2>
           <div class="rows">${bars}</div>
         </section>
       </div>
-      ${national?'':`<section class="shareNote">
+      ${national||evolution?'':`<section class="shareNote">
         <h2>${shareLabel} (2025)</h2>
         <p><strong>${fmt('informal',countryShare)}${amount[4]?' *':''}</strong>
         ${l(`de los ${num(nationalCount)} ${shareBase.replace('Ocupados','ocupados')} residía en ${name} (${num(amount[0])} personas). La tasa de arriba se calcula entre los ocupados${urban?' urbanos':''} de la región.`,
           `of the ${num(nationalCount)} ${shareBase} lived in ${name} (${num(amount[0])} people). The rate above uses ${urban?'urban ':''}workers in the region as its denominator.`)}</p>
         <a href="#tendencias/${code}/${scope}/informales/annual/level/nominal/2025">${l('Ver evolución 2022–2025','Explore changes in 2022–2025')} →</a>
       </section>`}
-      ${qualityBlock()}
-      ${panel(l('Comparación territorial (2025)','Geographic comparison (2025)'),profileKeys)}
-      ${panel(annualHeading,annual,true)}
+      ${evolution?'':qualityBlock()}
+      ${panel(l('Indicadores de 2025','2025 indicators')+', '+name+' / '+benchmark,profileKeys)}
+      ${panel(annualHeading+' (2024–2025)',annualKeys,true)}
       ${flagged?`<p class="small precision">* ${l('Estimación referencial. Se omite la diferencia por su baja precisión.','Low precision. Differences for this estimate are omitted.')}</p>`:''}
-      <details><summary>${l('Intervalos de confianza del 95 % y población estimada','95% confidence intervals and estimated populations')} (2025)</summary>
-        <div class="atlasScroll"><table><thead><tr><th>${rowLabel}</th><th>${name}</th><th>${population}</th><th>${benchmark}</th><th>${population}</th></tr></thead>
+      <details class="${evolution?'printOnly':''}"><summary>${l('Intervalos de confianza del 95 % y población estimada','95% confidence intervals and estimated populations')} (2025)</summary>
+        <div class="atlasScroll" tabindex="0"><table><thead><tr><th>${rowLabel}</th><th>${name}</th><th>${population}</th><th>${benchmark}</th><th>${population}</th></tr></thead>
           <tbody>${detail}</tbody></table></div>
       </details>`;
     }
@@ -383,8 +389,8 @@
         if(!national)rows.push(['INEI, EPEN',code==='15'?'15+07':code,name,'2025',shareLabel,shareBase,countryShare,'%',null,null,nationalCount,
           amount[4]?l('Referencial','Low precision'):l('Descriptivo','Descriptive'),null,null,null,null]);
         for(const k of profileKeys){
-          if(current.previous[k])add(code,k,'2024',current.previous[k]);
-          add(code,k,'2025',current[k],other,current.previous[k]);
+          if(previous[k])add(code,k,'2024',previous[k]);
+          add(code,k,'2025',current[k],other,previous[k]);
           add(other,k,'2025',comparisonRegion[k]);
         }
         for(const c of [code,other])for(const [k,label] of Object.entries(statuses)){
@@ -429,8 +435,8 @@
         `${subject} ${focusMetric==='ingreso'?'were':'was'} ${figure(code)} ${areaText(code)} and ${figure(refCode)} ${areaText(refCode)}, a difference of ${distance}.`);
     root.innerHTML=`<div class="pageTitle"><h1 tabindex="-1">${title}</h1><p id="context">EPEN (${years})</p></div>
       ${copy(l,view+'.intro')}
-      ${tools}<section id="facts">${map?(table?mapTable():mapPanel()):profile()}</section>
-      ${fact?`<section class="findings"><h2>${l('Hechos destacados','Key findings')}</h2><p>${fact}</p></section>`:''}
+      ${tools}${map?finding(l,fact):''}
+      <section id="facts">${map?(table?mapTable():mapPanel()):profile()}</section>
       ${copy(l,view+'.reading')}
       <footer><strong>${l('Nota:','Note:')}</strong> ${source}</footer>
       <details class="geoNote"><summary>${l('Cobertura regional','Regional coverage')}</summary>${copy(l,'mapa.coverage')}</details>`;
@@ -439,7 +445,7 @@
     root.querySelectorAll('[data-width]').forEach(e=>e.style.width=e.dataset.width+'%');
 
     const mapHash=(c=code,k=metric,tab=table)=>'#mapa/'+c+'/'+k+(tab?'/tabla':'');
-    const profileHash=(c=code,k=metric,ref=other)=>'#perfil/'+c+'/'+k+'/'+peer(c,ref);
+    const profileHash=(c=code,k=metric,ref=other,overTime=evolution)=>'#perfil/'+c+'/'+k+'/'+peer(c,ref)+(overTime?'/trend':'');
     function navigate(hash,focus){
       window.navigateAtlas(hash);
       if(focus)container.querySelector(focus)?.focus({preventScroll:true});
@@ -455,6 +461,7 @@
       const target=e.target.closest('button,[data-code]');
       if(!target)return;
       const {tool,sort,nav,metric:k,code:c}=target.dataset;
+      if(target.dataset.view)return navigate(profileHash(code,metric,other,target.dataset.view==='trend'),'#'+target.id);
       if(tool==='history')return navigate('#tendencias/'+code+'/'+(urban?'urban':'total')+'/'+(urban||metric==='cambio'?'informal':metric)+'/'+(metric==='peso'?'annual':'quarter')+'/level/nominal/2025');
       if(tool==='csv')return download();
       if(tool==='print')return window.print();

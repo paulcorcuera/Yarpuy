@@ -4,17 +4,12 @@
 .study .varianceTools label:has(#varianceUnit) { flex: 1.2 1 224px }
 .study .varianceTools button { white-space: nowrap; margin-left: auto }
 .study .varianceTools select { min-width: 0 }
-.study .varianceContext { font-size: 14px; line-height: 1.5; margin-bottom: 13px }
-.varianceContext b,.varianceNote b { font-weight: 600; color: var(--ink) }
-.varianceTables {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1.04fr);
-  gap: 14px;
-}
+.varianceScroll { overflow-x: auto; max-width: 100%; scrollbar-width: thin }
+.varianceTables [hidden] { display: none }
 .study .varianceTables .panel,.study .varianceAnova.panel { padding: 16px 18px }
 .study .varianceTables p,.study .varianceAnova p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   margin-top: 7px;
 }
@@ -22,7 +17,7 @@
   width: 100%;
   margin-block: 12px 10px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -42,7 +37,8 @@
 .varianceCoverage td span { display: inline-block; font-size: 12px; font-weight: 500; color: var(--muted) }
 .varianceCoverage td:has(span) { white-space: normal }
 .varianceCoverage td span { white-space: nowrap }
-.varianceCompare table { table-layout: fixed }
+.varianceCompare table { table-layout: fixed; min-width: 495px }
+.varianceCoverage table { min-width: 326px }
 .varianceCompare thead tr:first-child th { text-align: center; background: #f2f6fa }
 .varianceCompare thead tr:first-child th:first-child { width: 33%; background: white }
 .varianceCompare thead tr:nth-child(2) th { padding-block: 3px }
@@ -63,7 +59,7 @@
 .varianceAnova h2 span { white-space: nowrap }
 #varianceTable {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--teal);
   border: 1px solid #bdcddc;
   border-radius: 5px;
@@ -87,7 +83,8 @@
   color: #126961;
 }
 .varianceLine.total { color: var(--blue); background: #f2f6fa }
-.varianceLine h3 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 600 }
+.varianceLine h3 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600 }
+.study .varianceLine p { min-height: 3em; margin: 3px 0; font-size: 13px }
 .varianceLine strong {
   display: inline-block;
   margin-right: 9px;
@@ -97,9 +94,10 @@
 }
 .varianceLine span { display: inline-block; color: var(--muted); font-size: 13px }
 .varianceLine svg { display: block; width: 100%; margin-top: 4px; max-height: 130px }
-.varianceLine text { fill: var(--muted); font: 500 12px Montserrat,sans-serif }
+.varianceLine text { fill: var(--muted); font: 500 14px Montserrat,sans-serif }
 .varianceLine g.selected text { fill: currentColor; font-weight: 600 }
 .varianceLine [data-window] { cursor: pointer }
+.varianceLine [data-window]:focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
 .varianceLine g:hover circle { fill: currentColor; stroke-width: 4px }
 .study .varianceNote { line-height: 1.55; color: var(--muted); font-size: 13px }
 .study .varianceMC .atlasScroll thead th { white-space: normal }
@@ -111,7 +109,6 @@
   .varianceLine strong { font-size: 20px }
 }
 @container atlasarea (max-width: 975px) {
-  .varianceTables { grid-template-columns: minmax(0,1fr) }
   .varianceCoverage td span { display: inline }
   .varianceLines.withPlots { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .varianceLine { padding: 12px }
@@ -129,40 +126,73 @@
   .study .varianceTools button { grid-row: 1; grid-column: 2 }
   .study .varianceTools :is(button,select) { font-size: 13px; padding-inline: 4px }
   .study .varianceTables .panel,.study .varianceAnova.panel { padding: 13px 10px }
-  .study .varianceContext { font-size: 13px }
   .varianceCoverage td span { display: block }
   .varianceLines.withPlots { grid-template-columns: minmax(0,1fr) }
   .varianceLine { padding: 10px }
   .varianceLine strong { font-size: 19px }
-  .varianceLine h3 { font-size: 13px }
-  .varianceCompare :is(th,td) { font-size: clamp(11px,2.9cqi,13px); padding-inline: 3px }
-  .varianceCoverage :is(th,td) { font-size: clamp(11px,3.45cqi,13px); padding-inline: 3px }
-  .varianceCompare thead tr:first-child th:first-child { width: 27% }
-  .study .varianceAnova .atlasScroll :is(th,td) { padding-inline: 3px; font-size: 12px; white-space: normal }
-  .study .varianceAnova .atlasScroll tr th:first-child { position: static; min-width: 0 }
+  .study .varianceLines.withPlots .varianceLine p { min-height: 0 }
+  .varianceTables :is(th,td) { font-size: 13px; padding-inline: 5px }
+  .varianceCompare thead tr:first-child th:first-child { width: 28% }
+  .varianceTables tr :is(th[scope=row],th[rowspan]) { position: sticky; left: 0; background: white }
+  .study .varianceAnova .atlasScroll :is(th,td) { padding-inline: 5px; font-size: 13px; white-space: normal }
+  .study .varianceAnova .atlasScroll tr th:first-child { min-width: 70px }
+}
+/* Keep each row label above its values when columns no longer fit beside it. */
+@container atlasarea (max-width: 520px) {
+  .study :is(.varianceTables,.varianceAnova) { --columns: 4 }
+  .study .varianceCompare.threeFits { --columns: 3 }
+  .study .varianceCoverage { --columns: 2 }
+  .study :is(.varianceTables,.varianceAnova) :is(table,thead,tbody) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .study :is(.varianceTables,.varianceAnova) tr {
+    display: grid;
+    grid-template-columns: repeat(var(--columns),minmax(0,1fr));
+  }
+  .study :is(.varianceTables,.varianceAnova) thead tr:first-child th:first-child {
+    position: absolute;
+    clip-path: inset(100%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+  .study .varianceCompare th[scope=colgroup] { grid-column: 2/-1 }
+  .study :is(.varianceTables,.varianceAnova .atlasScroll) tr :is(th,td) {
+    text-align: center;
+    padding: 6px 1px;
+    align-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .study :is(.varianceTables,.varianceAnova .atlasScroll) tr th[scope=row] {
+    grid-column: 1/-1;
+    text-align: left;
+    padding-inline: 4px;
+    background: #f2f6fa;
+    font-weight: 600;
+  }
+  .study .varianceCompare [data-fit] { text-align: center; min-height: 38px }
+  .study .varianceAnova .atlasScroll th { overflow-wrap: anywhere }
 }
 @container atlasarea (max-width: 450px) {
-  .varianceLines.valuesOnly .varianceLine strong { display: block }
-  .varianceCoverage td span { font-size: 11px }
-  .varianceCompare :is(th,td) { padding-inline: 2px; font-size: clamp(10px,3.1cqi,12px) }
-  .varianceCompare thead tr:first-child th:first-child { width: 26% }
-  .varianceCompare thead tr:first-child th:nth-child(2) { font-size: clamp(9px,2.65cqi,12px) }
+  .varianceCompare thead span { display: none }
+  .varianceLines.valuesOnly { grid-template-columns: minmax(0,1fr) }
+  .study .varianceLine p { min-height: 0 }
   .study .varianceTables h2,.study .varianceAnova h2 { font-size: 16px }
-  .study .varianceAnova .atlasScroll :is(th,td) { padding-inline: 2px; font-size: clamp(10px,3cqi,12px) }
   .study .varianceMC .atlasScroll :is(th,td) { font-size: 12px }
 }
 @container atlasarea (max-width: 345px) {
   .study .varianceTools { grid-template-columns: 1fr }
   .study .varianceTools button { grid-row: auto; grid-column: auto }
   .study .varianceTables .panel,.study .varianceAnova.panel { padding-inline: 7px }
-  .varianceCompare :is(th,td) { padding-inline: 1px }
-  .varianceCompare thead tr:first-child th:nth-child(2) { width: 20% }
-  .varianceLine h3 { font-size: 12px }
 }
 @media print {
   .study .varianceTools.tools { display: flex !important }
   #varianceTable { display: none }
-  .varianceTables { grid-template-columns: 1fr 1fr }
+  .varianceTables { display: grid; grid-template-columns: 1fr 1fr }
+  .varianceTables [hidden] { display: block !important }
+  .varianceTables table { min-width: 0 }
   .varianceTables :is(th,td) { font-size: 8pt; padding: 3px 2px }
   .varianceLines,.varianceLines.withPlots { grid-template-columns: repeat(4,minmax(0,1fr)) }
   .varianceLine { padding: 6px }

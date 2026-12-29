@@ -13,7 +13,7 @@ import {showFacts} from './facts.js';
 import {businessesPanel} from './businesses.js';
 import {pensionsPanel} from './pensions.js';
 import {mobilityPanel} from './mobility.js';
-import {industryPanel,industryNames,classification,about,geoNote,finding} from './market.js';
+import {industryPanel,industryNames,classification,about,geoNote,finding,viewSwitch} from './market.js';
 import {exposurePanel} from './exposure.js';
 import {contributionsPanel} from './contributions.js';
 import {ageProfilesPanel,workHoursPanel,ageLabels} from './profiles.js';
@@ -56,7 +56,7 @@ function surveyRoute(key,s){
   const parts=['tendencias','methods'].includes(key)?
     [s.metric,s.frequency,s.basis,s.scale,s.year,...serviceRoute(s),...(s.frequency==='compare'?[]:age)]:
     key==='distribution'?[s.year,s.scale,s.view,s.basis,s.group,...age,...(s.pay==='net'?['net']:[])]:
-      [s.year,s.profile,...(s.industry==='all'&&!age.length?[]:[s.industry]),...age];
+      [s.year,s.profile,...(s.industry==='all'&&!age.length?[]:[s.industry]),...age,...(s.workerView==='trend'?['trend']:[])];
   return '#'+[key,s.code,s.area,...parts].join('/');
 }
 
@@ -160,7 +160,7 @@ const points=(group,periods,basis,base,rate)=>periods.map((p,i)=>{
 });
 
 const studyNotes=l=>(source,method)=>`<footer><strong>${l('Nota:','Note:')}</strong> ${source}</footer>`+
-    (method?`<details><summary>${l('Metodología','Methodology')}</summary><div class="studyMethod">${method}</div></details>`:'');
+    (method?`<details class="readGuide"><summary>${l('Cómo leerlo','How to read it')}</summary><div class="studyMethod">${method}</div></details>`:'');
 export async function showStudy(key,lang,container,restoreTable){
   const l=(es,en)=>lang?en:es;
   const fmt=(v,digits=1)=>v==null?'—':v.toLocaleString('en-US',{
@@ -235,6 +235,13 @@ export async function showStudy(key,lang,container,restoreTable){
       s.code=codes.includes(code)?code:'00';
       s.area=key==='workers'&&area==='rural'?'rural':area==='urban'?'urban':'total';
       const choose=(k,v,allowed)=>{if(allowed.includes(v))s[k]=v};
+      if(key==='workers'){
+        s.workerView=parts.at(-1)==='trend'||restoreTable?'trend':'snapshot';
+        if(parts.at(-1)==='trend')parts.pop();
+        if(area&&!['total','urban','rural'].includes(area)||parts[1]&&!Object.hasOwn(demographics(l),parts[1])||
+          parts[2]&&parts[2]!=='all'&&!Object.hasOwn(industryNames(l),parts[2])||
+          parts[3]&&!Object.hasOwn(ageLabels(l),parts[3])||parts.length>4)session.adjusted=true;
+      }
       s.age='all';
       choose('age',parts[key==='workers'?3:5],Object.keys(ageLabels(l)));
       if(epen){
@@ -314,7 +321,10 @@ export async function showStudy(key,lang,container,restoreTable){
         }
         if(target.dataset.study==='sectors')return session.serviceCsv();
         if(target.dataset.study==='csv')return session.save();
-        if(target.dataset.study==='table')session.table=!session.table;
+        if(key==='workers'&&target.dataset.view){
+          s.workerView=target.dataset.view;
+          session.table=false;
+        }else if(target.dataset.study==='table')session.table=!session.table;
         else if(target.dataset.study==='jump')return window.navigateAtlas(studyRoute(key==='workers'?'distribution':'workers',key));
         else if(target.dataset.select){
           if(s.basis==='yoy'&&metricUnit(s.metric)!=='%')s.basis='yoyPct';
@@ -761,8 +771,8 @@ function trends(deps){
       prior?.[4]?null:prior?.[0],rate,base,baseEstimate?.[4]?null:baseEstimate?.[0]):'';
   const formula=copy(l,'tendencias.formula');
   root.innerHTML=heading(l('Tendencias del mercado laboral','Labor market trends'),survey+' ('+periods[0].slice(0,4)+'–2025)'+(byAge(s)?', '+age:''))+
-    '<div class="tools trendTools">'+toolbar+'</div>'+chartBlock(deps,plot)+
-    preview+(benchmark?benchmark.summary(periods.at(-1),label,series.map(a=>[a.name,a.values.at(-1)])):finding(l,trendText()))+
+    '<div class="tools trendTools">'+toolbar+'</div>'+(benchmark?'':finding(l,trendText()))+chartBlock(deps,plot)+
+    preview+(benchmark?benchmark.summary(periods.at(-1),label,series.map(a=>[a.name,a.values.at(-1)])):'')+
     `<section class="annualFacts"><div class="tools"><h2>${l('Indicadores anuales','Annual indicators')} <span class="factsScope">${scope}</span></h2>
       ${controls('study-year',l('Año','Year'),yearsOf(yearly.periods),s.year)}</div>
       <div class="factsGrid">${factHTML}</div></section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+'<p>'+indexMethod(l)+'</p>'+formula+method+geoNote(l));
@@ -897,12 +907,12 @@ function earnings(deps){
   const title=net?l('Ingresos laborales netos por tipo de trabajador','Take-home earnings by worker type'):
     l('Ingresos por tipo de trabajador','Earnings by worker type');
   root.innerHTML=heading(title,'ENAHO ('+(density?s.year:'2013–2025')+')')+
-    '<div class="tools">'+toolbar+'</div><p class="studyHint payDefinition">'+definition+businesses+'</p>'+chartBlock(deps,plot)+
+    '<div class="tools">'+toolbar+'</div><p class="studyHint payDefinition">'+definition+businesses+'</p>'+(benchmark?'':finding(l,belowFact()))+chartBlock(deps,plot)+
     (density&&!session.table?'<p class="studyHint cdfGuide">'+l(
       `La altura de la curva indica dónde se concentran los ingresos. Toca el gráfico, mueve el puntero o usa las flechas para consultar qué porcentaje gana hasta cada monto, en pasos de ${description}.`,
       `The curve peaks where earnings are most concentrated. Tap, hover or use the arrow keys to see the share earning up to each amount in ${description} steps.`)+'</p>':'')+
     (net?'':`<button class="sectionJump" id="toPerspective">${l('Mi ingreso en perspectiva','My earnings in perspective')} (ENAHO ${s.year==='2024'?'2024':'2025'}${byAge(s)?l(', todas las edades',', all ages'):''}) →</button>`)+
-    (benchmark?benchmark.summary(year,String,series.map(a=>[a.name,a.values.at(-1)])):finding(l,belowFact()))+
+    (benchmark?benchmark.summary(year,String,series.map(a=>[a.name,a.values.at(-1)])):'')+
     `<section class="detailBlock"><div class="lineHead"><h2>${monthly} (${year})</h2>
     ${switchPanel(l('Perfiles','Worker profiles'))}</div>${table(columns,details)}</section>`+notes(source,(benchmark?'<p>'+wageNote(l)+'</p>':'')+method+(indexed?'<p>'+indexMethod(l)+'</p>':''));
   if(!net)root.querySelector('#toPerspective').onclick=()=>window.navigateAtlas(comparisonRoute(s));
@@ -935,18 +945,18 @@ function profiles(deps){
     return [y,Object.fromEntries(groups.map((g,i)=>[g,cells?.[s.industry+'.'+i]??{profileReferential:[]}]))];
   })):earningsData(payload,s);
   const row=data[s.year];
+  const evolution=s.workerView==='trend';
   const reliable=groups.filter(g=>row[g][s.profile]!=null&&!row[g].profileReferential.includes(s.profile));
   function profileText(){
     if(reliable.length<2)return '';
     const [low,...others]=reliable.sort((a,b)=>row[a][s.profile]-row[b][s.profile]);
     const high=others.at(-1);
-    const a=fmt(row[high][s.profile]),b=fmt(row[low][s.profile]);
-    const delta=fmt(row[high][s.profile]-row[low][s.profile]);
+    const a='<strong>'+fmt(row[high][s.profile])+'</strong>',b='<strong>'+fmt(row[low][s.profile])+'</strong>';
     const english={formal:'formal employees',informal:'informal employees',independent:'the self-employed'};
     const spanish={formal:'los asalariados formales',informal:'los asalariados informales',independent:'los independientes'};
     if(s.profile==='age')return l(
-      `En ${s.year}, ${spanish[high]} tenían en promedio ${a} años, frente a ${b} años entre ${spanish[low]}. La diferencia era de ${delta} años.`,
-      `In ${s.year}, average age ranged from ${b} years for ${english[low]} to ${a} years for ${english[high]}, a ${delta}-year gap.`);
+      `En ${s.year}, ${spanish[high]} tenían en promedio ${a} años, frente a ${b} años entre ${spanish[low]}.`,
+      `In ${s.year}, average age ranged from ${b} years for ${english[low]} to ${a} years for ${english[high]}.`);
     const subject={female:l('mujeres','women'),male:l('hombres','men'),
       secondary:l('personas con al menos secundaria completa','workers with at least secondary education'),
       higher:l('personas con educación superior completa','workers with completed tertiary education'),
@@ -955,8 +965,8 @@ function profiles(deps){
       `En ${s.year}, la proporción de ${subject} fue de ${a} % entre ${spanish[high]} y de ${b} % entre ${spanish[low]}.`,
       `In ${s.year}, the share of ${subject} was ${a}% among ${english[high]} and ${b}% among ${english[low]}.`);
   }
-  const toolbar=territories(deps)+controls('study-year',l('Perfil del año','Profile year'),yearsOf(periods),s.year)+
-    controls('study-industry',l('Industria','Industry'),industryOptions,s.industry)+(filtered?'':ageControl(s,l)+switchPanel(l('Ingresos','Earnings')))+
+  const toolbar=territories(deps)+controls('study-year',evolution?l('Año destacado','Highlight year'):l('Año','Year'),yearsOf(periods),s.year)+
+    (filtered?'':ageControl(s,l))+controls('study-industry',l('Industria','Industry'),industryOptions,s.industry)+
     '<button data-tool="csv" data-study="csv">'+l('Descargar CSV','Download CSV')+'</button>';
   const measure=k=>k==='age'?l('años','years'):'%';
   const headers=[l('Característica','Characteristic'),...groups.map(g=>names[g])];
@@ -968,23 +978,32 @@ function profiles(deps){
   })]);
   rows.push([l('Trabajadores estimados','Estimated workers'),...groups.map(g=>fmt(row[g].workers,0))]);
   const series=groups.map(g=>({name:names[g],values:periods.map(y=>data[y][g][s.profile]??null),flags:periods.map(y=>data[y][g].profileReferential.includes(s.profile))}));
-  const unit=measure(s.profile),plot={selected:periods.indexOf(s.year),title:fields[s.profile]+' ('+unit+')',periods,labels:periods,series,unit,format:unitValue(fmt,unit)};
+  const unit=measure(s.profile),plot={xTitle:l('Año','Year'),selected:periods.indexOf(s.year),title:fields[s.profile]+' ('+unit+')',periods,labels:periods,series,unit,format:unitValue(fmt,unit)};
   const source=surveyDescription(l,s)+l(' Incluye a quienes no declararon ingresos positivos.',' Includes workers without positive earnings.')+
     (groups.some(g=>row[g].profileReferential.length)||series.some(a=>a.flags.some(Boolean))?warningNote(l):'');
   const method=copy(l,'workers.method')+'<p>'+criterion(l)+'</p>';
-  root.innerHTML=heading(l('Perfil del trabajador','Worker profiles'),'ENAHO ('+s.year+')')+
+  const views={snapshot:l('Perfil anual','Snapshot'),trend:l('Evolución','Trends')};
+  const range=periods[0]+'–'+periods.at(-1);
+  const empty=groups.every(g=>row[g][s.profile]==null);
+  const message=empty?`<p role="status" class="routeNotice">${l('Sin muestra suficiente para esta característica en ','Insufficient sample for this characteristic in ')+s.year}.</p>`:'';
+  const focus=controls('study-profile',l('Característica','Characteristic'),fields,s.profile);
+  const comparison=evolution?chartBlock(deps,plot):`<section class="workerMatrix">${table(headers,rows)}</section>`;
+  root.innerHTML=heading(l('Perfil del trabajador','Worker profiles'),'ENAHO ('+(evolution?range:s.year)+')')+
     workerNav(l,'type',null,'enaho/'+(s.year-1))+
-    '<div class="tools">'+toolbar+'</div>'+(groups.every(g=>!row[g].workers)?'<p role="status">'+l('No hay base suficiente para esta selección.','Insufficient sample for this selection.')+'</p>':'')+'<section class="workerMatrix">'+table(headers,rows)+'</section>'+
-    `<div class="tools"><h2>${l('Evolución','Trends')} (2013–2025)</h2>${controls('study-profile',l('Característica','Characteristic'),fields,s.profile)}
-      <button id="study-table" data-study="table">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>`+
-    chartBlock(deps,plot)+finding(l,profileText())+
+    '<div class="tools workerFilters">'+toolbar+'</div>'+
+    `<div class="workerViews">${viewSwitch(l,'worker',views,s.workerView)}
+      <div class="tools">${focus}${evolution?`<button id="study-table" data-study="table">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button>`:''}</div></div>`+
+    message+finding(l,profileText())+comparison+
+    (filtered?'':switchPanel(l('Ingresos','Earnings')))+
     notes(source+(periods.some(y=>groups.some(g=>data[y][g][s.profile]==null))?l(' Un guion indica una muestra insuficiente.',' A dash indicates an insufficient sample.'):''),
       method+copy(l,'workers.threshold')+classification(l)+geoNote(l));
+  if(!evolution)root.querySelectorAll('.workerMatrix tbody tr')[Object.keys(fields).indexOf(s.profile)].classList.add('highlight');
+  else root.querySelector('.plotPanel')?.classList.add('workerTrend');
   session.save=()=>download(['ENAHO',s.code,s.area,'profiles',s.industry,s.age].join('_'),[
     ['ENAHO',l('Área','Area'),l('Año','Year'),l('Grupo','Group'),headers[0],l('Valor','Value'),l('Unidad','Unit'),l('Trabajadores estimados del grupo','Estimated workers in group'),l('Referencial','Flagged'),l('Industria','Industry'),l('Edad','Age')],
     ...periods.flatMap(y=>groups.flatMap(g=>Object.entries(fields).map(([k,label])=>[regionName(s.code),areaName(s.area,l),y,names[g],label,data[y][g][k],measure(k),data[y][g].workers,+data[y][g].profileReferential.includes(k),industryOptions[s.industry],ageLabels(l)[s.age]])))
   ]);
-  drawPlot(deps,plot);
+  if(evolution)drawPlot(deps,plot);
 }
 
 

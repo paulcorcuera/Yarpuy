@@ -37,8 +37,8 @@ function informalReturn({followup}, l) {
       counts: followup.map(p => p.linked), totals: followup.map(() => initial),
       values: followup.map(p => 100 * p.linked / initial)
     },
-    note: l('La curva combina los mismos 16 pares de años y pondera los casos con situación laboral conocida (n). El seguimiento indica qué porcentaje de la muestra inicial volvió a tener entrevista, incluso si falta ese dato.',
-      'The curve pools the same 16 year pairs and weights observations with known employment status (n). Follow-up shows the share of the original sample interviewed again, even when status is missing.')
+    note: l('La curva usa entrevistas con situación laboral conocida (n). El seguimiento incluye todas las entrevistas enlazadas.',
+      'The line uses interviews with known employment status (n). Follow-up includes all linked interviews.')
   };
 }
 
@@ -144,7 +144,8 @@ function earnings(payload, l) {
   const periods = ['ENAHO', 'EPEN'];
   const models = periods.map(survey => payload[survey.toLowerCase()]['2024'].quarter.total.profiles.wageIF.model);
   return {
-    title: l('Brecha de ingresos en 2024 según el destino laboral en 2025', '2024 earnings gap by employment status in 2025'),
+    title: l('Ingresos de 2024 de quienes pasaron al empleo asalariado formal en 2025 frente a quienes siguieron como asalariados informales',
+      '2024 earnings gap between informal employees who took formal wage jobs in 2025 and those who remained informal employees'),
     source: l('INEI, ENAHO y EPEN 2024–2025', 'INEI, ENAHO and EPEN 2024–2025'),
     axis: l('Encuesta', 'Survey'),
     periods,
@@ -282,8 +283,8 @@ function pensionGap(payload,option='',l) {
   const total=Math.round(rows[0].contributes.base*gap/100);
   const required=rows.map(r=>Math.round(r.mandatedNo.base*r.mandatedNo.estimate/100));
   const columns=[
-    column(l('Incumplimiento','Noncompliance'),'pct',shares),
-    column(l('Sin obligación','Outside the mandate'),'pct',shares.map(v=>100-v)),
+    column(l('Obligados según la regla','Under the mandate'),'pct',shares),
+    column(l('Sin obligación según la regla','Outside the mandate'),'pct',shares.map(v=>100-v)),
     column(l('Obligados sin aporte','Mandated noncontributors'),'count',required),
     column(l('No obligados sin aporte','Noncontributors outside the mandate'),'count',required.map(n=>total-n)),
     column(l('Total sin aporte','All noncontributors'),'count',rows.map(()=>total))
@@ -292,8 +293,8 @@ function pensionGap(payload,option='',l) {
   return barModel([year,area],l('Criterio de obligación','Mandate definition'),
     [l('Todos los asalariados','All employees'),'Fietz et al.'],columns,0,1,{
       split:true,gap,total,
-      title:l('De quienes no aportaron a pensiones, ¿cuántos estaban obligados a hacerlo?',
-        'How many noncontributors were required to contribute?'),
+      title:l('¿Qué proporción de quienes no aportaron estaría obligada a hacerlo según cada criterio?',
+        'What share of noncontributors would each mandate cover?'),
       source:'INEI — ENAHO — '+scope+' — '+year.value,
       note:l('Cada barra representa al mismo grupo de trabajadores sin aporte reciente. Se omite 2020 por falta de fechas de aporte.',
         'Both bars represent the same workers without a recent contribution. Missing contribution dates prevent an estimate for 2020.')

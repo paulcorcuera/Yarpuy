@@ -155,3 +155,10 @@
   .study .gapReading, .study .gapWarning, .study .gapBreakdown p { font-size: 9pt }
   .gapBlocks tr { break-inside: avoid }
 }
+
+.study .gapConversion{font-size:15px;line-height:1.55;max-width:84ch;margin:12px 0 18px}
+.study .gapBlocks th{overflow-wrap:anywhere}
+@container atlasarea (max-width: 420px) {
+  .study .gapBlocks :is(th,td),.study .gapSummary span,.study .gapSupport .atlasScroll :is(td,th){font-size:12px}
+  .study .gapBlocks th{hyphens:auto}
+}

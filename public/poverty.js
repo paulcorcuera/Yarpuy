@@ -114,11 +114,15 @@ export function povertyPanel({root,payload,l,fmt,controls,table,download,heading
   ) + (cautions ? l(' * Estimación referencial.',' * Use estimate with caution.') : '') +
     (missing ? l(' — Base insuficiente.',' — Insufficient support.') : '');
   const method=copy(l,'poverty.method');
+  const reliable=g=>data[g]?.poorRate!=null&&!data[g].flagged.includes('poorRate');
+  const compareRates=formal.every(reliable);
+  const lead=compareRates?l(
+    `de los trabajadores informales vivía en hogares por debajo de la línea de pobreza en ${year}, frente al ${fmt(data.formal.poorRate,2)} % de los formales.`,
+    `of informal workers lived in households below the poverty line in ${year}, compared with ${fmt(data.formal.poorRate,2)}% of formal workers.`):
+    reliable('all')?l(`de los ocupados vivía en hogares por debajo de la línea de pobreza en ${year}.`,
+                      `of workers lived in households below the poverty line in ${year}.`):'';
   root.innerHTML = heading(l('Empleo y pobreza monetaria','Employment and monetary poverty'),'ENAHO ('+year+')')+
-    toolbar+panels+finding(l,formal.every(g=>data[g]?.poorRate!=null&&!data[g].flagged.includes('poorRate'))?
-      l(`En ${year}, el ${fmt(data.informal.poorRate)} % de los trabajadores informales y el ${fmt(data.formal.poorRate)} % de los formales vivían en hogares por debajo de la línea de pobreza.`,
-        `In ${year}, ${fmt(data.informal.poorRate)}% of informal workers and ${fmt(data.formal.poorRate)}% of formal workers lived in households below the poverty line.`):
-      data.all.poorRate==null||data.all.flagged.includes('poorRate')?'':l(`En ${year}, el ${fmt(data.all.poorRate)} % de los ocupados vivía en hogares por debajo de la línea de pobreza.`,`In ${year}, ${fmt(data.all.poorRate)}% of workers lived in households below the poverty line.`))+notes(source,method);
+    toolbar+finding(l,lead,lead?fmt(data[compareRates?'informal':'all'].poorRate,2)+' %':'')+panels+notes(source,method);
 
   root.querySelectorAll('.povertyTools select').forEach(el=>{
     el.onchange = () => {

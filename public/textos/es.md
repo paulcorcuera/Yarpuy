@@ -361,7 +361,7 @@ Compare el modelo de referencia con un ajuste que excluye la industria o que rep
 Las cifras en soles y la población estimada corresponden a ingresos positivos. Los porcentajes de exclusión se calculan sobre todos los ocupados de cada grupo antes de aplicar ese filtro.
 
 <!-- surveyGaps.gap -->
-La brecha resta el valor del segundo grupo al del primero. La descomposición es descriptiva y no identifica discriminación ni efectos causales.
+Los aportes de las características medidas y de la parte restante suman la brecha en la escala indicada. Esta comparación descriptiva no identifica discriminación ni efectos causales.
 
 <!-- surveyGaps.controls -->
 Los controles básicos incluyen edad centrada en 40 años y su cuadrado, educación, residencia urbana, región (Lima y Callao juntos), mes de entrevista y sexo salvo en la comparación por sexo.
@@ -373,19 +373,19 @@ Se añaden cinco industrias del empleo principal según la clasificación de la 
 Los aportes por categoría se centran con la distribución conjunta de ambos grupos. La constante absorbe el ajuste.
 
 <!-- surveyGaps.mean -->
-Oaxaca–Blinder descompone la diferencia de medias del logaritmo natural. El porcentaje para medias geométricas se obtiene con 100 × (exp(brecha) − 1).
+Oaxaca–Blinder descompone la diferencia entre los promedios del logaritmo natural del ingreso mensual. El porcentaje equivalente es 100 × (exp(brecha) − 1) y compara medias geométricas. Se convierte solo la brecha completa porque los porcentajes de cada componente no son aditivos.
 
 <!-- surveyGaps.rif -->
 Oaxaca–RIF usa funciones de influencia recentradas de cada grupo. Los rangos restan percentiles del logaritmo del ingreso. El Gini se calcula sobre ingresos en niveles y se muestra en la escala de 0 a 100.
 
 <!-- surveyGaps.standard -->
-La referencia estándar ajusta un modelo conjunto con un indicador de grupo.
+El modelo de referencia reúne ambos grupos e incluye un indicador de grupo. Multiplicamos la diferencia de características medias por los coeficientes comunes. La parte restante recoge diferencias en los coeficientes de cada grupo respecto a esa referencia, incluida la constante.
 
 <!-- surveyGaps.payroll -->
 La Planilla Electrónica permite estudiar cómo se distribuyen hombres y mujeres entre empresas del sector privado formal.
 
 <!-- surveyGaps.adjustments -->
-Cada fila mantiene los ajustes de la anterior, salvo el reemplazo de la edad. La brecha restante es la parte que las características observadas dejan sin explicar. Los intervalos del 95 % aparecen entre corchetes.
+Cada fila mantiene los ajustes de la anterior, salvo el reemplazo de la edad. La brecha restante puede incluir diferencias en características que la encuesta no mide. Los intervalos del 95 % aparecen entre corchetes.
 
 <!-- surveyGaps.experience -->
 Se usan las horas de la semana previa en la ocupación principal y un indicador de cero horas. La experiencia potencial es la edad menos los años de estudios y seis, con mínimo de cero. Se incluyen términos lineales y cuadráticos para edad, experiencia y, cuando se observa, antigüedad. La jornada y la permanencia pueden depender del salario. Estos ajustes son descriptivos.

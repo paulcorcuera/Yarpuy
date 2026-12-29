@@ -137,15 +137,15 @@ No se necesita Node, un compilador ni editar HTML para escribir las notas. Abre 
 
 #### Estructura del Markdown
 
-El primer `#` da título a la página y el párrafo siguiente la introduce. Cada nota empieza con su clave y un título `##` en texto plano. El primer párrafo acompaña al gráfico. Los siguientes desarrollan la evidencia y sus límites. Deja líneas en blanco entre bloques. La última línea contiene los enlaces a las vistas de detalle.
+El primer `#` da título a la página y el párrafo siguiente la introduce. Cada nota empieza con su clave y un título `##` en texto plano que resume el resultado nacional. El titular se mantiene fijo al cambiar el gráfico. El primer párrafo identifica la fuente y el periodo. El visor agrupa los demás párrafos, las tablas y los enlaces en **Cómo leerlo**. Deja líneas en blanco entre bloques. La última línea contiene los enlaces a las vistas de detalle.
 
 ```markdown
 <!-- movilidad -->
-## Título del hallazgo
+## 16,4 % de los asalariados informales pasó al trabajo independiente
 
-Un primer párrafo con **la comparación principal**.
+INEI, ENAHO 2024–2025
 
-*Cómo leerlo.* Describe la población, el período y el límite de la comparación.
+Describe la población, la construcción del indicador y los límites de la comparación.
 
 [Matriz ENAHO](#mobility/enaho/2024/total/1/0/quarter/matrix) · [Matriz EPEN](#mobility/epen/2024/total/1/0/quarter/matrix)
 ```
@@ -171,6 +171,8 @@ En **Ingresos y desigualdad**, la [distribución del ingreso](https://yarpuy.pe/
 En **Perfil del trabajador**, [Transiciones](https://yarpuy.pe/#workers/transitions/enaho/2024/informal:formal/both/age?lang=es) compara las características iniciales de quienes cambian de categoría con las de quienes permanecen en la de origen. En [Estudios de eventos](https://yarpuy.pe/#workers/events/enaho/pooled/informal:formal?lang=es) puedes comparar cómo varió su ingreso laboral mensual real o la [probabilidad de estar en la categoría inicial](https://yarpuy.pe/#workers/events/enaho/pooled/informal:formal/gap?lang=es). Elige todos los pares de años de una encuesta o un par en particular. Consulta la [guía de los paneles y la estimación con cdid](replication/WORKER_TRANSITIONS.md).
 
 En **Empleo e informalidad**, [Negocios de independientes](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=es) compara ventas, ganancia neta del negocio e ingreso laboral neto monetario (P530A) de los mismos titulares. El trabajo familiar y el personal remunerado se miden con la muestra completa de negocios no agropecuarios. Se puede filtrar por ámbito y registro tributario. Consulta la [guía para enlazar ENAHO.04 y el módulo de empleo](replication/NEGOCIOS.md).
+
+[Aportes de salud y pensiones](replication/CONTRIBUTIONS.md) documenta las tasas efectivas por tramo de remuneración, los escenarios de EsSalud con y sin base mínima y las diferencias entre la Planilla y la ENAHO.
 
 [Obligación y aportes a pensiones](https://yarpuy.pe/#pensions/total/mix/all/2025?lang=es) parte del supuesto de que la obligación de aportar abarca a todos los asalariados, tanto formales como informales, y excluye al resto de los ocupados. Puedes elegir la [regla de Fietz y coautores](https://yarpuy.pe/#pensions/total/mix/all/2025/fietz?lang=es) para la misma muestra y [comparar el cumplimiento entre grupos](https://yarpuy.pe/#pensions/total/compliance/all/2025?lang=es) desde 2013, con una interrupción en 2020. Consulta la [metodología y el cotejo de 2022](replication/PENSIONS.md). Puedes editar los bloques `pensions.intro`, `pensions.baseline`, `pensions.fietz`, `pensions.reading` y `pensions.method` en [el texto en español](public/textos/es.md).
 
@@ -332,15 +334,15 @@ Clone the repository with GitHub Desktop or Git. Update an existing copy with **
 
 #### Markdown format
 
-The first `#` heading and paragraph form the page title and introduction. Start each fact with its key and a plain-text `##` title. The first paragraph appears beside the chart. Use later paragraphs to explain the evidence and its limitations. Separate blocks with blank lines and finish with links to the corresponding module.
+The first `#` heading and paragraph form the page title and introduction. Start each fact with its key and a plain-text `##` headline reporting a national benchmark. The headline stays fixed when the chart changes. Give the source and period in the first paragraph. The reader groups all later paragraphs, tables and links under **How to read it**. Separate blocks with blank lines and finish with links to the corresponding module.
 
 ~~~markdown
 <!-- movilidad -->
-## Title of the finding
+## 16.4% of informal employees moved into self-employment
 
-A first paragraph with **the main comparison**.
+INEI, ENAHO 2024–2025
 
-*How to read it.* Explain the population, period and limits of the comparison.
+Explain the population, calculation and limits of the comparison.
 
 [ENAHO matrix](#mobility/enaho/2024/total/1/0/quarter/matrix) · [EPEN matrix](#mobility/epen/2024/total/1/0/quarter/matrix)
 ~~~
@@ -366,6 +368,8 @@ Under **Earnings and inequality**, [Earnings distribution](https://yarpuy.pe/#di
 Under **Worker profiles**, [Transitions](https://yarpuy.pe/#workers/transitions/enaho/2024/informal:formal/both/age?lang=en) compares movers and stayers from the same starting category at their first interview. In [Event studies](https://yarpuy.pe/#workers/events/enaho/pooled/informal:formal?lang=en), compare changes in real monthly labor earnings or the [probability of being in the starting category](https://yarpuy.pe/#workers/events/enaho/pooled/informal:formal/gap?lang=en) using all year pairs within a survey or a single pair. See the [annual panel and cdid guide](replication/WORKER_TRANSITIONS.md) for details.
 
 Under **Employment and informality**, [Self-employed businesses](https://yarpuy.pe/#businesses/total/all/percentiles/2025?lang=en) compares sales, business profit and net cash earnings (P530A) for the same operators. Unpaid family labor and paid staff use the full nonfarm business sample. All views can be filtered by area and tax registration. See [how to link the business and employment modules](replication/NEGOCIOS.md).
+
+[Health and pension contributions](replication/CONTRIBUTIONS.md) documents effective rates by pay band, the two EsSalud minimum-base scenarios and differences between the payroll and survey measures (in Spanish).
 
 [Pension mandates and contributions](https://yarpuy.pe/#pensions/total/mix/all/2025?lang=en) assumes that the mandate covers all formal and informal employees and no other workers. Switch to the [rule used by Fietz and coauthors](https://yarpuy.pe/#pensions/total/mix/all/2025/fietz?lang=en) on the same sample and [compare compliance across worker groups](https://yarpuy.pe/#pensions/total/compliance/all/2025?lang=en) from 2013 onward, with a gap in 2020. See the [method and 2022 benchmark](replication/PENSIONS.md). Edit the `pensions.intro`, `pensions.baseline`, `pensions.fietz`, `pensions.reading` and `pensions.method` sections in the [English text](public/textos/en.md).
 

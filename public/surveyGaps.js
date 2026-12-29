@@ -1,4 +1,5 @@
 import {copy,inlineCopy} from './pageCopy.js';
+import {finding} from './market.js';
 // Results are precomputed. All three comparisons use the first group minus the second.
 const parts = ['composition', 'structure'];
 const pick = (values, id, fallback) => Object.hasOwn(values, id) ? id : fallback;
@@ -15,7 +16,7 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
     salaried: l('Asalariados formales − informales','Employees, formal − informal')
   };
   const measures = {
-    mean: l('Media del logaritmo','Mean log earnings'),
+    mean: l('Ingreso mensual (escala logarítmica)','Monthly earnings (log scale)'),
     p50p10: l('P50 − P10, tramo inferior','P50 − P10, lower spread'),
     p90p10: l('P90 − P10, tramo total','P90 − P10, overall spread'),
     p90p50: l('P90 − P50, tramo superior','P90 − P50, upper spread'),
@@ -24,8 +25,8 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
   const methods = {standard:l('Pendientes comunes','Pooled slopes'), reweighted:l('Reponderación','Reweighting')};
   const models = {sector:l('Controles e industria','Controls and industry'), base:l('Solo controles básicos','Basic controls only')};
   const labels = {
-    gap:l('Brecha observada','Observed gap'), composition:l('Composición','Composition'),
-    structure:l('Coeficientes','Coefficients'), intercept:l('Constante','Intercept'),
+    gap:l('Brecha observada','Observed gap'), composition:l('Características medidas','Measured characteristics'),
+    structure:l('Brecha restante','Remaining gap'), intercept:l('Constante','Intercept'),
     age:l('Edad','Age'), education:l('Educación','Education'), urban:l('Área urbana','Urban residence'),
     department:l('Región','Region'), month:l('Mes de entrevista','Interview month'),
     sex:l('Sexo','Sex'), sector:l('Industria','Industry'),
@@ -47,7 +48,6 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
   const fit = results[m], reweighted = m === 'reweighted', gini = s === 'gini', mean = s === 'mean';
   const benchmark = !reweighted && x === 'sector';
   const robustOpen = root.querySelector('#gapRobustness')?.open ?? !benchmark;
-  if (reweighted) labels.structure = l('Brecha restante','Remaining gap');
   const shown = fit.status !== 'withheld';
   const estimator = mean ? 'Oaxaca–Blinder' : 'Oaxaca–RIF';
   const unit = gini ? l('puntos de Gini','Gini points') : l('puntos logarítmicos','log points');
@@ -112,7 +112,9 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
   </details>`;
   const headline = (label, estimate, primary=false) => `<div class="${primary?'gapMain':'gapGroup'}">
     <h2>${label}</h2><strong>${number(estimate.value,primary)}</strong><span>${ci} ${interval(estimate)}</span></div>`;
-  const change = 100 * Math.expm1(gap.value);
+  // The percentage is a ratio of geometric means. Keep additive components in log points.
+  const change = mean ? 100 * Math.expm1(gap.value) : null;
+  const share = mean && shown && gap.value!==0 ? 100*fit.composition.value/gap.value : null;
   const [first,second] = groups[c].map(v=>v.toLowerCase());
   const [upper,lower] = {p50p10:['P50','P10'],p90p10:['P90','P10'],p90p50:['P90','P50']}[s] || [];
   const giniReading = gap.lo <= 0 && gap.hi >= 0
@@ -121,23 +123,24 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
     : l(`El índice de Gini es ${number(Math.abs(gap.value))} puntos más alto entre ${gap.value<0?second:first}.`,
         `The Gini index is ${number(Math.abs(gap.value))} points higher for ${gap.value<0?second:first}.`);
   const reading = mean
-    ? l(`La media geométrica del ingreso de los ${first} es ${fmt(Math.abs(change))} % ${change<0?'menor':'mayor'} que la de ${c==='gender'?'las':'los'} ${second}.`,
-        `Geometric mean earnings are ${fmt(Math.abs(change))}% ${change<0?'lower':'higher'} for ${first} than for ${second}.`)
+    ? share===null ? l('La brecha se mide en puntos logarítmicos.','The gap is measured in log points.')
+    : share<0 ? l(`Las características medidas, como la educación y la edad, compensan parte de la brecha de ingresos entre ${first} y ${second}. Por eso su aporte a la brecha en logaritmos es negativo.`,
+                  `Differences in measured characteristics such as education and age offset part of the earnings gap between ${first} and ${second}. Their contribution to the log gap is therefore negative.`)
+    : l(`de la brecha de ingresos entre ${first} y ${second}, medida en logaritmos, se asocia con diferencias como el nivel educativo y la edad.`,
+        `of the log earnings gap between ${first} and ${second} is associated with differences in characteristics such as education and age.`)
     : gini ? giniReading
     : l(`Entre ${first}, el ingreso en ${upper} equivale a ${fmt(Math.exp(a.value),2)} veces el de ${lower}. Entre ${second}, la razón es ${fmt(Math.exp(b.value),2)}.`,
         `For ${first}, earnings at ${upper} are ${fmt(Math.exp(a.value),2)} times earnings at ${lower}. For ${second}, the ratio is ${fmt(Math.exp(b.value),2)}.`);
-  const accounting = !mean ? '' : fit.composition.value * gap.value > 0
-    ? l(`Las diferencias de composición representan el ${fmt(100*fit.composition.value/gap.value)} % de la brecha en logaritmos.`,
-        `Differences in composition account for ${fmt(100*fit.composition.value/gap.value)}% of the log earnings gap.`)
-    : l(`Las características observadas contrarrestan parte de la brecha. Su aporte es de ${number(fit.composition.value,true)} puntos logarítmicos.`,
-        `Observed characteristics offset part of the gap, contributing ${number(fit.composition.value,true)} log points.`);
+  const conversion = mean ? l(
+    `Al promediar los logaritmos y volver a soles, el ingreso de los ${first} es ${fmt(Math.abs(change),1)} % ${change<0?'menor':'mayor'} que el de ${c==='gender'?'las':'los'} ${second}. Los aportes a la brecha se suman en puntos logarítmicos.`,
+    `Averaging log earnings and converting back to soles gives a figure ${fmt(Math.abs(change),1)}% ${change<0?'lower':'higher'} for ${first} than for ${second}. The contributions add up in log points.`) : '';
   const coverage = l('Total nacional. Ingreso mensual positivo del empleo principal, en soles corrientes.',
                      'National estimates. Positive monthly earnings in the main job, in current soles.');
-  const observed = `<p class="gapLead">${reading} ${accounting}</p><p class="gapCoverage">${coverage} ${specification}
+  const observed = finding(l,reading,share===null?'':fmt(share,1).replace('-','−')+' %')+`<p class="gapCoverage">${coverage} ${specification}
     ${benchmark?'':`<button type="button" id="gapReset">${l('Volver al modelo de referencia','Restore benchmark')}</button>`}</p>
-    <p class="gapReading">${estimator}, ${measures[s]} (${unit})</p><section class="gapSummary" aria-live="polite">
+    <p class="gapReading">${estimator}, ${mean?l('Promedio del logaritmo del ingreso','Mean log earnings'):measures[s]} (${unit})</p><section class="gapSummary" aria-live="polite">
     ${headline(groups[c][0],a)}${headline(groups[c][1],b)}${headline(labels.gap,gap,true)}
-  </section>`;
+  </section>${mean?`<p class="gapConversion">${conversion}</p>`:''}`;
   const notice = fit.status==='ok' ? '' : `<p class="gapWarning" role="status">${shown?'':l('Solo se muestran los niveles y la brecha observada. ','Only group levels and the observed gap are shown. ')}${reason}</p>`;
 
   // One diverging axis for every block, with the signed number also visible and readable.
@@ -155,11 +158,13 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
     </svg><b>${number(value,true)}</b></div>`;
   };
   const contributionTitle = l('Aportes a la brecha','Contributions to the gap');
-  const fitNote = reweighted
-      ? l('Se repondera el primer grupo para que sus características se parezcan a las del segundo. La composición mide el cambio al reponderar.',
-        'We reweight the first group to resemble the second. Composition measures the change from reweighting.')
-    : l('La composición mide la parte explicada por las características observadas. Las diferencias de coeficientes recogen la parte restante, que también refleja características omitidas y selección.',
-        'Composition is the part explained by observed characteristics. Coefficient differences capture the remaining gap, which also reflects omitted characteristics and selection.');
+  const fitNote = (reweighted
+    ? l('En la primera columna damos más peso a quienes, dentro del primer grupo, se parecen al segundo en las características medidas.',
+        'In the first column we give more weight to members of the first group whose measured characteristics resemble those of the second.')
+    : l('La primera columna compara perfiles. Por ejemplo, comparamos la proporción de personas en cada nivel educativo usando el mismo coeficiente por nivel en ambos grupos.',
+        'The first column compares profiles. For example, we compare the shares of people at each education level using the same coefficient for that level in both groups.'))+
+    l(' La segunda recoge el resto, que también puede reflejar características no observadas y selección. Un aporte del mismo signo que la brecha la amplía. Uno de signo opuesto la compensa.',
+      ' The second captures the rest, which can reflect unobserved characteristics and selection. Contributions with the same sign as the gap widen it. Those with the opposite sign offset it.');
   const errors = l('La última fila recoge el error de especificación en la primera columna y el de reponderación en la segunda.',
                    'The last row shows the specification error in the first column and the reweighting error in the second.');
   const breakdown = !shown ? '' : `<section class="panel gapBreakdown">
@@ -201,6 +206,8 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
         'Includes employees, manual workers, domestic workers and paid trainees.')
     : l('Incluye trabajadores independientes.','Includes self-employed workers.');
   const details = [
+    l(`Se resta el valor de ${second} al de ${first}. Un signo positivo indica un valor mayor en el primer grupo.`,
+      `We subtract the value for ${second} from that for ${first}. A positive gap means a higher value for the first group.`),
     inlineCopy(l,'surveyGaps.sample'),
     inlineCopy(l,'surveyGaps.gap'),
     inlineCopy(l,'surveyGaps.controls'),
@@ -208,9 +215,12 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
     inlineCopy(l,'surveyGaps.centering'),
     mean ? inlineCopy(l,'surveyGaps.mean')
     : inlineCopy(l,'surveyGaps.rif'),
-    ...(!mean && !gini ? [stability] : []),
+    ...(mean?[l(
+      `Como comparación aparte, las medias aritméticas mensuales son S/ ${fmt(sample.a.meanPEN,2)} y S/ ${fmt(sample.b.meanPEN,2)}. Su diferencia es S/ ${fmt(sample.a.meanPEN-sample.b.meanPEN,2)}. La descomposición usa logaritmos.`,
+      `For comparison, arithmetic mean monthly earnings are S/ ${fmt(sample.a.meanPEN,2)} and S/ ${fmt(sample.b.meanPEN,2)}, a difference of S/ ${fmt(sample.a.meanPEN-sample.b.meanPEN,2)}. The decomposition uses logarithms.`)] : !gini ? [stability] : []),
     reweighted
-      ? l(`La mayor diferencia estandarizada absoluta de medias pasa de ${fmt(diagnostics.maxSmdBefore,3)} a ${fmt(diagnostics.maxSmdAfter,3)} al reponderar. El ${fmt(diagnostics.tailPct,2)} % tiene probabilidad estimada fuera del intervalo de 0.01 a 0.99.`,
+      ? l('Se resta el valor del primer grupo reponderado al original para medir la composición. El valor reponderado menos el del segundo grupo es la parte restante. ',
+          'Composition equals the first group’s original value minus its reweighted value. The remaining part is the reweighted value minus the second group’s value. ')+l(`La mayor diferencia estandarizada absoluta de medias pasa de ${fmt(diagnostics.maxSmdBefore,3)} a ${fmt(diagnostics.maxSmdAfter,3)} al reponderar. El ${fmt(diagnostics.tailPct,2)} % tiene probabilidad estimada fuera del intervalo de 0.01 a 0.99.`,
           `The largest absolute standardized mean difference changes from ${fmt(diagnostics.maxSmdBefore,3)} to ${fmt(diagnostics.maxSmdAfter,3)} after reweighting. An estimated ${fmt(diagnostics.tailPct,2)}% have probabilities outside the range 0.01 to 0.99.`)
       : inlineCopy(l,'surveyGaps.standard'),
     ...(reweighted ? [l(
@@ -223,8 +233,8 @@ export function surveyGapsPanel({root, payload, shapes:extra, l, fmt, controls, 
   const sensitivityPanel = mean ? workTime({extra, c, groups, l, fmt, number, interval, ci,
     open:root.querySelector('#gapHours')?.open, download}) : null;
   root.innerHTML = heading(l('Brechas de ingresos entre grupos','Earnings gaps between groups'),l('Nacional, EPEN','National, EPEN')+' ('+payload.year+')') +
-    toolbar + observed + notice + breakdown + notes(source+' '+population, `<div class="gapSupport">${support}</div>`+
-      details.map(p=>`<p>${p}</p>`).join('')) + robustness + (sensitivityPanel?.html || '') +
+    toolbar + observed + notice + breakdown + notes(source+' '+population, details.map(p=>`<p>${p}</p>`).join('')+
+      `<div class="gapSupport">${support}</div>`) + robustness + (sensitivityPanel?.html || '') +
     `<aside class="relatedStudy"><a href="#gender">${l('Empresas y brecha salarial por sexo','Firms and the gender pay gap')} →</a>
     ${inlineCopy(l,'surveyGaps.payroll')}</aside>`;
   root.querySelectorAll('.gapTools select, .gapAlternatives select').forEach(el=>el.onchange=()=>{

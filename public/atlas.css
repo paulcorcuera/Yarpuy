@@ -321,3 +321,5 @@
   .territorial .mapbox { width: 100%; margin: 12px auto }
   .territorial :is(tr, .panel) { break-inside: avoid }
 }
+
+@media screen { .territorial.profile .printOnly { display: none } }

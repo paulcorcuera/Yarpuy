@@ -311,3 +311,14 @@
   .territorial .rmvProfileHeader h2 { padding-bottom: 0 }
 }
 
+
+#main .rmvActions.viewSwitch{gap:0 15px}
+#main .rmvActions.viewSwitch button{font-size:14px}
+@container atlasarea (max-width: 840px){
+  #main .rmvActions.viewSwitch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px}
+  #main .rmvActions.viewSwitch button{grid-column:auto;padding:6px 0;font-size:13px}
+}
+@container atlasarea (max-width: 500px){
+  #main .rmvActions.viewSwitch{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main .rmvActions.viewSwitch button[aria-pressed=true]{background:var(--tint)}
+}

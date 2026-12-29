@@ -22,7 +22,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
     }
     if (['bill','below'].includes(measure)) selection.rmvMetric = measure;
     if (['bill','below'].includes(ranking)) selection.rmvRanking = ranking;
-    view = ['tabla','tamano','detalle','sector','cruce','cruce10'].includes(format) ? format : 'mapa';
+    view = ['tabla','tamano','detalle','sector','cruce','cruce10','perfiles'].includes(format) ? format : 'mapa';
     selection.rmvIndustry = ['tamano','detalle'].includes(view) && filter ? filter : 'all';
     selection.rmvStat = ['pooled','exposed'].includes(filter) ? filter : 'mean';
   }
@@ -107,30 +107,51 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
     ${sizeMode ? controls('rmvIndustry',sectorTitle,sectorMenu,selection.rmvIndustry) : ''}
     <button data-rmv="csv">${csv}</button>
   </div>`;
+  // Match the active sector and the weighting scheme of the industry × size matrix.
+  const focus = selected ? {...selected.all,...selected.all[selection.rule]} : local;
+  const aggregation = crossMode ? selection.rmvStat : 'mean';
+  const suffix = {mean:'',pooled:'Pooled',exposed:'Exposed'}[aggregation];
+  const average = aggregation==='pooled'?l('Total agregado','Pooled rate'):
+    aggregation==='exposed'?l('Media entre empresas expuestas','Mean among exposed firms'):l('Media por empresa','Average per firm');
+  function exposureFinding(){
+    const value=percent(focus[metric+suffix]);
+    const limit = between ? l(`desde ${old} hasta menos de ${next}`,`from ${old} up to but excluding ${next}`)
+      : l(`positivos menores de ${next}`,`above zero and below ${next}`);
+    const count=number(aggregation==='exposed'?focus.exposedFirms:focus.firms);
+    const pooled=aggregation==='pooled';
+    const what=metric==='bill'
+      ? l(`es el aumento ${pooled?'de la planilla total':'medio de la planilla por empresa'} si los pagos ${limit} se ajustaran ${between?'a '+next:'a ese monto'}.`,
+          `is the ${pooled?'overall wage bill increase':'average increase in each firm’s wage bill'} if pay ${limit} were raised to ${between?next:'that threshold'}.`)
+      : l(`es la proporción ${pooled?'agregada':'media por empresa'} de puestos-mes con pagos ${limit} entre los que tienen pago positivo.`,
+          `is the ${pooled?'pooled share':'average firm share'} of paid job-months with pay ${limit}.`);
+    const alternative=pooled?focus[metric]:focus[metric+'Pooled'];
+    const contrast=pooled?l(`La media por empresa es ${percent(alternative)}.`,`The average per firm is ${percent(alternative)}.`):
+      l(`Al sumar todas las empresas, la tasa es ${percent(alternative)}.`,`Pooling all firms gives ${percent(alternative)}.`);
+    return finding(l,`${what} <strong>${contrast}</strong>
+      <small>${scope}, ${count} ${aggregation==='exposed'?l('empresas expuestas','exposed firms'):firms.toLowerCase()}, ${period(months)}. ${l('Simulación con empleo fijo.','Simulation holding employment fixed.')}</small>`,value);
+  }
   const modeButton = (id, target, label) =>
     `<button id="${id}" data-rmv="${target}" aria-pressed="${target === 'tamano' ? sizeMode : target === 'cruce' ? crossMode : view === target}">${label}</button>`;
-  const views = `<div class="rmvActions" role="group" aria-label="${l('Vista de exposición','Exposure view')}">
+  const views = `<div class="rmvActions viewSwitch" role="group" aria-label="${l('Vista de exposición','Exposure view')}">
     ${modeButton('rmvMap','mapa',l('Mapa','Map'))}
     ${modeButton('rmvView','tabla',l('Tabla regional','Regional table'))}
     ${modeButton('rmvSize','tamano',l('Por tamaño','By firm size'))}
     ${modeButton('rmvSector','sector',l('Por sector','By industry'))}
     ${modeButton('rmvCross','cruce',l('Sector × tamaño','Industry × size'))}
+    ${modeButton('rmvProfiles','perfiles',l('Perfiles de empresas','Firm profiles'))}
   </div>`;
 
   function ruleChoice() {
-    const label = metric === 'bill' ? l('Aumento medio del costo salarial','Mean wage cost increase') :
-      l('Porcentaje medio de puestos-mes expuestos','Mean share of exposed job-months');
     const button = (rule, data) => `<button type="button" id="rmv-${rule}" data-rmv="${rule}"
       aria-pressed="${rule === selection.rule}">
       <span>${rules[rule]}<small>${conditions[rule].replaceAll('<','&lt;')}</small></span>
-      <b>${percent(data[metric])}</b></button>`;
+      <b>${percent(data[metric+suffix])}</b></button>`;
     return `<section class="rmvRule">
-      <h2>${label} ${l('por empresa','per firm')} (${scope})</h2>
+      <h2>${average} (${scope})</h2>
       <div role="group" aria-label="${l('Criterio de exposición','Exposure definition')}">
         ${button('benchmark',benchmark)}${button('between',sensitivity)}
-        <div class="rmvDelta"><span>${l('Cambio','Change')}</span><b>${points(sensitivity[metric]-benchmark[metric])}</b></div>
+        <div class="rmvDelta"><span>${l('Cambio','Change')}</span><b>${points(sensitivity[metric+suffix]-benchmark[metric+suffix])}</b></div>
       </div>
-      ${copy(l,'exposure.rule')}
     </section>`;
   }
 
@@ -154,7 +175,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
       <div id="preview">
         <section class="panel lead">
           <div><h2>${place}</h2><p class="rmvChange">${minimum}</p>
-          <div class="big">${percent(local[metric])}</div><p>${metric === 'bill' ? billLabel : measures.below}</p>
+          <div class="big">${number(local.exposedFirms)}</div><p>${l('empresas con algún pago expuesto','firms with at least one exposed payment')}</p>
           <p class="rmvBasis">${l(
             `El promedio incluye a las empresas sin exposición con 0 %. Entre las expuestas llega a <b>${percent(local[metric + 'Exposed'])}</b>.`,
             `Firms without exposure enter the average at 0%. Among exposed firms the average is <b>${percent(local[metric + 'Exposed'])}</b>.`)}</p></div>
@@ -162,7 +183,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
             <div>${other === 'bill' ? billLabel : measures.below}<b>${percent(local[other])}</b></div>
             <div>${l('Todas las empresas','All firms')}<b>${number(local.firms)}</b></div>
           </div>
-          <button class="profileLink" data-rmv="focus">${l('Ver perfil de empresas','View firm profiles')} &nbsp; ↓</button>
+          <button class="profileLink" data-rmv="focus">${l('Ver perfil de empresas','View firm profiles')} →</button>
         </section>
         <section class="panel rmvSensitivity">
           <h2>${noPart}</h2>
@@ -434,9 +455,9 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
         `${simulation} Para cada empresa dividimos el aumento entre el costo salarial previo de todos sus puestos con pago positivo. En los promedios por empresa, una empresa pequeña pesa tanto como una grande.`,
         `${simulation} For each firm we divide the increase by its previous wage costs across all jobs with positive pay. Firm averages give small and large firms equal weight.`)}</p>
       ${table([l('Cálculo','Calculation'),measures.bill,measures.below], rates)}
-      ${finding(l,l(
-        `El 25 % de empresas con mayor proporción de puestos expuestos tenía en promedio ${small} puestos por mes activo, frente a ${large} en el 25 % con menor proporción. De los ${number(local.belowJobs)} pagos expuestos, el ${atMinimum} coincidía exactamente con la RMV entonces vigente de ${old}. Sin datos sobre días y horas trabajadas, un pago bajo no basta para identificar incumplimiento.`,
-        `The quarter of firms with the highest share of exposed jobs averaged ${small} jobs per active month. The quarter with the lowest share averaged ${large}. Of the ${number(local.belowJobs)} exposed payments, ${atMinimum} matched the prevailing minimum of ${old} exactly. Without days and hours worked, low monthly pay alone cannot establish noncompliance.`))}
+      <p>${l(
+        `El cuarto de empresas con mayor proporción de puestos expuestos tenía en promedio ${small} puestos por mes activo, frente a ${large} en el cuarto con menor proporción. De los ${number(local.belowJobs)} pagos expuestos, el ${atMinimum} coincidía con la RMV de ${old}.`,
+        `The quarter of firms with the highest share of exposed jobs averaged ${small} jobs per active month, compared with ${large} for the bottom quarter. Of the ${number(local.belowJobs)} exposed payments, ${atMinimum} matched the previous minimum of ${old}.`)}</p>
       <details><summary>${l('Desglose de puestos-mes bajo la nueva RMV','Breakdown of job-months below the new minimum')}</summary>
         ${table([l('Pago mensual','Monthly pay'),l('Puestos-mes','Job-months'),l('Media por empresa','Average per firm'),l('% del total','% of total')],
           bands.map(([label,n,mean]) => [label,number(n),percent(mean),percent(100*n/local.jobs)]))}
@@ -582,14 +603,19 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
   const coverageNote = selected ? l(
     `En ${scope}, el cálculo incluye ${number(selected.all.firms)} empresas y ${number(selected.all.jobs)} puestos-mes con pago positivo. `,
     `In ${scope}, the calculation includes ${number(selected.all.firms)} firms and ${number(selected.all.jobs)} paid job-months. `) : '';
-  const method = '<p>' + coverageNote + l(
+  const example = l(
+    `Ejemplo hipotético. Una empresa paga ${old} y ${next} a dos personas cada mes. En ambos criterios, la mitad de sus puestos-mes está expuesta. Para alcanzar la nueva RMV faltan S/ ${number(event.new-event.old)} al mes sobre una planilla de S/ ${number(event.old+event.new)}, un aumento de ${percent(100*(event.new-event.old)/(event.old+event.new))}.`,
+    `Illustration. A firm pays two people ${old} and ${next} each month. Half its job-months are exposed under either rule. Reaching the new minimum adds S/ ${number(event.new-event.old)} to a monthly payroll of S/ ${number(event.old+event.new)}, an increase of ${percent(100*(event.new-event.old)/(event.old+event.new))}.`);
+  const method = '<p>'+example+'</p>'+copy(l,'exposure.rule')+ '<p>' + coverageNote + l(
     `${code === '00' ? 'A nivel nacional' : 'En ' + place}, para el conjunto de sectores, ${number(local.jobs)} de ${number(local.allJobs)} puestos-mes tienen remuneración permanente positiva publicada. El costo salarial suma esos pagos, sin aportes adicionales. El MTPE limita los montos en el percentil 99 mensual. El cálculo sin tiempo parcial excluye esos contratos y las empresas que quedan sin pagos válidos. El cambio en puntos porcentuales se calcula antes de redondear las dos medias.`,
     `${code === '00' ? 'Nationally' : 'In ' + place}, across all industries, ${number(local.jobs)} of ${number(local.allJobs)} job-months have positive reported regular pay. Wage costs sum those payments and exclude additional contributions. MTPE caps pay at the monthly 99th percentile. The calculation excluding part-time contracts also removes firms left without valid payments. The change in percentage points is calculated before rounding the two means.`
-  ) + '</p>' + copy(l,'exposure.method');
+  ) + '</p>' + copy(l,'exposure.method')+'<p>'+l(
+    'Cada empresa se asigna a la región y al sector que reúnen más puestos-mes, con el menor código en caso de empate. Un pago bajo puede corresponder a un mes incompleto o a una jornada parcial. Los datos no permiten identificar infracciones ni efectos causales.',
+    'Firms are assigned to the region and industry with the most job-months, breaking ties by the lowest code. Low payments can reflect incomplete months or part-time work. These data cannot establish violations or causal effects.')+'</p>';
   root.innerHTML = heading(l('Exposición al aumento de la RMV','Exposure to the minimum wage increase'),
-    payroll + ' (' + period(months) + '), ' + rules[selection.rule]) + toolbar + ruleChoice() + views +
-    (crossMode ? matrixView() : sizeMode || sectorMode ? breakdownView() : view === 'tabla' ? tableView() : mapView()) +
-    (selected ? '' : interpretation() + profileView()) + notes(source, method) +
+    payroll + ' (' + period(months) + '), ' + rules[selection.rule]) + toolbar + exposureFinding() + ruleChoice() + views +
+    (crossMode ? matrixView() : sizeMode || sectorMode ? breakdownView() : view === 'tabla' ? tableView() :
+      view === 'perfiles' ? profileView()+interpretation() : mapView()) + notes(source, method) +
     `<aside class="relatedStudy"><a href="#minimum">${l('Evolución de la remuneración mínima','Minimum wage trends')} →</a>
     ${l('Consulte el monto legal y su poder adquisitivo mes a mes.','Track the statutory rate and its purchasing power month by month.')}</aside>`;
 
@@ -633,6 +659,7 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
         case 'benchmark':
         case 'between': selection.rule = el.dataset.rmv; rerender(); break;
         case 'mapa':
+        case 'perfiles':
         case 'tabla':
         case 'sector':
         case 'cruce':
@@ -649,6 +676,8 @@ export function exposurePanel({root, payload, shapes, regionName, l, fmt, contro
         case 'csv': sizeMode || sectorMode || crossMode ? exportGroups() : exportData(false); break;
         case 'profiles': exportData(true); break;
         case 'focus': {
+          view='perfiles';
+          rerender();
           const target = root.querySelector('#rmvProfileTitle');
           target.focus({preventScroll:true});
           target.scrollIntoView({block:'start'});

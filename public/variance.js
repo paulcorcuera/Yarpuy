@@ -1,4 +1,5 @@
 import {inlineCopy} from './pageCopy.js';
+import {finding,viewSwitch} from './market.js';
 // Each network is estimated separately. Only the five adjacent pairs enter a trend.
 const parts=['firm','worker','sorting','total'];
 const moments=['firm','worker','covariance','correlation','r2'];
@@ -12,14 +13,14 @@ const shortName={largest:'PI',plugin:'PI',ho:'HO',kss:'KSS'};
 export const varianceShare=(fit,k)=>fit[k]/fit.adjusted;
 
 // Separately scaled plots keep the smaller components and their signs legible.
-function trend(windows, series, active, label, number, axis) {
+function trend(windows, series, active, key, label, number, axis) {
   const low=Math.min(...series), high=Math.max(...series), range=high-low;
   const y=v=>range ? 12 + 64 * (high-v) / range : 44;
   const x=i=>76 + i * 50;
   const guides=range ? [high,low] : [low];
   if(low<0 && high>0)guides.push(0);
   const description=windows.map((d,i)=>period(d)+' '+number(series[i])).join(', ');
-  return `<svg viewBox="0 0 302 103" role="img" aria-label="${label}. ${description}">
+  return `<svg viewBox="0 0 302 103" role="group" aria-label="${label}. ${description}">
     ${guides.map(v=>`<line x1="64" x2="289" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#8ca2b6':'#dce4ed'}"/>
       ${v===0&&low<0&&high>0?'':`<text x="61" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}`).join('')}
     <line x1="${x(active)}" x2="${x(active)}" y1="5" y2="82" stroke="currentColor" opacity=".25"/>
@@ -28,7 +29,9 @@ function trend(windows, series, active, label, number, axis) {
     ${series.map((v,i)=>`<g class="${i===active?'selected':''}">
       <circle cx="${x(i)}" cy="${y(v)}" r="${i===active?5:3.5}" stroke="currentColor" stroke-width="2" fill="${i===active?'currentColor':'white'}"/>
       <text x="${x(i)}" y="98" text-anchor="middle">${period(windows[i]).slice(2)}</text>
-      <rect data-window="${windows[i].start}" x="${x(i)-25}" y="0" width="50" height="103" fill="transparent">
+      <rect data-window="${windows[i].start}" id="point-${key}-${windows[i].start}" role="button"
+        tabindex="${i===active?0:-1}" aria-pressed="${i===active}" aria-label="${period(windows[i])}, ${number(v)}"
+        x="${x(i)-25}" y="0" width="50" height="103" fill="transparent">
         <title>${label} (${period(windows[i])}), ${number(v)}</title>
       </rect></g>`).join('')}
   </svg>`;
@@ -50,14 +53,14 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   };
   const methods=Object.fromEntries(Object.entries(shortName).map(([k,v])=>[k,v+' ('+networks[network(k)]+')']));
   const units={
-    level:l('Nivel','Level'),share:l('% de la varianza total','% of total variance'),
+    level:l('Nivel','Level'),share:l('% de la varianza ajustada','% of adjusted variance'),
     change:l('Cambio desde ','Change since ')+period(first)
   };
   if(!session.variance){
-    const [,mode,fit,unit,year]=location.hash.split('/');
+    const [,mode,fit,unit,...options]=location.hash.split('/'), year=options[0];
     session.variance={
       varianceWindow:mode==='pooled'?'pooled':mode==='pairs'&&windows.some(d=>String(d.start)===year)?year:String(last.start),
-      varianceFit:fit,varianceUnit:unit
+      varianceFit:fit,varianceUnit:unit,detail:options.includes('coverage')?'coverage':'comparison'
     };
   }
   const s=session.variance, isPool=s.varianceWindow==='pooled';
@@ -71,11 +74,12 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   const share=s.varianceUnit==='share',change=s.varianceUnit==='change';
   const route=['#variance',isPool?'pooled':'pairs',method,s.varianceUnit];
   if(!isPool&&selected!==last)route.push(selected.start);
+  if(s.detail==='coverage')route.push(s.detail);
   history.replaceState(null,'',route.join('/'));
   const toolbar=`<div class="tools varianceTools">
     ${controls('varianceWindow',l('Febreros','Februaries'),periods,s.varianceWindow)}
     ${controls('varianceFit',l('Estimación','Estimate'),Object.fromEntries(models.map(m=>[m,methods[m]])),method)}
-    ${controls('varianceUnit',l('Medida del ANOVA','ANOVA measure'),units,s.varianceUnit)}
+    ${controls('varianceUnit',l('Medida','Measure'),units,s.varianceUnit)}
     <button data-tool="csv" id="varianceCSV">${l('Descargar CSV','Download CSV')}</button>
   </div>`;
   const level=(v,digits=5)=>fmt(Math.abs(v)<.5*10**-digits?0:v,digits).replace('-','−');
@@ -83,7 +87,7 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   const pct=v=>level(100*v,2)+' %';
   const focus=k=>k===active||k===method?' class="chosen"':'';
   const caption=periods[s.varianceWindow];
-  const note=text=>`<p class="varianceNote"><b>${l('Nota:','Note:')}</b> ${text}</p>`;
+  const note=text=>`<p class="varianceNote">${text}</p>`;
   const outcome=l(
     `${period(selected)}. Un pago mensual permanente positivo por persona y febrero del empleo principal anual.`,
     `${period(selected)}. One positive regular monthly payment per worker and February at the main annual job.`);
@@ -108,46 +112,46 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   ];
   const leverage=Number.isFinite(samples.leaveout.maxLeverage);
   const maxP=l('Apalancamiento máximo','Maximum leverage');
-  const sampleTitle=l('Cuadro I. Cobertura y remuneraciones','Table I. Coverage and earnings');
-  const sampleTable=`<section class="panel varianceCoverage">
+  const sampleTitle=l('Cobertura y remuneraciones','Coverage and earnings')+' ('+caption+')';
+  const sampleTable=`<section class="panel varianceCoverage" ${s.detail==='coverage'?'':'hidden'}>
     <h2>${sampleTitle}</h2>
-    <table aria-label="${sampleTitle}, ${caption}">
+    <div class="varianceScroll" tabindex="0" role="region" aria-label="${sampleTitle}">
+    <table aria-label="${sampleTitle}">
       <thead><tr><th scope="col">${l('Estadístico','Statistic')}</th>
         ${sampleKeys.map(k=>`<th scope="col"${focus(k)}>${networks[k]}</th>`).join('')}</tr></thead>
       <tbody>${sampleRows.map(([label,cell])=>`<tr><th scope="row">${label}</th>
         ${sampleKeys.map(k=>`<td${focus(k)}>${cell(samples[k])}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table>
+    </table></div>
     ${note(outcome+' '+l(
       `Momentos del logaritmo del pago sin ajustar por año en la mayor red de movilidad y en la que resiste la exclusión de vínculos. Cobertura sobre la planilla original y, para Movers, sobre quienes cambian de empleo principal. El porcentaje en el tope usa cada columna.`,
       `Moments of unadjusted log pay on the largest mobility network and the network robust to link deletion. Coverage uses the original payroll and, for Movers, all main-job switchers. Cap rates use each column’s observations.`))}
   </section>`;
 
   // Table II compares raw moment estimates. The covariance is entered only once.
-  const compareTitle=l('Cuadro II. Descomposición de la varianza','Table II. Variance decomposition');
+  const compareTitle=l('Estimaciones en niveles','Estimates in levels')+' ('+caption+')';
   const labels={...names,firm:l('Varianza de empresa','Firm variance'),worker:l('Varianza de trabajador','Worker variance')};
   const legend=[
     l('PI es el estimador plug-in.','PI is the plug-in estimator.'),
     ...(fits.ho?[l('HO corrige bajo homocedasticidad.','HO corrects for bias under homoskedasticity.')]:[]),
     l('KSS corrige por exclusión y permite heterocedasticidad.','KSS applies a heteroskedasticity-robust leave-out correction.')
   ].join(' ');
-  const comparison=`<section class="panel varianceCompare">
+  const comparison=`<section class="panel varianceCompare ${fits.ho?'':'threeFits'}" ${s.detail==='comparison'?'':'hidden'}>
     <h2>${compareTitle}</h2>
-    <table aria-label="${compareTitle}, ${caption}">
+    <div class="varianceScroll" tabindex="0" role="region" aria-label="${compareTitle}">
+    <table aria-label="${compareTitle}">
       <thead>
         <tr><th scope="col" rowspan="2">${l('Componente','Component')}</th>
-          <th scope="col">${networks.largest}</th>
-          <th scope="colgroup" colspan="${models.length-1}">${networks.leaveout}</th></tr>
+          <th scope="col" aria-label="${networks.largest}">Largest<span> Connected Set</span></th>
+          <th scope="colgroup" colspan="${models.length-1}" aria-label="${networks.leaveout}">Leave-out<span> Connected Set</span></th></tr>
         <tr>${models.map(m=>`<th scope="col"${focus(m)}><button type="button" id="akm-${m}" data-fit="${m}"
           aria-label="${methods[m]}" aria-pressed="${method===m}">${shortName[m]}</button></th>`).join('')}</tr>
       </thead>
       <tbody>${moments.map(k=>`<tr><th scope="row">${labels[k]}</th>
         ${models.map(m=>`<td${focus(m)}>${level(fits[m][k])}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table>
-    ${note(outcome+' '+l(
-      'AKM ajusta el logaritmo del pago por año en cada red. Las últimas tres columnas comparten muestra.',
-      'AKM adjusts log pay for year effects within each network. The last three columns share a sample.')+' '+legend+' '+l(
-      'La varianza explicada es la suma de ambas varianzas y el doble de la covarianza. Al dividirla entre la varianza del logaritmo del pago ajustado por año se obtiene R².',
-      'Explained variance equals the two variances plus twice the covariance. R² is the fraction of year-adjusted log pay variance explained by worker and firm effects.'))}
+    </table></div>
+    ${note(l(
+      'Selecciona un método para actualizar los resultados. Las estimaciones del Leave-out Connected Set usan los mismos pagos. El cuadro muestra la covarianza simple.',
+      'Select a method to update the results. Estimates on the Leave-out Connected Set use the same payments. This table reports the covariance once.'))}
   </section>`;
 
   const contribution=k=>pct(varianceShare(fit,k));
@@ -158,60 +162,82 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
   const number=v=>share?pct(v):(change&&v>=.000005?'+':'')+level(v);
   const axis=v=>v===0?'0':share?level(100*v,2):level(v,4);
   const plot=showTrend&&!session.table;
+  const descriptions={
+    firm:l('Diferencias entre empleadores','Differences across employers'),
+    worker:l('Diferencias persistentes entre personas','Persistent differences across people'),
+    sorting:l('Quién trabaja dónde (2Cov)','Who works where (2Cov)'),
+    total:l('Suma de los tres aportes','Sum of the three contributions')
+  };
   const anovaRows=parts.map(k=>{
     const fraction=contribution(k), amount=level(fit[k]);
     const secondary=change?amount+' ('+fraction+')':share?amount:fraction;
     const series=plot?windows.map(d=>transform(d,k)):[];
-    return `<div class="varianceLine ${k}"><h3>${names[k]}</h3>
+    return `<div class="varianceLine ${k}"><h3>${names[k]}</h3><p>${descriptions[k]}</p>
       <strong>${number(transform(selected,k))}</strong><span>${secondary}</span>
-      ${plot?trend(windows,series,windows.indexOf(selected),names[k],number,axis):''}</div>`;
+      ${plot?trend(windows,series,windows.indexOf(selected),k,names[k],number,axis):''}</div>`;
   }).join('');
-  const trendTable=()=>table([l('Febreros','Februaries'),...parts.map(k=>names[k])],windows.map(d=>[
+  const trendTable=()=>table([l('Febreros','Februaries'),names.firm,l('Persona','Worker'),'2Cov',l('Suma','Sum')],windows.map(d=>[
     `<button id="pair${d.start}" data-window="${d.start}" aria-pressed="${d===selected}">${period(d)}</button>`,
     ...parts.map(k=>number(transform(d,k)))
   ]));
   const hint=change?l(`Cambio en unidades de varianza desde ${period(first)}, con el nivel y el porcentaje del período seleccionado.`,
                       `Change in variance units since ${period(first)}, with the level and share for the selected period.`):
-    share?l('Porcentaje de la varianza total y nivel en unidades de varianza.',
-            'Share of total variance and level in variance units.'):
-          l('Nivel en unidades de varianza y porcentaje de la varianza total.',
-            'Level in variance units and share of total variance.');
+    share?l('Porcentaje de la varianza ajustada por año y nivel en unidades de varianza.',
+            'Share of year-adjusted variance and level in variance units.'):
+          l('Nivel en unidades de varianza y porcentaje de la varianza ajustada por año.',
+            'Level in variance units and share of year-adjusted variance.');
+  const sorting=fit.sorting>0?l(
+    'Los trabajadores que suelen ganar más tienden a concentrarse en empresas con pagos ajustados más altos.',
+    'Workers who tend to earn more are more likely to work at firms with higher adjusted pay.'):
+    fit.sorting<0?l(
+    'Los trabajadores que suelen ganar más tienden a concentrarse en empresas con pagos ajustados más bajos. Esta asociación reduce la dispersión.',
+    'Workers who tend to earn more are more likely to work at firms with lower adjusted pay. This association reduces dispersion.'):
+    l('La covarianza entre ambos efectos es cero.','The two effects have zero covariance.');
   const anova=`<section class="panel varianceAnova ${isPool?'variancePooled':'varianceTrend'}">
-    <div class="lineHead"><h2>ANOVA, ${methods[method]}, <span>${caption}</span></h2>
+    <div class="lineHead"><h2>${l('Componentes de la dispersión salarial','Components of pay dispersion')} <span>(${caption})</span></h2>
       ${showTrend?`<button type="button" id="varianceTable">${session.table?l('Ver gráficos','Show charts'):l('Ver tabla','Show table')}</button>`:''}
     </div>
-    <p>${hint}</p>
+    <p>${hint} ${plot?l('Cada gráfico usa su propia escala. Elige un par con un toque o con las flechas.',
+                        'Each chart has its own scale. Tap a pair or use the arrow keys.'):''}</p>
     <div class="varianceLines ${plot?'withPlots':'valuesOnly'}" aria-live="polite">${anovaRows}</div>
     ${showTrend&&session.table?trendTable():''}
-    ${note((isPool?outcome:l(
-        'Cada par de febreros de 2020 a 2025 incluye un pago mensual permanente positivo por persona y febrero del empleo principal anual.',
-        'Each February pair from 2020 to 2025 includes one positive regular monthly payment per worker and February at the main annual job.'))+
-        ' '+methods[method]+'. '+l(
-          `Los porcentajes se calculan sobre la varianza del logaritmo del pago tras descontar el efecto del año (${level(fit.adjusted)} en ${period(selected)}). Antes del redondeo, los tres aportes suman el ${pct(fit.r2)} (R²). El ${pct(1-fit.r2)} restante queda sin explicar.`,
-          `Shares use the variance of year-adjusted log pay (${level(fit.adjusted)} in ${period(selected)}). Before rounding, the three contributions sum to ${pct(fit.r2)} (R²). The remaining ${pct(1-fit.r2)} is unexplained.`)+
-       (plot?l(' Cada gráfico usa su propia escala. Seleccione un punto para cambiar de par.',
-                ' Each chart has its own scale. Select a point to change the pair.') : ''))}
+    ${note(sorting+' '+l(
+      `El modelo deja fuera el ${pct(1-fit.r2)} de la varianza ajustada por año.`,
+      `The model leaves ${pct(1-fit.r2)} of year-adjusted variance unaccounted for.`))}
   </section>`;
 
   const correction = (fits.kss.firm/fits.plugin.firm - 1)*100;
   const interpretation=l(
-    `Según ${shortName[method]}, en ${period(selected)} los efectos de empresa explican el ${contribution('firm')} de la varianza del logaritmo del pago tras descontar el efecto del año. Los efectos de trabajador explican el ${contribution('worker')} y el doble de la covarianza aporta el ${contribution('sorting')}.`,
-    `In ${period(selected)}, ${shortName[method]} estimates that firm effects account for ${contribution('firm')} of the variance of year-adjusted log pay. Worker effects account for ${contribution('worker')} and twice the covariance contributes ${contribution('sorting')}.`);
+    `de la varianza del logaritmo del pago mensual se asocia con diferencias entre empresas. En esta muestra de ${count(samples[active].workers)} trabajadores, las diferencias persistentes entre personas representan el ${contribution('worker')}.`,
+    `of the variance of log monthly pay is associated with differences across firms. Among the ${count(samples[active].workers)} workers in this sample, persistent differences across people account for ${contribution('worker')}.`);
   const bias=l(
     `En el Leave-out Connected Set, la varianza de empresa estimada por KSS es ${fmt(Math.abs(correction),1)} % ${correction<0?'menor':'mayor'} que la estimada por PI sobre los mismos pagos.`,
     `On the Leave-out Connected Set, KSS estimates firm variance ${fmt(Math.abs(correction),1)}% ${correction<0?'below':'above'} the plug-in estimate for the same payments.`);
-  const source=l('Planilla privada abierta del MTPE, total nacional. El tope del percentil 99 limita la dispersión observable. Se supone que los identificadores anónimos permanecen estables al cambiar de empleo.',
-                 'National open private payroll records from MTPE. The 99th percentile cap limits observable dispersion. Estimates assume stable anonymous identifiers across jobs.');
+  const source=l(
+    `Planilla privada del MTPE, Perú. ${shortName[method]} mide la dispersión del logaritmo del pago de febrero del empleo principal tras descontar el efecto del año. Se conservan las cifras publicadas mientras se revisan las diferencias de la reconstrucción de los pares de 2020–23 y del panel agrupado.`,
+    `MTPE private payroll, Peru. ${shortName[method]} measures dispersion in log February pay at the main job after adjusting for year effects. Published figures are retained pending review of differences in the reconstructed 2020–23 pairs and pooled panel.`);
+  const reference=`<a href="https://doi.org/10.3982/ECTA16410" target="_blank" rel="noreferrer">Kline, Saggio ${l('y','and')} Sølvsten (2020). <cite>Leave-Out Estimation of Variance Components</cite></a>. Econometrica, 88(5), 1859–1898.`;
   const methodology=[
+    l('<b>Qué se compara.</b> El componente de trabajador recoge diferencias de pago que persisten al cambiar de empleador. El de empresa compara cuánto se paga en distintas empresas tras ajustar por trabajador y año. Es una asociación. Cambiar de empleo puede coincidir con otros cambios que afectan el pago.',
+      '<b>What the model compares.</b> The worker component captures pay differences that persist across employers. The firm component measures how pay varies across employers after adjusting for worker and year. This is an association. Changes of employer may coincide with other changes that affect pay.'),
+    l(`<b>Quién trabaja dónde.</b> Si los efectos altos de trabajador y de empresa suelen coincidir, su covarianza es positiva y amplía la dispersión. Si la relación es inversa, la reduce. La varianza de una suma incluye dos veces la covarianza. Aquí, 2Cov equivale a ${level(fit.sorting)} y aporta ${contribution('sorting')}.`,
+      `<b>Who works where.</b> When high worker effects tend to coincide with high firm effects, their positive covariance increases dispersion. Negative covariance reduces it. The variance of a sum includes the covariance twice. Here 2Cov equals ${level(fit.sorting)} and contributes ${contribution('sorting')}.`),
+    l(`<b>Porcentajes.</b> Dividimos cada aporte entre la varianza del logaritmo del pago ajustado por año en la misma muestra (${level(fit.adjusted)}). Las dos varianzas más 2Cov suman ${level(fit.total)}, el ${pct(fit.r2)} del total (R²). El resto puede incluir cambios transitorios del pago y errores de medición.`,
+      `<b>Shares.</b> We divide each contribution by the variance of year-adjusted log pay in the same sample (${level(fit.adjusted)}). The two variances plus 2Cov add up to ${level(fit.total)}, or ${pct(fit.r2)} of the total (R²). The remainder may include temporary pay fluctuations and measurement error.`),
+    l(`<b>Muestra.</b> ${context}`,`<b>Sample.</b> ${context}`),
     inlineCopy(l,'variance.sample'),
     l(`La planilla original de estos febreros contiene ${count(payroll.n)} puestos, ${count(payroll.workers)} trabajadores y ${count(payroll.firms)} empresas identificables. Una persona puede tener varios puestos. Para cada recuento se excluyen las claves faltantes y se cuenta una sola vez a cada persona o empresa en todo el periodo.`,
       `The original February payroll covers ${count(payroll.n)} jobs, ${count(payroll.workers)} identifiable workers and ${count(payroll.firms)} identifiable firms. One person can hold several jobs. Each distinct worker or firm is counted once across the selected period, excluding missing identifiers from the corresponding count.`),
-    l(`De ${count(samples.all.n)} pagos de empleos principales, ${count(samples.eligible.n)} corresponden a trabajadores con dos o más febreros. Los ${count(samples.all.movers)} Movers cambian de empleador principal entre febreros. La cobertura de Movers del cuadro I se refiere a este último total.`,
-      `Of ${count(samples.all.n)} main-job payments, ${count(samples.eligible.n)} belong to workers observed in at least two Februaries. The ${count(samples.all.movers)} Movers switch their main employer across Februaries. Table I uses this count as the denominator for Movers.`),
+    l(`De ${count(samples.all.n)} pagos de empleos principales, ${count(samples.eligible.n)} corresponden a trabajadores con dos o más febreros. Los ${count(samples.all.movers)} Movers cambian de empleador principal entre febreros. La cobertura de Movers se refiere a este último total.`,
+      `Of ${count(samples.all.n)} main-job payments, ${count(samples.eligible.n)} belong to workers observed in at least two Februaries. The ${count(samples.all.movers)} Movers switch their main employer across Februaries. Coverage of Movers uses this count as the denominator.`),
     inlineCopy(l,'variance.network'),
     inlineCopy(l,'variance.model'),
-    l(`En ${networks[active]}, la varianza del logaritmo del pago después de ajustar por año es ${level(fit.adjusted)}. La estimación ${shortName[method]} atribuye el ${pct(fit.r2)} de esa varianza a la suma de ambos efectos. El cambio entre las dos columnas PI también refleja un cambio de muestra.`,
-      `On the ${networks[active]}, year-adjusted log pay has variance ${level(fit.adjusted)}. The ${shortName[method]} estimate assigns ${pct(fit.r2)} of this variance to the combined effects. The difference between the PI columns also reflects a change of sample.`),
+    l(`<b>Por qué corregir.</b> Si pocos trabajadores pasan de una empresa a otra, sus pagos pueden dar una imagen imprecisa de las diferencias entre empresas. Calcular las varianzas directamente con esos efectos (PI) puede confundir ruido con dispersión. KSS usa predicciones que excluyen el propio vínculo o pago para corregir ese sesgo. ${bias}`,
+      `<b>Why correct for bias?</b> When few workers move between firms, their payments can give an imprecise picture of differences across employers. Calculating variances directly from these estimates (PI) can mistake noise for dispersion. KSS uses predictions that omit the match or payment itself to correct for this bias. ${bias}`),
+    legend+' '+l('Las dos columnas PI también difieren en la muestra.','The two PI columns also differ in sample composition.'),
+    reference,
+    l('<b>Límites.</b> El tope del percentil 99 limita la dispersión observable. Se supone que los identificadores anónimos son estables al cambiar de empleo.',
+      '<b>Limits.</b> The 99th percentile cap limits observable dispersion. Estimates assume stable anonymous identifiers across jobs.'),
     ...(leverage?[l(`El apalancamiento máximo en el Leave-out Connected Set es ${level(samples.leaveout.maxLeverage,6)}, el mayor valor de la diagonal de la matriz de proyección.`,
                     `Maximum leverage in the Leave-out Connected Set is ${level(samples.leaveout.maxLeverage,6)}, the largest diagonal entry of the projection matrix.`)]:[]),
     ...(leverage&&samples.leaveout.sketches?[l(
@@ -228,16 +254,30 @@ export function variancePanel({root,payload,l,fmt,controls,table,download,headin
       'Errores de simulación de los componentes KSS del logaritmo del pago ajustado por año en el Leave-out Connected Set. Miden la precisión de las proyecciones aleatorias.',
       'Simulation errors for the KSS components of year-adjusted log pay on the Leave-out Connected Set. They measure the precision of the random projections.'));
   root.innerHTML=heading(l('Desigualdad salarial y empresas','Wage inequality and firms'),l('Nacional, planilla privada','National, private payroll')+' ('+selected.start+'–'+selected.end+')')+
-    toolbar+`<p class="varianceContext"><b>${l('Varianza del logaritmo de la remuneración','Variance of log earnings')} (${caption}).</b> ${context}</p>
-      <div class="varianceTables">${sampleTable}${comparison}</div>`+
-    anova+`<section class="findings" aria-live="polite"><h2>${l('Hechos destacados','Key findings')}</h2><p>${interpretation} ${bias}</p></section>`+
-    notes(source,methodology.map(p=>`<p>${p}</p>`).join('')+`<div class="varianceMC">${mcTable}</div>`);
+    toolbar+finding(l,interpretation,contribution('firm'))+anova+
+    notes(source,methodology.map(p=>`<p>${p}</p>`).join('')+`<div class="varianceMC">${mcTable}</div>`)+
+    viewSwitch(l,'varianceDetail',{comparison:l('Comparar métodos','Compare methods'),coverage:l('Cobertura','Coverage')},s.detail)+
+    `<div class="varianceTables">${comparison}${sampleTable}</div>`;
+  root.querySelectorAll('.viewSwitch [data-view]').forEach(el=>el.onclick=()=>{
+    s.detail=el.dataset.view;
+    rerender();
+  });
   root.querySelectorAll('.varianceTools select').forEach(el=>el.onchange=()=>{
     s[el.id]=el.value;
     rerender();
   });
   root.querySelectorAll('[data-window]').forEach(el=>el.onclick=()=>{
     s.varianceWindow=el.dataset.window;
+    rerender();
+  });
+  root.querySelectorAll('svg [data-window]').forEach(el=>el.onkeydown=e=>{
+    const points=[...el.closest('svg').querySelectorAll('[data-window]')], i=points.indexOf(el);
+    const j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:points.length-1,Enter:i,' ':i}[e.key];
+    if(j===undefined)return;
+    e.preventDefault();
+    const next=points[Math.min(points.length-1,Math.max(0,j))];
+    next.focus();
+    s.varianceWindow=next.dataset.window;
     rerender();
   });
   root.querySelectorAll('[data-fit]').forEach(el=>el.onclick=()=>{

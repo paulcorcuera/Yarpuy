@@ -361,7 +361,7 @@ Compare the benchmark with a model that omits industry or reweights the first gr
 The amounts in soles and population estimates cover workers with positive earnings. Exclusion rates use all workers in each group before applying that filter.
 
 <!-- surveyGaps.gap -->
-The gap subtracts the second group’s value from the first. This descriptive breakdown cannot establish discrimination or causality.
+The measured characteristics and remaining components sum to the gap on the indicated scale. This descriptive breakdown cannot establish discrimination or causality.
 
 <!-- surveyGaps.controls -->
 Basic controls include age centered at 40 and its square, education, urban residence, region (Lima and Callao combined), interview month and sex unless groups are defined by sex.
@@ -373,19 +373,19 @@ We also control for the main job’s industry using EPEN’s five groups of prim
 Categorical contributions are centered using the pooled distribution of both groups. The intercept absorbs the adjustment.
 
 <!-- surveyGaps.mean -->
-Oaxaca–Blinder decomposes the difference in mean natural logs. The geometric mean percentage is 100 × (exp(gap) − 1).
+Oaxaca–Blinder decomposes the difference in the mean natural logarithm of monthly earnings. The percentage equivalent is 100 × (exp(gap) − 1) and compares geometric means. We convert only the overall gap because percentages for the individual components would not add up.
 
 <!-- surveyGaps.rif -->
 Oaxaca–RIF uses recentered influence functions for each group. Spreads subtract percentiles of log earnings. The Gini uses earnings in levels on a 0–100 scale.
 
 <!-- surveyGaps.standard -->
-The standard reference fits a pooled model with a group indicator.
+The benchmark pools both groups and includes a group indicator. We multiply differences in mean characteristics by common coefficients. The remaining component captures differences between each group’s coefficients and the benchmark, including the intercept.
 
 <!-- surveyGaps.payroll -->
 Private payroll records show how men and women are distributed across firms in formal employment.
 
 <!-- surveyGaps.adjustments -->
-Each row retains the previous adjustments except when age is replaced. The remaining gap is the part left unexplained by observed characteristics. Brackets show 95% intervals.
+Each row retains the previous adjustments except when age is replaced. The remaining gap can include differences in characteristics the survey does not measure. Brackets show 95% intervals.
 
 <!-- surveyGaps.experience -->
 We use main-job hours in the previous week and an indicator for zero hours. Potential experience equals age minus years of schooling minus six, with a floor of zero. We use linear and squared terms for age, experience and, where observed, tenure. Pay may itself influence hours and tenure. These adjustments are descriptive.

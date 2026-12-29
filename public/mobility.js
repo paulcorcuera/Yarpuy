@@ -1,4 +1,5 @@
 import {inlineCopy} from './pageCopy.js';
+import {finding} from './market.js';
 // One person per interval. An unobserved destination is never a labor-market state.
 const pair = y => `${y}–${Number(y)+1}`;
 const bands = [0,5,10,20,40,60,80];
@@ -208,9 +209,10 @@ export function mobilityPanel(deps) {
   const prev=get(years[years.indexOf(year)-1]??year).rows[i];
   const diff=rate(row,j)-rate(prev,j);
   const comparison=year!==years[0]&&valid(j)&&rate(prev,j)!=null&&!flag(prev,j);
-  const facts=comparison?`<section class="findings"><h2>${states[i]} → ${states[j]}</h2><p>${l(
-    `La proporción pasó de ${pct(rate(prev,j))} en ${pair(year-1)} a ${pct(rate(row,j))} en ${pair(year)} (${diff>0?'+':''}${fmt(diff,2)} p.p.).`,
-    `The share changed from ${pct(rate(prev,j))} in ${pair(year-1)} to ${pct(rate(row,j))} in ${pair(year)} (${diff>0?'+':''}${fmt(diff,2)} pp).`)}</p></section>`:'';
+  const facts=comparison?finding(l,`<b>${states[i]} → ${states[j]}</b>. `+l(
+    `La proporción pasó de ${pct(rate(prev,j))} en ${pair(year-1)} a ${pct(rate(row,j))} en ${pair(year)}.`,
+    `The share changed from ${pct(rate(prev,j))} in ${pair(year-1)} to ${pct(rate(row,j))} in ${pair(year)}.`),
+    (diff>0?'+':'')+fmt(diff,2)+l(' p.p.',' pp')):'';
   const options={epen:'EPEN 2024–2025',enaho:'ENAHO 2023–2024',pooled:'ENAHO 2022–2023 + 2023–2024'};
   const reference=deps.shapes[s.piura]['2'],ep=s.piura==='epen';
   const self=l('Independiente informal','Informal self-employed');
@@ -265,7 +267,7 @@ export function mobilityPanel(deps) {
   const content=profiles?(profile?.html??`<p class="routeNotice" role="status">${l(
       'Los perfiles solo están disponibles para 2024–2025. Seleccione ese periodo para consultarlos.',
       'Profiles are only available for 2024–2025. Select that period to see them.')}</p>`):
-    (view==='bars'?bars:matrix)+facts+trend+coverage;
+    facts+(view==='bars'?bars:matrix)+trend+coverage;
   root.innerHTML=heading(l('Transiciones laborales','Labor-market transitions'),sources[source]+' ('+pair(year)+')')
     +controlsTop+switches+content+notes(sourceNote,method)+piura;
   if(profiles){

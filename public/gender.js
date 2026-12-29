@@ -1,4 +1,5 @@
 import {inlineCopy} from './pageCopy.js';
+import {finding} from './market.js';
 // Gender-specific AKM on open payroll records. No firm-level effects are served.
 const sexes=['men','women'];
 export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rerender,session}){
@@ -29,33 +30,49 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
   const rows=Object.entries(labels);
   const retained=s=>main[s].payments/coverage[s].eligible.payments;
   const ratio=Math.expm1(main.gap), fraction=main.gap===0?null:main.sorting/main.gap;
-  const finding=main.gap>0&&main.maleSchedule>0&&main.femaleSchedule>0?l(
-    `En estas empresas, la media geométrica del pago mensual de los hombres supera en ${pct(ratio)} a la de las mujeres. En promedio, los hombres trabajan en empresas que pagan primas más altas. Esta diferencia de asignación representa el ${pct(fraction)} de la brecha en logaritmos.`,
-    `Men’s geometric mean monthly earnings at these firms exceed women’s by ${pct(ratio)}. On average, men work at firms with higher pay premiums. This sorting accounts for ${pct(fraction)} of the observed log earnings gap.`):l(
-    `Al valorar la asignación con las primas masculinas obtenemos ${log(main.maleSchedule)} puntos logarítmicos y con las femeninas, ${log(main.femaleSchedule)}.`,
-    `Sorting amounts to ${log(main.maleSchedule)} log points at men’s estimated premiums and ${log(main.femaleSchedule)} at women’s premiums.`);
+  const headline=main.gap>0&&main.maleSchedule>0&&main.femaleSchedule>0?finding(l,l(
+    'de la brecha salarial se asocia con dónde trabaja cada grupo. En esta muestra, los hombres tienden a trabajar en empresas con pagos ajustados más altos.',
+    'of the pay gap is associated with where each group works. Men in this sample tend to work at firms with higher adjusted pay.'),pct(fraction)):
+    finding(l,l(
+      `La distribución del empleo entre empresas aporta ${log(main.sorting)} puntos logarítmicos a la brecha observada.`,
+      `Sorting across firms contributes ${log(main.sorting)} log points to the observed gap.`));
+  // A part-to-whole bar only works when both terms have the sign of the gap.
+  const parts=fraction!==null&&fraction>=0&&fraction<=1;
+  const bar=parts?`<svg class="genderBar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="${100*fraction}" height="1" class="sorting"/>
+    <rect x="${100*fraction}" width="${100*(1-fraction)}" height="1" class="remainder"/>
+    </svg>`:'';
   const intro=`<div class="tools genderTools">
     <p>${inlineCopy(l,'gender.population')}</p>
     <button data-tool="csv" id="genderCSV">${l('Descargar CSV','Download CSV')}</button></div>
-    <section class="genderSummary" aria-label="${unit}">
-    ${[[gap,main.gap],[sorting,main.sorting],[remainder,main.remainder]].map(([label,x])=>
-      `<div><h2>${label}</h2><strong>${log(x)}</strong><span>${unit}</span></div>`).join('')}</section>
-    <p class="genderNote">${l(
-      `Hombres menos mujeres en ${n(main.firms)} empresas de ambas redes, con al menos ${main.minimum} Movers de cada sexo. El resto incluye las diferencias que la asignación entre empresas no recoge. No se puede atribuir a la negociación salarial ni a la discriminación.`,
-      `Men minus women at ${n(main.firms)} firms in both networks, with at least ${main.minimum} Movers of each sex. The remainder includes all differences outside sorting. It cannot be attributed to bargaining or discrimination.`)}</p>
-    <section class="findings"><h2>${l('Hechos destacados','Key findings')}</h2><p>${finding}</p></section>`;
-  const chartTitle=l('Primas relativas de hombres y mujeres en las mismas empresas',
-                     'Relative pay premiums for men and women at the same firms');
+    ${headline}
+    <section class="panel genderSummary">
+      <h2>${l('Brecha en el pago mensual','Monthly pay gap')} (${n(main.firms)} ${labels.firms.toLowerCase()})</h2>
+      <p class="genderNote">${l('Diferencia entre los promedios del logaritmo del pago, hombres menos mujeres.',
+        'Difference in mean log pay, men minus women.')}</p>
+      <div class="genderTotal"><b>${gap}</b> <strong>${log(main.gap)} ${unit}</strong></div>
+      ${bar}
+      <dl>${[[l('Dónde trabaja cada grupo','Sorting across firms'),main.sorting,'sorting'],[remainder,main.remainder,'remainder']].map(([label,x,key])=>
+        `<div><dt><i class="${key}" aria-hidden="true"></i>${label}</dt>
+          <dd>${log(x)} ${unit}${parts?` <b>(${pct(x/main.gap)})</b>`:''}</dd></div>`).join('')}</dl>
+      <p class="genderNote">${l(
+        'El resto puede reflejar, entre otras cosas, diferencias en las horas trabajadas o las tareas. Esta comparación no permite medir por separado la negociación salarial ni la discriminación.',
+        'The remainder may reflect differences in hours or tasks, among other factors. This comparison cannot isolate bargaining or discrimination.')}</p>
+    </section>`;
+  const chartTitle=l('¿Las mismas empresas pagan más a ambos grupos?',
+                     'Do the same firms pay more to both groups?');
   const decile=l('Decil','Decile'),plotUnit=l('Prima relativa','Relative premium');
   const chart=`<section class="panel genderPlot">
     <div class="gapHeader"><h2>${chartTitle}</h2>
       <button id="genderTable" type="button">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>
-    <p class="genderNote">${l('La prima es el componente del pago asociado a la empresa tras ajustar por trabajador, año y edad. Cada punto agrupa un décimo de las empresas, ordenadas por la prima masculina. Los ejes miden desviaciones respecto de la media de cada sexo, en puntos logarítmicos.',
-      'The premium is the firm component of pay after adjusting for worker, year and age. Each point groups a tenth of firms, ranked by the premium for men. Both axes show deviations from each sex’s mean in log points.')}</p>
+    <p class="genderNote">${l(
+      'Ordenamos las empresas según el pago ajustado de los hombres y las dividimos en diez grupos de tamaño similar. Para cada grupo mostramos cuánto se aparta el componente de empresa de la media de cada sexo, en puntos logarítmicos.',
+      'We rank firms by adjusted pay for men and divide them into ten groups of similar size. For each group we show how far the firm component of pay lies above or below the mean for each sex, in log points.')}</p>
     ${session.table?table([decile,labels.firms,men,women],bins.map((b,i)=>[i+1,n(b.firms),log(b.men),log(b.women)])):
       `<div class="genderScatter"></div><output id="genderTip" aria-live="polite"></output>`}
-    <p class="genderNote">${l('Cada empresa pesa lo mismo en este gráfico. La posición de los puntos permite comparar el orden de las primas. La movilidad limitada puede atenuar la relación y no hay una referencia para comparar niveles absolutos entre sexos.',
-      'Each firm has equal weight in the plot. The points show how the rankings align. Limited mobility can attenuate the relationship. There is no common baseline for comparing absolute levels across sexes.')}</p>
+    <p class="genderNote">${l(
+      'Cada empresa pesa lo mismo. Un valor positivo indica un pago superior a la media de ese sexo, tras el ajuste. La movilidad limitada puede atenuar la relación. Cada eje tiene su propia referencia.',
+      'Each firm has equal weight. A positive value indicates above-average adjusted pay for that sex. Limited mobility can weaken the observed relationship. Each axis has its own baseline.')}</p>
     </section>`;
   const support=`<section class="genderSupport">
     <h2>${l('Muestra y cobertura','Sample and coverage')}</h2>
@@ -67,7 +84,7 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
       `La cobertura se calcula sobre ${n(coverage.men.eligible.payments)} pagos a hombres y ${n(coverage.women.eligible.payments)} a mujeres de 20 a 64 años. La fila Movers cuenta a quienes aparecen en más de una empresa de la muestra. El umbral de selección se aplica antes, en la red de cada sexo.`,
       `Coverage uses ${n(coverage.men.eligible.payments)} payments to men and ${n(coverage.women.eligible.payments)} to women aged 20–64. Movers here count people observed at more than one retained firm. The selection threshold uses each sex’s network before restricting to common firms.`)}</p>
     </section>`;
-  const robustness=`<details id="genderChecks"><summary id="genderSensitivity">${l('Sensibilidad de los resultados','Robustness checks')}</summary>
+  const robustness=`<details id="genderChecks" class="readGuide"><summary id="genderSensitivity">${l('Sensibilidad de los resultados','Robustness checks')}</summary>
     <p class="genderNote">${l(
       `Al valorar las diferencias de empleo entre empresas con las primas masculinas, la asignación aporta ${log(main.maleSchedule)} puntos logarítmicos. Con las femeninas aporta ${log(main.femaleSchedule)}. El resultado principal promedia ambos cálculos.`,
       `Valuing differences in employment shares across firms at men’s estimated premiums gives ${log(main.maleSchedule)} log points of sorting. Using women’s premiums gives ${log(main.femaleSchedule)}. The benchmark averages the two.`)}</p>
@@ -78,20 +95,29 @@ export function genderPanel({root,payload,l,fmt,table,download,heading,notes,rer
       `Para evaluar el sesgo por movilidad limitada, dividimos a los trabajadores al azar en dos grupos y estimamos las primas con el grupo opuesto al que usamos para medir el empleo. En las ${n(split.firms)} empresas que permanecen en las cuatro redes, la asignación pasa de ${fmt(split.pooled,4)} a ${fmt(split.crossfit,4)} puntos logarítmicos. Es una prueba de sensibilidad con una sola partición.`,
       `To assess limited mobility bias, we randomly split workers in half and estimated premiums using the half opposite the one used to measure employment shares. At the ${n(split.firms)} firms in all four networks, sorting changes from ${fmt(split.pooled,4)} to ${fmt(split.crossfit,4)} log points. This check uses a single split.`)}</p>
     </details>`;
-  const note=l('Datos abiertos del MTPE. El pago mensual permanente puede corresponder a una parte del mes. La planilla pública no permite comparar salarios por hora.',
-               'Open MTPE data. Regular monthly pay may cover only part of a month. The public payroll does not support hourly wage comparisons.');
+  const note=l('Planilla del MTPE, pagos de febrero a personas de 20 a 64 años. El pago puede cubrir solo parte del mes. No se observan las horas trabajadas. Se mantienen las cifras publicadas mientras se revisan diferencias con la reconstrucción de la planilla.',
+               'MTPE payroll, February payments to workers aged 20–64. Pay may cover only part of a month. Hours worked are unavailable. Published estimates are retained pending review of differences in the payroll reconstruction.');
   const method=[
+    l(`<b>Una sola comparación.</b> En los febreros de ${period}, la media del logaritmo natural del pago es ${log(main.men.meanLog)} para hombres y ${log(main.women.meanLog)} para mujeres. Restamos la segunda de la primera. Un valor positivo indica que el pago de los hombres es mayor en esta escala. La diferencia porcentual entre medias geométricas es 100 × (exp(brecha) − 1) = ${pct(ratio)}. Los componentes se suman en puntos logarítmicos.`,
+      `<b>One comparison.</b> For February payments in ${period}, mean natural log pay is ${log(main.men.meanLog)} for men and ${log(main.women.meanLog)} for women. We subtract the latter from the former. A positive result indicates higher pay for men on this scale. The percentage difference between geometric means is 100 × (exp(gap) − 1) = ${pct(ratio)}. Components add up in log points.`),
+    l(`<b>Quiénes entran.</b> Para cada sexo, los cambios de empleo conectan a las empresas en una red. Tomamos la red con más empresas (Largest Connected Set), con ${n(coverage.men.network.firms)} empresas para los hombres y ${n(coverage.women.network.firms)} para las mujeres. Comparamos solo las ${n(main.firms)} empresas con al menos ${main.minimum} personas de cada sexo que trabajaron en más de una empresa de su red (Movers).`,
+      `<b>Who is included?</b> Job changes connect firms in a network for each sex. The network with the most firms (Largest Connected Set) contains ${n(coverage.men.network.firms)} firms for men and ${n(coverage.women.network.firms)} for women. We compare just the ${n(main.firms)} firms with at least ${main.minimum} people of each sex who worked at more than one firm in their network (Movers).`),
+    l('<b>Cómo se ajusta el pago.</b> Estimamos por sexo efectos fijos de trabajador y empresa, con indicadores de año y tramo de edad interactuados con la educación inicial. El efecto de empresa, o prima, recoge diferencias persistentes de pago entre empleadores. No predice cuánto ganaría una persona si cambiara de trabajo.',
+      '<b>How pay is adjusted.</b> We estimate worker and firm fixed effects separately for each sex, with year and age-band indicators interacted with initial education. The firm effect, or premium, captures persistent pay differences across employers. It does not predict how much someone would earn if they changed jobs.'),
+    l(`<b>Distribución entre empresas.</b> Para cada empresa calculamos qué fracción del número de pagos a hombres corresponde a esa empresa. Repetimos el cálculo para las mujeres. Multiplicamos la diferencia entre esas participaciones por el promedio de las dos primas estimadas para esa empresa y sumamos los resultados. Dividimos ese aporte por la brecha antes de redondear. El resto es la brecha menos ese aporte.`,
+      `<b>Sorting across firms.</b> For each firm we calculate its share of the number of payments to men in the sample and repeat the calculation for women. We multiply the difference in shares by the average of the two estimated premiums at that firm, then sum across firms. We divide this contribution by the gap before rounding. The remainder equals the gap less this contribution.`),
+    l('<b>Alcance del método.</b> En Portugal, Card, Cardoso y Kline distinguen la distribución del empleo entre empresas de las diferencias de primas dentro de una misma empresa, que vinculan con la negociación salarial. Aquí solo se estima el primer componente.',
+      '<b>Scope of the method.</b> In Portugal, Card, Cardoso and Kline distinguish sorting across firms from differences in premiums within the same firm, which they relate to bargaining. Here we estimate only sorting.'),
+    inlineCopy(l,'gender.identification'),
+    ...(payload.anchorReversal?[inlineCopy(l,'gender.anchor')]:[]),
+    '<a href="https://doi.org/10.1093/qje/qjv038" target="_blank" rel="noreferrer"><cite>Bargaining, Sorting, and the Gender Wage Gap: Quantifying the Impact of Firms on the Relative Pay of Women</cite></a>. The Quarterly Journal of Economics, 131(2), 633–686.',
     l(`Para cada persona elegimos el empleador de mayor pago anual y exigimos que ese empleo tenga un pago positivo en febrero. Se excluyen claves incompletas o duplicadas y ${n(payload.unknown)} pagos sin sexo determinado. No se exige continuidad entre febreros. Cada pago pesa uno. Usamos logaritmos naturales en soles de junio de 2026 con IPC de Lima y el tope mensual publicado en el percentil 99.`,
       `For each worker we select the employer paying the most over the year and require positive February pay at that job. We exclude incomplete or duplicate keys and ${n(payload.unknown)} payments with unknown sex. Februaries need not be consecutive. Each payment has equal weight. Earnings enter in natural logs, in June 2026 soles using the Lima CPI, subject to the published monthly 99th percentile cap.`),
     l(`Entre meses consecutivos, el sexo coincide en el ${pct(persons.agree/persons.comparable)} de los enlaces comparables y la industria de la empresa en el ${fmt(100*firms.agree/firms.comparable,2)} %. De febrero a febrero se observa de nuevo el ${pct(annual.linked/annual.origin)} de los códigos de trabajador y el ${pct(employers.linked/employers.origin)} de los de empresa. El diccionario describe un identificador de puesto. La continuidad de la persona al cambiar de empresa sigue siendo un supuesto.`,
       `Across adjacent months, reported sex agrees on ${pct(persons.agree/persons.comparable)} of comparable links and firm industry on ${fmt(100*firms.agree/firms.comparable,2)}%. From one February to the next, ${pct(annual.linked/annual.origin)} of worker codes and ${pct(employers.linked/employers.origin)} of firm codes recur. The dictionary describes a job identifier. Continuity of worker identity across employers remains an assumption.`),
-    l(`Estimamos por sexo efectos fijos de trabajador y empresa, con indicadores de año y tramo de edad según educación inicial. El Largest Connected Set reúne ${n(coverage.men.network.firms)} empresas para los hombres y ${n(coverage.women.network.firms)} para las mujeres. Comparamos solo las empresas con suficiente movilidad en ambas redes. La brecha es la diferencia de medias de logaritmos en ese grupo. La diferencia porcentual de medias geométricas es 100 × (exp(brecha) − 1).`,
-      `Separate models by sex include worker and firm fixed effects plus year and age-band indicators interacted with initial education. The Largest Connected Set contains ${n(coverage.men.network.firms)} firms for men and ${n(coverage.women.network.firms)} for women. We compare only firms with sufficient mobility in both networks. The gap is the difference in mean logs on this sample. Geometric means differ by 100 × (exp(gap) − 1) percent.`),
-    inlineCopy(l,'gender.identification'),
-    ...(payload.anchorReversal?[inlineCopy(l,'gender.anchor')]:[])
   ];
   root.innerHTML=heading(l('Empresas y brecha salarial por sexo','Firms and the gender pay gap'),source+', '+l('Perú','Peru')+' ('+period+')')+
-    intro+chart+support+robustness+notes(note,method.map(p=>`<p>${p}</p>`).join(''))+
+    intro+notes(note,method.map(p=>`<p>${p}</p>`).join('')+support)+chart+robustness+
     `<aside class="relatedStudy"><a href="#surveyGaps/gender/mean/standard/sector">${l('Ingresos de hombres y mujeres en la EPEN','Men’s and women’s earnings in EPEN')} →</a>
     ${l('La encuesta compara ingresos del empleo principal e incluye a trabajadores informales e independientes.',
       'The survey compares main-job earnings and includes informal and self-employed workers.')}</aside>`;
@@ -142,6 +168,7 @@ function drawBins(root,session,bins,men,women,decile,firms,log,n,fmt,title){
     return `${decile} ${i+1} (${n(b.firms)} ${firms.toLowerCase()}), ${men.toLowerCase()} ${log(b.men)}, ${women.toLowerCase()} ${log(b.women)}`;
   };
   const select=i=>{
+    session.genderBin=i;
     tip.textContent=readout(i);
     plot.querySelectorAll('circle').forEach((el,j)=>el.classList.toggle('active',j===i));
   };
@@ -151,7 +178,7 @@ function drawBins(root,session,bins,men,women,decile,firms,log,n,fmt,title){
     if(w===lastWidth)return;
     lastWidth=w;
     const extent=Math.max(...bins.flatMap(b=>[Math.abs(b.men),Math.abs(b.women)]));
-    const limit=Math.ceil(extent*10)/10;
+    const limit=Math.ceil(extent*10)/10||.1;
     const scale=(x,lo,hi)=>lo+(x/(2.2*limit)+.5)*(hi-lo);
     const x=v=>scale(v,left,right), y=v=>scale(v,y1,y0);
     const ticks=[-limit,-limit/2,0,limit/2,limit];
@@ -173,7 +200,7 @@ function drawBins(root,session,bins,men,women,decile,firms,log,n,fmt,title){
         dots[Math.min(bins.length-1,Math.max(0,j))].focus();
       };
     });
-    select(bins.length-1);
+    select(session.genderBin??bins.length-1);
   }
   draw();
   session.observer=new ResizeObserver(draw);

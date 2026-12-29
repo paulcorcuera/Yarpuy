@@ -203,6 +203,16 @@ for(const year of data.pensions.years)for(const area of ['total','urban','rural'
   }
 }
 
+// Headlines are fixed national comparisons. Check each one separately from the
+// supporting prose, where the same numbers can occur in a different order.
+const benchmark = {
+  movilidad: figures.movilidad.slice(0,2), pobreza: [rate],
+  edad: [figures.edad[0], figures.edad[2]], subempleo: figures.subempleo.slice(0,2),
+  ingresos: [adjusted.values[0]], contratos: figures.contratos.slice(0,2),
+  temporales: [chart('temporales').bars[0].value], tamano: figures.tamano.slice(0,2),
+  pensiones: [gap.bars[0].value], retorno: [informal.values[2]]
+};
+const ratesIn = text => [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => Number(m[1].replace(',', '.')));
 for (const lang of ['es', 'en']) {
   const page = parseFacts(read('hechos/' + lang + '.md'));
   assert.ok(page.title && page.intro);
@@ -211,16 +221,20 @@ for (const lang of ['es', 'en']) {
   assert.deepEqual(page.facts.slice(5,7).map(f=>f.id),['contratos','temporales']);
   for (const {id, title, lead, body, links} of page.facts) {
     assert.ok(title && lead && links.length && links.every(link => link.label && link.href.split('/')[0]==='#'+routes[id]));
+    assert.match(lead, /(?:INEI|MTPE).*202[45]/, id);
+    assert.ok(body && !/Cómo leerlo|How to read/i.test(body),id);
     if(id==='creacion'){
       const d=data.payrollCreation.data[2025];
+      const counts=title.match(/\d{1,3}(?:[ ,]\d{3})+/g).map(s=>Number(s.replaceAll(/[ ,]/g,'')));
+      assert.deepEqual(counts,[d.net[0],sum(d.net)]);
       for(const x of [d.created[0],d.destroyed[0],d.net[0],sum(d.net),sum(d.net.slice(1)),d.created[4],
           d.destroyed[4],d.net[4],d.stockChange[4],d.reclassified[4]]){
         assert((lead+' '+body).includes(Math.abs(x).toLocaleString('en-US').replaceAll(',',lang==='es'?' ':',')));
       }
-    }
+    } else assert.deepEqual(ratesIn(title),benchmark[id].map(round),lang+' '+id);
     if (id === 'contratos') assert.ok(links.some(link => link.href === '#transitions/00/12/T/2024/all/rate'));
     if (id === 'retorno') assert.equal(links[0].href,'#workers/events/enaho/pooled/informal:formal/gap');
-    const values = [...(lead + body).matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m => Number(m[1].replace(',', '.')));
+    const values = ratesIn(lead+body);
     for (const value of figures[id].map(round)) {
       assert.ok(values.includes(value), `Revisar ${lang}.md, ${id}. El dato calculado es ${value} %`);
     }

@@ -1,10 +1,10 @@
 .opening .factsLink{font-size:14px;padding-block:10px}
 .facts{line-height:1.6;overflow-wrap:anywhere}
 .facts :is(h1,h2,p,figure){margin:0}
-.factsHead h1{font-size:clamp(26px,3.35cqi,38px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
-.factsHead p{margin-top:10px;color:var(--muted);font-size:clamp(14px,1.42cqi,16px);max-width:110ch}
-.factNav{display:flex;flex-wrap:wrap;margin:19px 0 28px;border-top:1px solid var(--line)}
-.factNav a{display:flex;flex:1 1 16.66%;min-width:0;align-items:baseline;gap:8px;padding:12px 9px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.24cqi,15px);line-height:1.38;text-decoration:none;color:var(--ink);font-weight:600;text-wrap:pretty}
+.factsHead h1{font-size:clamp(22px,2.5cqi,28px);line-height:1.25;letter-spacing:-.025em;text-wrap:balance}
+.factsHead p{margin-top:5px;color:var(--muted);font-size:14px}
+.factNav{display:flex;flex-wrap:wrap;margin:16px 0 28px;border-top:1px solid var(--line)}
+.factNav a{display:flex;flex:1 1 calc(16.66% - 10px);overflow-wrap:normal;align-items:baseline;gap:7px;padding:10px 8px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.24cqi,15px);line-height:1.38;text-decoration:none;color:var(--ink);font-weight:600;text-wrap:pretty}
 .factNav a span{flex:none;white-space:nowrap;font-size:12px;color:var(--muted);letter-spacing:.03em}
 .factNav a:hover,.factNav a[aria-current]{color:var(--teal);background:var(--tint);border-color:var(--teal)}
 .factNav a[aria-current] span{color:inherit}
@@ -14,15 +14,15 @@
 .factArticle[data-id=contratos]{--a:var(--informal);--b:var(--formal)}
 .factArticle[data-id=retorno]{--a:#184f82}
 .factArticle:is([data-id=pobreza],[data-id=subempleo],[data-id=ingresos]){--a:var(--formal);--b:var(--informal)}
-.factStory h2{font-size:clamp(23px,2.65cqi,31px);line-height:1.24;letter-spacing:-.025em;text-wrap:pretty}
-.factLead p{margin:17px 0;font-size:clamp(15px,1.55cqi,17px);line-height:1.72}
-.factLead strong{color:var(--teal)}
-.factLinks{display:flex;gap:3px 20px;flex-wrap:wrap}
+.factStory h2{font-size:clamp(21px,2.25cqi,27px);line-height:1.34;letter-spacing:-.02em;text-wrap:pretty}
+.factStory h2 strong{display:block;white-space:nowrap;color:var(--teal);font-size:clamp(42px,5.2cqi,62px);line-height:1.1;letter-spacing:-.035em;margin-bottom:7px}
+.factLead p{margin:0 0 10px;color:var(--muted);font-weight:600;font-size:14px}
+.factStory .readGuide{margin-top:18px}
+.factLinks{display:flex;gap:3px 20px;flex-wrap:wrap;margin-top:6px}
 .factLinks a,.factSource button{color:var(--teal);font-size:13px;font-weight:600;text-decoration:none;padding:7px 0}
 .factLinks a:hover,.factSource button:hover{text-decoration:underline;text-underline-offset:4px}
-.factBody{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:37% minmax(0,1fr);gap:16px 4cqi;font-size:14px;line-height:1.75}
-.factBody p:only-child,.factBody .factTable{grid-column:1/-1}
-.factBody p:last-child{color:var(--muted)}
+.factBody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:15px;line-height:1.65;padding-top:9px}
+.factBody .factTable :is(th,td){padding:7px 4px}
 .factBody em{font-weight:600;color:var(--ink);font-style:normal}
 .factWarning{color:#833918;background:#fff1e8;padding:12px;font-weight:600}
 .factFigure{min-width:0}
@@ -57,10 +57,15 @@
 .factAxis{text-align:center}
 .factSource{margin-top:8px;gap:2px 16px}
 .factSource span{margin-right:auto}
-.factTable{overflow:auto;max-height:375px;font-size:13px}
+.factPlot .scrollHelp{font-size:13px;color:var(--muted);margin-bottom:8px}
+.factTable{overflow:auto;max-height:375px;font-size:13px;overscroll-behavior-x:contain}
 .factTable table{border-collapse:collapse;width:100%;text-align:right}
-.factTable thead{position:sticky;top:0;background:var(--surface)}
+.factTable thead{position:sticky;top:0;background:var(--surface);z-index:1}
 .factTable :is(td,th){padding:9px 11px;border-bottom:1px solid var(--line)}
+.factTable th{overflow-wrap:normal}
+.factArticle:is([data-id=tamano],[data-id=creacion],[data-id=pensiones]) .factTable th{min-width:108px}
+.factPlot .factTable tbody th{position:sticky;left:0;background:white}
+.factPlot .factTable thead th:first-child{position:sticky;left:0;background:var(--surface)}
 .factTable th:first-child{text-align:left}
 .factTable td{white-space:nowrap}
 .factTable small{display:block;font-size:12px;color:var(--muted)}
@@ -68,7 +73,9 @@
 [data-id=retorno] .factReading b{align-self:center}
 [data-id=retorno] .factRetention span:before{display:none}
 [data-id=retorno] :is(.factReading,.factTable) small{white-space:pre-line}
-[data-id=retorno] .factTable th:first-child{width:22%}
+[data-id=retorno] .factTable th:first-child{width:15%}
+[data-id=retorno] .factTable td:last-child small{white-space:nowrap}
+[data-id=contratos] .factTable tbody th{white-space:nowrap}
 .factCanvas text.factRate{font-weight:600;font-size:14px;fill:var(--a);paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
 .factTable tbody tr:hover{background:var(--tint)}
 .categoryTools{justify-content:flex-start;align-items:flex-end;gap:8px 10px}
@@ -101,43 +108,35 @@
 .barHeader span:first-child,.categoryBar span:first-child{text-align:left}
 .categoryBar :is(b,span:not(:first-child)){white-space:nowrap}
 @container(max-width:980px){
-  .factNav a{font-size:12px;padding:10px 6px;gap:6px}
+  .factNav a{padding:10px 6px;gap:6px}
 }
-@container(max-width:800px){
+@container(max-width:860px){
   .factNav{display:block;position:relative;border:0;margin:15px 0 18px}
   .factNav a{display:none}
   .factSelected{display:flex;align-items:center;min-height:46px;font-size:14px;font-weight:600;line-height:1.4;padding:10px 36px 10px 12px;color:var(--teal);background:var(--tint);border:1px solid var(--teal);border-radius:4px}
   .factSelected:after{content:'';position:absolute;right:16px;top:calc(50% - 6px);width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
   .factNav select{display:block;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
   .factNav:focus-within{outline:2px solid var(--teal);outline-offset:3px}
-}
-
-@container(max-width:860px){
-  .factArticle,.factBody{grid-template-columns:minmax(0,1fr);gap:18px}
+  .factArticle{grid-template-columns:minmax(0,1fr);gap:18px}
   .factArticle:is([data-id=tamano],[data-id=creacion]) .barTrack{display:none}
-  .factLead p{margin:10px 0}
-  .factStory h2{font-size:25px}
+  .factLead p{margin-bottom:6px}
+  .factStory .readGuide{margin-top:10px}
   .factCanvas{height:255px}
-  .factNav{margin-bottom:18px}
 }
 @container(max-width:630px){
   .categoryBar{font-size:13px}
-  .barHeader{font-size:11px}
-  .categoryTools select{font-size:12px}
+  .barHeader{font-size:12px}
   .categoryBars{--cols:minmax(0,1fr) 73px 81px}
   .barHeader,.categoryBar{column-gap:5px;padding-inline:2px}
-  .factsHead h1{font-size:23px}
-  .factsHead p{font-size:13px}
-  .factStory h2{font-size:21px}
-  .factLead p{font-size:15px;line-height:1.62}
+  .factStory h2{font-size:19px}
+  .factStory h2 strong{font-size:38px;margin-bottom:4px}
+  .factLead p{font-size:13px}
+  .factArticle{gap:14px}
   .factReading{gap:10px;padding:10px;grid-template-columns:1fr 1fr;align-items:stretch}
   .factReading b{grid-column:1/-1;font-size:15px}
   [data-id=retorno] .factReading{grid-template-columns:1.2fr 1fr}
-  [data-id=retorno] .factTable{font-size:12px}
-  [data-id=retorno] .factTable small{font-size:11px}
-  .factReading small{font-size:clamp(10px,3.45cqi,11px)}
   .factReading div{display:flex;flex-direction:column;justify-content:space-between}
-  .factSwitch button{font-size:12px;min-height:40px;padding:6px 9px}
+  .factSwitch button{font-size:13px;min-height:42px;padding:6px 9px}
   .factCanvas{height:215px}
   .factSource span{flex-basis:100%}
   .factSource{justify-content:flex-start}

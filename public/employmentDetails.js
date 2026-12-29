@@ -1,5 +1,5 @@
 import {copy} from './pageCopy.js';
-import {finding} from './market.js';
+import {finding,viewSwitch} from './market.js';
 // All controls operate on aggregated tables. No individual payroll records are loaded.
 const options=(values,label)=>Object.fromEntries(values.map(v=>[v,label(v)]));
 const pick=(v,allowed,fallback)=>allowed.includes(v)?v:fallback;
@@ -128,12 +128,13 @@ export function underemploymentPanel(deps){
   const population={pea:l('Población económicamente activa','Labor force'),formal:l('Ocupados formales','Formal workers'),informal:l('Ocupados informales','Informal workers')};
   const areaNames={total:l('Total','Total'),urban:l('Urbana','Urban')};
   if(!session.filters){
-    const [,c,a,y,m]=location.hash.split('/');
+    const [,c,a,y,m,v]=location.hash.split('/');
     session.filters={code:pick(c,Object.keys(payload.data),'00'),area:pick(a,Object.keys(areaNames),'total'),
-      year:pick(y,years,years.at(-1)),unit:pick(m,['people','rate'],'rate')};
+      year:pick(y,years,years.at(-1)),unit:pick(m,['people','rate'],'rate'),view:v==='trend'?'trend':'compare'};
   }
-  const {code,area,year,unit}=session.filters;
-  history.replaceState(null,'',['#underemployment',code,area,year,unit].join('/'));
+  const {code,area,year,unit,view}=session.filters;
+  const trend=view==='trend';
+  history.replaceState(null,'',['#underemployment',code,area,year,unit].join('/')+(trend?'/trend':''));
   const data=payload.data[code][area],point=data[year],rates=unit==='rate';
   const place=regionName(code)+(area==='urban'?l(' (urbana)',' (urban)'):'');
   const main=rates?v=>pct(fmt,v):v=>number(fmt,v);
@@ -159,19 +160,26 @@ export function underemploymentPanel(deps){
     'INEI, EPEN and supplementary underemployment and reference income files (2022–2024). Rates use each column’s population.')+
     (code==='15'?l(' Lima incluye al Callao.',' Lima includes Callao.'):'')+(flag?l(' * Estimación referencial.',' * Use estimate with caution.'):'');
   const method=copy(l,'underemployment.method');
-  root.innerHTML=heading(l('Subempleo por horas e ingresos','Underemployment by hours and earnings'),'EPEN ('+year+')')+toolbar+
-    `<div class="lineHead"><h2>${place}</h2><span>${population.pea} &nbsp; <b>${number(fmt,point.pea)}</b></span></div>
-    <div class="underGrid">${values}</div>
-    <section class="underMatrix"><h2>${l('Condición laboral y formalidad','Employment status and formality')} (${year})</h2>${matrix}</section>
-    <div class="tools underHistory"><h2>${l('Serie anual','Annual series')} (2022–2024)</h2><button id="detailTable">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>`+
-    chartBlock(deps,plot)+finding(l,point.income.flag||point.under.flag||!point.under.people?'':l(
-      `El subempleo por ingresos representó el ${fmt(100*point.income.people/point.under.people)} % del subempleo en ${year}. El resto correspondió a jornadas insuficientes.`,
-      `Inadequate earnings accounted for ${fmt(100*point.income.people/point.under.people)}% of underemployment in ${year}. The remainder was due to insufficient hours.`))+notes(source,method);
+  const views=viewSwitch(l,'under',{compare:l('Por formalidad','By formality'),trend:l('Evolución','Trends')},view);
+  root.innerHTML=heading(l('Subempleo por horas e ingresos','Underemployment by hours and earnings'),'EPEN ('+year+')')+toolbar+views+
+    finding(l,point.income.flag||point.under.flag||!point.under.people?'':l(
+      `de los subempleados en ${year} tenía ingresos insuficientes. El resto trabajaba menos horas de las deseadas.`,
+      `of underemployed people had inadequate earnings in ${year}. The rest worked insufficient hours.`),
+      point.under.people?fmt(100*point.income.people/point.under.people)+' %':'')+
+    `<div class="lineHead"><h2>${place}</h2><span>${population.pea} &nbsp; <b>${number(fmt,point.pea)}</b></span></div>`+
+    (!trend?`<div class="underGrid">${values}</div>
+    <section class="underMatrix"><h2>${l('Condición laboral y formalidad','Employment status and formality')} (${year})</h2>${matrix}</section>`:
+    `<div class="tools underHistory"><h2>${l('Serie anual','Annual series')} (2022–2024)</h2><button id="detailTable">${session.table?l('Ver gráfico','Show chart'):l('Ver tabla','Show table')}</button></div>`+
+    chartBlock(deps,plot))+notes(source,method);
   root.insertAdjacentHTML('beforeend',`<aside class="relatedStudy">
     <h2>${l('Ingreso mínimo referencial por zona y trimestre','Reference income by zone and quarter')}</h2>
     ${copy(l,'underemployment.imr')}
     <a href="#perspective/epen2025/${code}/${area}/all/4/auto/density/both">${l('Comparar mi ingreso con el IMR estimado de 2025','Compare my earnings with the estimated 2025 IMR')} →</a>
     <a href="#perspective/epen2024/${code}/${area}/all/4/auto/density/both">${l('Comparar con el IMR del INEI de 2024','Compare with INEI’s 2024 IMR')} →</a></aside>`);
+  root.querySelectorAll('.viewSwitch [data-view]').forEach(button=>button.onclick=()=>{
+    session.filters.view=button.dataset.view;
+    deps.rerender();
+  });
   bind(deps,{underRegion:'code',underArea:'area',underYear:'year',underUnit:'unit'},()=>{
     const rows=[['EPEN',l('Área','Area'),l('Año','Year'),l('Grupo','Group'),l('Población estimada','Estimated population'),l('Condición','Status'),l('Personas','People'),'%',l('Referencial','Flagged')]];
     for(const y of years)for(const [group,title] of Object.entries(population)){

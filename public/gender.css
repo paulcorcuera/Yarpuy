@@ -1,24 +1,31 @@
 .study .genderTools.tools { display:flex; align-items:center; flex-wrap:wrap }
 .study .genderTools p { flex:1 1 340px; font-size:14px; color:var(--muted) }
 .study .genderTools button { margin-left:auto; white-space:nowrap }
-.genderSummary {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  padding-block:14px;
-  border-block:1px solid var(--line);
+.genderSummary { font-variant-numeric:tabular-nums }
+.genderTotal,.genderSummary dl > div {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:3px 16px;
+  justify-content:space-between;
 }
-.genderSummary > div { padding:2px 18px; display:grid; grid-template-rows:1fr auto auto; gap:3px }
-.genderSummary > div:first-child { padding-left:0 }
-.genderSummary > div + div { border-left:1px solid var(--line) }
-.genderSummary > div:nth-child(2) strong { color:var(--teal) }
-.study .genderSummary h2 { font-size:15px; align-self:end }
-.genderSummary strong { font-size:clamp(24px,3cqi,30px); font-weight:600; line-height:1.25 }
-.genderSummary span { color:var(--muted); font-size:13px }
-.study .genderNote { color:var(--muted); font-size:13px; line-height:1.55; margin-block:9px }
+.genderTotal { margin-top:16px }
+.genderTotal strong { font-size:clamp(16px,2cqi,20px); font-weight:600 }
+.genderSummary .sorting { fill:var(--teal); background:var(--teal) }
+.genderSummary .remainder { fill:#a9bed0; background:#a9bed0 }
+.genderBar { display:block; width:100%; height:17px; margin:9px 0 }
+.genderSummary dl { margin:10px 0 14px; font-size:15px; line-height:1.5 }
+.genderSummary dl > div { padding-block:4px }
+.genderSummary dt { font-weight:500 }
+.genderSummary dt i { display:inline-block; width:12px; height:12px; margin-right:8px }
+.genderSummary dd { margin:0 }
+.genderSummary dd b { display:inline-block; min-width:5em; text-align:right }
+.study .genderNote { color:var(--muted); font-size:14px; line-height:1.55; margin-block:9px }
+.study .genderSummary .genderNote:last-child { margin-bottom:0 }
 .study :is(.genderSupport,.genderPlot) { margin-top:22px }
 .study .genderPlot .gapHeader { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
 .study .genderPlot .gapHeader h2 { flex:1 1 360px }
-.study #genderTable { color:var(--teal); border:1px solid var(--line); font:600 13px Montserrat,sans-serif; border-radius:5px; padding:8px 11px }
+.study #genderTable { color:var(--teal); border:1px solid var(--line); font:600 14px Montserrat,sans-serif; border-radius:5px; padding:9px 11px }
 .study #genderTable:hover { border-color:var(--teal) }
 .genderScatter { width:100%; max-width:710px; margin:12px auto 0 }
 .genderScatter svg { display:block }
@@ -27,35 +34,27 @@
 .genderScatter path { stroke:var(--line); fill:none }
 .genderScatter path.zero { stroke:#8395ac }
 .genderScatter circle { fill:var(--teal); stroke:white; stroke-width:1; cursor:pointer }
+.genderScatter circle:focus-visible { outline:2px solid var(--ink); outline-offset:3px }
 .genderScatter circle.active { fill:var(--ink); stroke:#98c8c5; stroke-width:3 }
 #genderTip { display:block; text-align:center; font-size:13px; font-weight:600; line-height:1.6; margin:6px 0 }
 .study .genderPlot .genderNote:last-child { margin-bottom:0 }
 .study #genderChecks .atlasScroll tbody tr:first-child > * { font-weight:600; background:#f3f7fa }
 .study :is(.genderPlot,.genderSupport,#genderChecks) .atlasScroll :is(th,td) { padding:7px 10px }
 @container atlasarea (max-width:620px) {
-  .genderSummary { grid-template-columns:1fr; padding-block:6px }
-  .genderSummary > div,.genderSummary > div:first-child {
-    padding:7px 0;
-    border-left:none;
-    grid-template-columns:1fr auto;
-    grid-template-rows:auto auto;
-    align-items:center;
-  }
-  .genderSummary > div + div { border-top:1px solid var(--line) }
-  .study .genderSummary h2 { font-size:14px }
-  .genderSummary span { font-size:12px }
-  .genderSummary strong { grid-column:2; grid-row:1/3; font-size:23px }
+  .study .genderSummary.panel { padding:14px 12px }
+  .genderSummary dl { font-size:14px }
+  .genderSummary dd { padding-left:20px }
+  .genderSummary dd b { min-width:0 }
   .study .genderTools button { margin:0 }
   .study .genderPlot.panel { padding:13px 10px }
-  .study :is(.genderPlot,.genderSupport,#genderChecks) .atlasScroll :is(th,td) { padding:6px 3px; font-size:12px; min-width:0; position:static }
+  .study :is(.genderPlot,.genderSupport,#genderChecks) .atlasScroll :is(th,td) { padding:6px 3px; font-size:13px; min-width:0; position:static }
   .study :is(.genderPlot,.genderSupport,#genderChecks) .atlasScroll tr th:first-child { min-width:0; position:static }
   .study #genderChecks .atlasScroll table { table-layout:fixed }
   .study #genderChecks .atlasScroll table :is(th,td) { overflow-wrap:anywhere; white-space:normal }
   .study #genderChecks .atlasScroll th:first-child { width:32% }
-  #genderTip { font-size:12px }
-  .genderScatter text { font-size:11px }
+  .study .genderSupport .atlasScroll th { overflow-wrap:anywhere }
 }
 @media print {
   #genderTable { display:none }
-  .genderPlot,.genderSupport { break-inside:avoid }
+  .genderSummary,.genderPlot,.genderSupport { break-inside:avoid }
 }

@@ -1,6 +1,6 @@
 // Export only selected aggregate graphics. Never rasterize a form or the document.
 const targets=['.plotPanel','#panel','.carto','.profilePlot','.destinations','.gapBreakdown',
-  '.varianceAnova','.genderPlot','.panel:has(.industryBars)','.industryComposition'];
+  '.varianceAnova','.genderSummary','.genderPlot','.panel:has(.industryBars)','.industryComposition'];
 const omit='.studyTip,#tip,#mapTip,.studyCursor,#cursor,.mapZoom,.scrollHelp,[data-private],.png,select,input,[data-category][aria-pressed=false]';
 const clean=text=>text.trim().replace(/\s+/g,' ');
 const lang=()=>document.documentElement.lang==='en';

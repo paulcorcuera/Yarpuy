@@ -36,10 +36,33 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
 .privateMode{background:none;padding:0;color:var(--muted);font-weight:500}
 #main :is(.territorial .pageTitle,#heading) h1,.about h1{font-size:clamp(21px,2.5cqi,28px);line-height:1.25;letter-spacing:-.55px}
 #main :is(.territorial .panel,#panel){border-radius:5px}
-#main .findings{display:block;margin:20px 0 15px;border-top:1px solid var(--line);padding-top:13px;max-width:100%;break-inside:avoid}
-#main .findings h2{font-size:13px;line-height:1.3;font-weight:600;color:var(--teal);margin:0 0 5px}
-#main .findings p{font-size:14px;line-height:1.65;color:var(--ink);margin:0;max-width:95ch}
-#main .findings p+p{margin-top:6px}
+/* A single editorial lead above the exhibit. Keep the numeric unit with its value. */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#main .findings{margin:18px 0 22px;border-inline-start:3px solid var(--teal);padding:3px 0 4px clamp(12px,1.6vw,22px);max-width:100%;break-inside:avoid}
+#main .findings h2{font-size:14px;line-height:1.4;font-weight:600;color:var(--teal);margin:0 0 5px}
+#main .findings p small{display:block;margin-top:5px;color:var(--muted);font-size:14px;line-height:1.5}
+#main .findings p{font-size:clamp(16px,1.75cqi,20px);line-height:1.48;color:var(--ink);margin:0;max-width:78ch;text-wrap:pretty}
+#main .findings:has(.findingValue){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(16px,2vw,32px);align-items:center}
+#main .findings:has(.findingValue) h2{grid-column:1/-1}
+#main .findingValue{font-size:clamp(30px,3.6cqi,43px);line-height:1.2;letter-spacing:-.03em;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+#main .readGuide>summary{display:flex;align-items:center;gap:10px;min-height:44px;width:fit-content;font-size:15px;font-weight:600;list-style:none;line-height:1.45;color:var(--teal);padding:8px 0}
+#main .readGuide>summary::-webkit-details-marker{display:none}
+#main .readGuide>summary::after{content:'+';font-size:20px;font-weight:400;line-height:1}
+#main .readGuide[open]>summary::after{content:'−'}
+#main .readGuide>summary:hover{text-decoration:underline;text-underline-offset:4px}
+#main .readGuide .studyMethod{max-width:86ch;line-height:1.65;font-size:15px;overflow-wrap:anywhere}
+#main .readGuide a{color:var(--teal);text-underline-offset:3px}
+#main .viewSwitch{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--line);margin:12px 0 18px}
+#main .viewSwitch button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 3px;min-height:44px;line-height:1.35;font-size:15px;font-weight:600;color:var(--muted)}
+#main .viewSwitch button:is(:hover,[aria-pressed=true]){color:var(--teal);border-color:currentColor}
+#main :is(.viewSwitch button,.readGuide summary):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media screen and (max-width:660px){
+  #main .findings:has(.findingValue){display:block}
+  #main .findingValue{display:block;margin-bottom:5px;font-size:clamp(27px,7.7vw,36px);white-space:normal}
+  #main .viewSwitch{gap:0 12px}
+  #main .viewSwitch button{font-size:14px;padding-inline:1px}
+}
+@media print{#main .viewSwitch{display:none}}
 #main .about{max-width:76ch;font-size:16px;line-height:1.8}
 .about h2{font-size:16px;margin:30px 0 12px;padding-top:15px;border-top:1px solid var(--line)}
 .about h2~p{font-size:14px;color:var(--muted)}
@@ -114,7 +137,7 @@ html:lang(es) .githubLink [lang=en],html:lang(en) .githubLink [lang=es]{display:
  .industryBar svg{grid-row:2;grid-column:1/-1;height:9px}
  .industryBar strong{grid-row:1;grid-column:2}
  #main .tools label:has(#industry-group,#study-industry){grid-column:1/-1;width:100%}
- #main .findings p{font-size:13px}
+
 }
 @media(max-width:465px){
  .siteHeader{gap:3px;padding-inline:5px}

@@ -3,7 +3,7 @@ import {observeFigures} from './figures.js';
 import {annualCaption,annualPreview,change as relativeChange,isAnnualChange,previousYear,
   fixedIndex,indexPeriod,indexCaption,indexGuide,indexMethod,periodBars,isIndex,
   wageCaption,wageReference,wageNote,wageSource} from './changes.js';
-import {finding} from './market.js';
+import {finding,viewSwitch} from './market.js';
 import {studyTable,leaveStudy,growthPanel,resetGrowth,showStudy,studyRoute,studyKeys,file} from './panels.js';
 import {labels,topics} from './labels.js';
 
@@ -302,7 +302,7 @@ function render(){
   if(!isStudy()){leaveStudy();$('studies').replaceChildren();}
   if(isTerritory()){
     $('atlas').replaceChildren();
-    window.renderAtlas(key,lang?'en':'es',$('atlas'),annual,employmentQuality,copy);
+    window.renderAtlas(key,lang?'en':'es',$('atlas'),annual,employmentQuality,copy,{finding,viewSwitch});
     territorialRoutes[key]=location.hash;
   } else {
     $('atlas').replaceChildren();
@@ -360,14 +360,14 @@ function seriesFact(data){
         `Entre 2024 y 2025, la tasa de empleo aumentó ${change(1)} puntos porcentuales mientras la participación bajó ${change(0)} puntos. El desempleo se redujo en ${change(2)} puntos.`;
     }
     if(key==='employment')return lang?
-      `In ${last.x}, ${pct(b)} of residents aged 14+ were employed. Unemployment stood at ${pct(c)} of the labor force.`:
-      `En ${last.x}, el ${pct(b)} de los residentes de 14 años o más trabajaba. El desempleo alcanzó el ${pct(c)} de la fuerza laboral.`;
-    return lang?`Own-account workers and employers together accounted for ${pct(b+c)} of employment in ${last.x}, compared with ${pct(a)} in paid employee jobs.`:
-      `En ${last.x}, el trabajo por cuenta propia y los empleadores sumaron el ${pct(b+c)} del empleo. Los asalariados representaron el ${pct(a)}.`;
+      `of residents aged 14+ were employed in ${last.x} (${t(s.group)}). Unemployment stood at ${pct(c)} of the labor force.`:
+      `de los residentes de 14 años o más trabajaba en ${last.x} (${t(s.group)}). El desempleo alcanzó al ${pct(c)} de la fuerza laboral.`;
+    return lang? `of workers were employees in ${last.x} (${t(s.group)}). Own-account workers and employers together accounted for ${pct(b+c)}.`:
+      `de los ocupados eran asalariados en ${last.x} (${t(s.group)}). Los trabajadores por cuenta propia y los empleadores sumaban el ${pct(b+c)}.`;
   }
   if(isHours()){
     const r=data.find(r=>r.x==='48 h');
-    if(!r)return '';
+    if(!r||!r.y.every(Number.isFinite))return '';
     return (lang?`At 48 hours per week, ${t(s.mode).toLowerCase()} monthly earnings were `:`Con una jornada de 48 horas semanales, la ${t(s.mode).toLowerCase()} del ingreso mensual fue de `)+
       ids.map((id,j)=>amount(r.y[j])+(lang?' for ':' para ')+label(id).toLowerCase()).join(lang?' and ':' y de ')+'.';
   }
@@ -538,7 +538,11 @@ function renderSeries(){
   const benchmark=earningsFloor();
   const summary=benchmark?.summary(last.period,period,indicators().slice(0,-1).map((id,j)=>[label(id),last.y[j]]));
   const shortcut=key==='earnings'&&!benchmark?`<button type="button" class="compareLink" data-growth="indexRmv">${local('Comparar los ingresos con la RMV real','Compare earnings with the real minimum wage')} →</button>`:'';
-  $('seriesInsights').innerHTML=preview+shortcut+(summary||finding(local,seriesFact(data)))+copy(local,key+'.reading');
+  // Keep the headline separate from the downloadable figure.
+  const employment=key==='employment'&&!(last.period==='2025'&&s.group==='nacional');
+  const stat=employment?fmt(last.y[1],'pct'):key==='structure'?fmt(last.y[0],'pct'):'';
+  $('seriesFinding').innerHTML=summary?'':finding(local,seriesFact(data),stat);
+  $('seriesInsights').innerHTML=preview+shortcut+(summary||'')+copy(local,key+'.reading');
   if(benchmark)issues.push(wageSource(local)+' '+local('La referencia es el promedio del periodo.','The reference is the period average.'));
   $('note').innerHTML=`<strong>${t('note')}</strong> ${citation()} ${note} ${issues.join(' ')}`;
   const jump={minimum:'exposure',payroll:'exposure',earnings:'distribution',hours:'distribution',
@@ -556,7 +560,7 @@ function renderSeries(){
     };
     $('note').append(link);
   }
-  $('method').innerHTML=`<summary>${icon('method')}${t('methodology')}${icon('down')}</summary><div>
+  $('method').innerHTML=`<summary>${icon('method')}${local('Cómo leerlo','How to read it')}${icon('down')}</summary><div>
     ${methodText(true)}${key==='earnings'?sampleNote():key==='minimum'?legalNote():''}${warnings.filter(x=>['field','extension'].includes(x)).map(k=>'<p>'+t(k)+'</p>').join('')}
     <dl>
       <dt>${t('survey')}</dt><dd>${source()}</dd>

@@ -1,7 +1,15 @@
 // Shared, aggregate-only ENAHO cross-tabs. Row percentages have their own base.
 import {copy} from './pageCopy.js';
 
-export const finding=(l,copy)=>copy?`<section class="findings"><h2>${l('Hechos destacados','Key findings')}</h2><p>${copy}</p></section>`:'';
+export const finding=(l,text,stat='')=>text?`<section class="findings">
+  <h2>${l('Hecho destacado','Key finding')}</h2>
+  ${stat?`<strong class="findingValue">${stat}</strong>`:''}<p>${text}</p></section>`:'';
+
+// Native buttons keep both views discoverable and support Enter and Space.
+export function viewSwitch(l,id,views,active){
+  return `<div class="viewSwitch" role="group" aria-label="${l('Vista','View')}">${Object.entries(views).map(([key,label])=>
+    `<button type="button" id="${id}-${key}" data-view="${key}" aria-pressed="${key===active}">${label}</button>`).join('')}</div>`;
+}
 export const geoNote=l=>copy(l,'tendencias.geography');
 export const industryNames=l=>[
   l('Agricultura, silvicultura y pesca','Agriculture, forestry and fishing'),l('Minería','Mining'),l('Manufactura','Manufacturing'),
@@ -99,7 +107,7 @@ export function industryPanel(deps){
         stackedIndustries(order,industries,groups.slice(1),data.within,share,l)}</section>`:'';
     const hint=l('Porcentaje del grupo seleccionado que trabaja en cada rama. Las ramas suman 100 %.',
       'Share of the selected group working in each industry. Industries add up to 100%.');
-    body=`<section class="panel"><h2>${base}${s.group==='0'?'':' ('+groups[s.group].toLowerCase()+')'}</h2><p class="studyHint">${hint}</p>${main}</section>${fact}${breakdown}`;
+    body=`${fact}<section class="panel"><h2>${base}${s.group==='0'?'':' ('+groups[s.group].toLowerCase()+')'}</h2><p class="studyHint">${hint}</p>${main}</section>${breakdown}`;
   }
   root.innerHTML=heading(l('Empleo por industria','Employment by industry'),'ENAHO ('+s.year+')')+
     `<button class="profileLink" data-market="back">${l('Ver categorías laborales en la EPEN','Show EPEN employment status')} →</button>`+toolbar+body+

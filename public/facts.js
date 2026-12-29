@@ -3,23 +3,35 @@ import {factChart} from './factsData.js';
 import {exportImage} from './figures.js';
 
 const topics = {
-  movilidad: ['Destinos del asalariado informal', 'Where informal employees go next'],
-  contratos: ['Contratos de los nuevos puestos', 'Contracts for new hires'],
-  pobreza: ['Informalidad y pobreza monetaria', 'Informal work and poverty'],
-  edad: ['Tipo de empleo por edad', 'Employment type by age'],
-  subempleo: ['Subempleo por ingresos y horas', 'Underemployment by pay and hours'],
-  ingresos: ['Ingresos antes de formalizarse', 'Earnings before formal employment'],
-  temporales: ['Un año después del contrato temporal', 'A year after a temporary contract'],
-  tamano: ['Informalidad asalariada por tamaño de empresa', 'Informal employees by firm size'],
-  creacion: ['Creación de empleo por tamaño de empresa', 'Job creation by firm size'],
-  pensiones: ['Quiénes no aportan a pensiones', 'Workers without pension contributions'],
-  retorno: ['Retorno al empleo informal', 'Return to informal employment']
+  movilidad: ['Movilidad de asalariados', 'Employee transitions'],
+  contratos: ['Nuevos contratos', 'New hires'],
+  pobreza: ['Informalidad y pobreza', 'Informality and poverty'],
+  edad: ['Empleo por edad', 'Jobs by age'],
+  subempleo: ['Subempleo', 'Underemployment'],
+  ingresos: ['Ingresos antes del cambio', 'Earnings before the move'],
+  temporales: ['Con contrato temporal', 'Temporary workers'],
+  tamano: ['Informalidad por tamaño', 'Informality by workplace size'],
+  creacion: ['Creación de puestos', 'Job creation'],
+  pensiones: ['Sin aporte a pensiones', 'Pension contribution gaps'],
+  retorno: ['Retorno a la informalidad', 'Return to informality']
 };
 const datasets = {movilidad:'mobility', contratos:'payrollContracts', pobreza:'poverty', edad:'ageProfiles',
   subempleo:'underemployment', ingresos:'mobility', temporales:'transitions', tamano:'salariedSize', creacion:'payrollCreation',
   pensiones:'pensions', retorno:'workerEvents'};
 const num = i => String(i+1).padStart(2,'0');
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+
+// Headlines remain editable as plain text, including ones without a leading figure.
+function headline(heading, title) {
+  const number = title.match(/^(?:\d+(?:[.,]\d+)?\s*%|\d{1,3}(?:[ ,]\d{3})+)\s/);
+  if (!number) {
+    heading.textContent = title;
+    return;
+  }
+  const statistic = document.createElement('strong');
+  statistic.textContent = number[0].trim();
+  heading.replaceChildren(statistic, title.slice(statistic.textContent.length));
+}
 
 export async function showFacts({root, session, l, file, download}) {
   const [,requested,...params] = location.hash.split('/');
@@ -49,12 +61,26 @@ export async function showFacts({root, session, l, file, download}) {
           content.innerHTML = `<div class="factsHead"><h1></h1><div></div></div>
             <nav class="factNav" aria-label="${l('Elegir un hecho','Choose a fact')}"></nav>
             <article class="factArticle" data-id="${id}">
-              <div class="factStory"><h2></h2><div class="factLead"></div><div class="factLinks"></div></div>
+              <div class="factStory">
+                <div class="factLead"></div><h2></h2>
+                <details class="readGuide">
+                  <summary>${l('Cómo leerlo','How to read it')}</summary>
+                  <div class="factBody"></div><div class="factLinks"></div>
+                </details>
+              </div>
               <figure class="factFigure"></figure>
-              <div class="factBody"></div>
             </article>`;
           const figure = content.querySelector('figure');
           renderFigure({figure, session, l, id, option, payload, download});
+          const [,current,...applied] = location.hash.split('/');
+          if ((requested && requested !== current) || params.some((v,i) => v && v !== applied[i])) {
+            const notice = document.createElement('p');
+            notice.className = 'factWarning';
+            notice.setAttribute('role','status');
+            notice.textContent = l('La selección del enlace no está disponible. Se muestran los filtros indicados abajo.',
+              'The linked selection is unavailable. The filters below show the selection in use.');
+            figure.prepend(notice);
+          }
         }
         // Replace only editorial content. Preserve focus, filters and chart selection while editing.
         content.querySelector('h1').textContent = page.title;
@@ -67,7 +93,7 @@ export async function showFacts({root, session, l, file, download}) {
             `<option value="${f.id}" ${f.id===id?'selected':''}>${num(i)} — ${l(...topics[f.id])}</option>`
           ).join('')}</select>`;
         nav.querySelector('select').onchange = e=>{location.hash = '#hechos/'+e.target.value};
-        content.querySelector('h2').textContent = selected.title;
+        headline(content.querySelector('h2'), selected.title);
         content.querySelector('.factLead').innerHTML = selected.lead;
         content.querySelector('.factBody').innerHTML = selected.body;
         content.querySelector('.factLinks').replaceChildren(...selected.links.map(({href,label})=>{
@@ -122,7 +148,7 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
         `<option ${o.id===selected?'selected':''} value="${o.id}">${o.label}</option>`).join('')}</select></label>` :
       `<div class="factSwitch">${options.map(o=>
         `<button data-option="${o.id}" aria-pressed="${o.id===selected}">${o.label}</button>`).join('')}</div>`;
-    const table = `<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${retention?l('Año','Year'):axis}</th>
+    const table = `<div class="factTable" tabindex="0" role="region" aria-label="${title}"><table><thead><tr><th scope="col">${retention?l('Año','Year'):axis}</th>
       ${readings.map(s=>`<th scope="col">${s.name}${s.low&&!s.samples?' ('+ci+')':''}</th>`).join('')}</tr></thead>
       <tbody>${periods.map((p,i)=>`<tr><th scope="row">${p}</th>${readings.map(s=>
         `<td>${format(s.values[i])}${s.counts||s.samples?`<small>${detail(s,i)}</small>`:''}${s.low&&!s.samples?`<small>${format(s.low[i])} – ${format(s.high[i])}</small>`:''}</td>`
@@ -141,7 +167,8 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
       ${series[0].low&&!retention&&!session.table?`<p class="factCI">${l('Las líneas verticales muestran el IC del 95 % de la brecha ajustada.','Whiskers show the 95% CI of the adjusted gap.')}</p>`:''}
       <div class="factSource"><span>${source}</span><button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
         ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
-    if (!session.table) {
+    if (session.table) tableHint(figure, session, l);
+    else {
       drawSeries(figure, session, chart, {format, readings, detail, id, l});
       const png = figure.querySelector('[data-fact-png]');
       png.onclick = async ()=>{
@@ -170,7 +197,10 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
     };
   }
   function change(value, focus) {
-    if (value) chart = factChart(id, value, payload, l);
+    if (value && value!==chart.selected) {
+      chart = factChart(id, value, payload, l);
+      session.factIndex = undefined;
+    }
     draw();
     figure.querySelector(focus)?.focus({preventScroll:true});
   }
@@ -184,6 +214,20 @@ function renderFigure({figure, session, l, id, option, payload, download}) {
     }
   };
   draw();
+}
+
+function tableHint(figure, session, l) {
+  const box = figure.querySelector('.factTable');
+  if (!box) return;
+  const hint = document.createElement('p');
+  hint.className = 'scrollHelp';
+  hint.textContent = l('Desliza la tabla o usa las flechas para ver más columnas.',
+    'Scroll across the table or use the arrow keys for more columns.');
+  box.before(hint);
+  session.observer = new ResizeObserver(() => {
+    hint.hidden = box.scrollWidth <= box.clientWidth;
+  });
+  session.observer.observe(box);
 }
 
 function splitBars({bars,columns,total,gap},fmt,l){
@@ -212,6 +256,7 @@ function renderBars({figure,session,l,id,payload,download},chart) {
     return sign+Math.round(Math.abs(v)).toLocaleString('en-US').replaceAll(',',l(' ', ','));
   };
   function draw(){
+    session.observer?.disconnect();
     const {selected,fields,axis,bars,main,other,columns,source,flags}=chart;
     history.replaceState(null,'','#hechos/'+id+'/'+selected);
     const mark=i=>flags?.[i]?' *':'';
@@ -221,7 +266,7 @@ function renderBars({figure,session,l,id,payload,download},chart) {
     const toggle=`<div class="factSwitch">${view('chart',l('Gráfico','Chart'),!session.table)}${view('table',l('Tabla','Table'),!!session.table)}</div>`;
     let content;
     if(session.table){
-      content=`<div class="factTable" tabindex="0"><table><thead><tr><th scope="col">${axis}</th>
+      content=`<div class="factTable" tabindex="0" role="region" aria-label="${chart.title}"><table><thead><tr><th scope="col">${axis}</th>
         ${columns.map(c=>`<th scope="col">${c.name}</th>`).join('')}</tr></thead><tbody>
         ${bars.map(({name},i)=>`<tr><th scope="row">${name}${mark(i)}</th>${columns.map(c=>`<td>${fmt(c.values[i],c.type)}</td>`).join('')}</tr>`).join('')}
         </tbody></table></div>`;
@@ -252,6 +297,7 @@ function renderBars({figure,session,l,id,payload,download},chart) {
       <p class="factCI">${chart.note}</p><div class="factSource"><span>${source}</span>
       <button data-fact-csv>${l('Descargar CSV','Download CSV')}</button>
       ${session.table?'':`<button data-fact-png>${l('Descargar PNG','Download PNG')}</button>`}</div>`;
+    if (session.table) tableHint(figure, session, l);
     figure.querySelector('[data-fact-csv]').onclick=()=>{
       const headers=columns.map(c=>c.name+(c.type==='pct'?' (%)':''));
       const rows=bars.map(({name},i)=>[name,...columns.map(c=>c.values[i]),...(flags?[Number(flags[i])]:[]),source]);
@@ -299,7 +345,8 @@ function drawSeries(figure, session, {periods,series,axis,retention}, {format,re
   const max = Math.max(...series.flatMap(s=>s.high || s.values));
   const step = monthly ? 10 : [2,5,10,20,25,50].find(v=>max/v<=5.5);
   const ceiling = monthly ? 90 : Math.ceil(max/step)*step;
-  let active = id==='edad'?1:n-1;
+  // Start on the published comparison and keep the cursor when returning from the table.
+  let active = session.factIndex ?? (id==='edad'?1:id==='ingresos'?0:n-1);
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -350,6 +397,7 @@ function drawSeries(figure, session, {periods,series,axis,retention}, {format,re
     svg.innerHTML = html+'<g class="factPoints"></g>';
     function select(i) {
       active = Math.max(0,Math.min(i,n-1));
+      session.factIndex = active;
       stamp.textContent = monthly ? months[active]+' '+periods[active].slice(0,4) :
         (retention?l('Año ','Year '):'')+periods[active];
       readings.forEach((s,j)=>{
